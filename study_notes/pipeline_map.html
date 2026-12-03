@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab 3 — decoder-only LLM: clickable pipeline map</title>
+<style>
+  :root { --ink:#191919; --ink2:#666; --line:#e6e6e6; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: Inter, -apple-system, "Segoe UI", sans-serif; color:var(--ink); background:#fff; }
+  header { position:sticky; top:0; z-index:5; background:rgba(255,255,255,.96); border-bottom:1px solid var(--line);
+           padding:12px 20px; display:flex; gap:18px; align-items:center; flex-wrap:wrap; }
+  header h1 { font-size:17px; margin:0; }
+  header .hint { color:var(--ink2); font-size:13px; }
+  header input { padding:7px 10px; border:1px solid #ccc; border-radius:8px; font-size:13px; width:240px; }
+  .legend { display:flex; gap:12px; flex-wrap:wrap; font-size:12px; color:var(--ink2); }
+  .legend span { display:inline-flex; align-items:center; gap:5px; }
+  .legend i { width:12px; height:12px; border-radius:3px; display:inline-block; border:1.5px solid; }
+  #wrap { overflow:auto; padding:10px; }
+  svg a.n { cursor:pointer; }
+  svg a.n:hover rect:first-child, svg a.n.hl rect:first-child { stroke-width:3; filter: drop-shadow(0 2px 6px rgba(0,0,0,.18)); }
+  svg.dim a.n:not(.hl) { opacity:.25; }
+  svg.dim path.e:not(.hl) { opacity:.12; }
+  svg path.e.hl { stroke-width:3 !important; }
+  #card { position:fixed; right:18px; bottom:18px; width:420px; max-width:calc(100vw - 36px); background:#fff;
+          border:1px solid var(--line); border-radius:14px; box-shadow:0 10px 30px rgba(0,0,0,.14); padding:14px 16px;
+          font-size:13px; line-height:1.45; display:none; z-index:10; }
+  #card h2 { font-size:14.5px; margin:0 0 2px; font-family: "DejaVu Sans Mono", Menlo, Consolas, monospace; }
+  #card .where { color:var(--ink2); font-size:12px; margin-bottom:8px; font-family: Menlo, Consolas, monospace; }
+  #card dl { margin:0; display:grid; grid-template-columns: 92px 1fr; gap:5px 10px; }
+  #card dt { color:var(--ink2); }
+  #card dd { margin:0; }
+  #card .links { margin-top:10px; display:flex; gap:10px; }
+  #card .links a { font-size:12.5px; text-decoration:none; padding:5px 10px; border-radius:8px; border:1px solid #cfdff5; color:#1858a8; background:#f2f7fd; }
+  #card .x { position:absolute; right:10px; top:8px; cursor:pointer; color:#999; font-size:16px; }
+</style></head><body>
+<header>
+  <h1>Lab 3 · decoder-only LLM — pipeline map</h1>
+  <span class="hint">Hover a box = what it does · Click a box = open the exact code lines on GitHub · Purple pill = jump to another lane</span>
+  <input id="q" placeholder="find a box (e.g. softmax, collate, lm_head)…">
+  <div class="legend"><span><i style="background:#f1edfd;border-color:#6a4ce2"></i>entry-point script</span><span><i style="background:#eaf3fd;border-color:#257de0"></i>function / method</span><span><i style="background:#e6f7f2;border-color:#00a383"></i>nn.Module (has weights / buffers)</span><span><i style="background:#fff4dc;border-color:#d99500"></i>tensor / batch flowing</span><span><i style="background:#fdeee5;border-color:#f47230"></i>file on disk</span><span><i style="background:#f4f4f4;border-color:#9a9a9a"></i>not implemented (TODO)</span><span><svg width="34" height="10"><path d="M0,5 L34,5" stroke="#8a8a8a" stroke-width="1.5"/></svg>data flows</span><span><svg width="34" height="10"><path d="M0,5 L34,5" stroke="#6a4ce2" stroke-width="1.5" stroke-dasharray="5 4"/></svg>calls</span></div>
+</header>
+<div id="wrap"><svg id="map" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2114 1754" width="2114" height="1754" font-family="Inter, -apple-system, Segoe UI, sans-serif">
+<defs>
+<marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+<path d="M0,0 L10,5 L0,10 z" fill="#8a8a8a"/></marker>
+<marker id="arrc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+<path d="M0,0 L10,5 L0,10 z" fill="#6a4ce2"/></marker>
+</defs>
+<rect x="0" y="0" width="2114" height="1754" fill="#ffffff"/>
+<rect x="22" y="30" width="2070" height="168" rx="14" fill="#fafafa" stroke="#e6e6e6"/>
+<a href="https://github.com/MaharshiOzaOG/lab3-mmoza/blob/main/study_notes/01_big_picture.md" target="_blank"><text x="40" y="56" font-size="15" font-weight="700" fill="#191919">① PREPARE — run once, before training</text></a>
+<rect x="22" y="232.5" width="2070" height="308" rx="14" fill="#fafafa" stroke="#e6e6e6"/>
+<a href="https://github.com/MaharshiOzaOG/lab3-mmoza/blob/main/study_notes/01_big_picture.md" target="_blank"><text x="40" y="258.5" font-size="15" font-weight="700" fill="#191919">② TRAINING RUN — scripts/train_model.py main() builds everything</text></a>
+<rect x="22" y="574.0" width="2070" height="333" rx="14" fill="#fafafa" stroke="#e6e6e6"/>
+<a href="https://github.com/MaharshiOzaOG/lab3-mmoza/blob/main/study_notes/07_training_loop.md" target="_blank"><text x="40" y="600.0" font-size="15" font-weight="700" fill="#191919">③ ONE TRAINING STEP — Trainer.train_epoch(), repeated for every batch</text></a>
+<rect x="22" y="941.0" width="2070" height="444" rx="14" fill="#fafafa" stroke="#e6e6e6"/>
+<a href="https://github.com/MaharshiOzaOG/lab3-mmoza/blob/main/study_notes/04_model_forward.md" target="_blank"><text x="40" y="967.0" font-size="15" font-weight="700" fill="#191919">④ INSIDE model(input_ids) — TransformerLanguageModel.forward()</text></a>
+<rect x="22" y="1419.0" width="2070" height="305" rx="14" fill="#fafafa" stroke="#e6e6e6"/>
+<a href="https://github.com/MaharshiOzaOG/lab3-mmoza/blob/main/study_notes/08_generation.md" target="_blank"><text x="40" y="1445.0" font-size="15" font-weight="700" fill="#191919">⑤ INFERENCE — turning logits into text</text></a>
+<rect x="26.0" y="1097.5" width="2009.1" height="240.2" rx="12" fill="none" stroke="#00a383" stroke-dasharray="0" stroke-width="1.4"/>
+<text x="38.0" y="1331.8" font-size="11.5" font-weight="600" fill="#00806a">TransformerDecoderLayer  × num_layers   (pre-norm order shown; post-norm moves norm1/norm3 after each residual)</text>
+<rect x="283.6" y="1094.5" width="1489.8" height="89.5" rx="12" fill="none" stroke="#9ccbbd" stroke-dasharray="5 4" stroke-width="1.4"/>
+<text x="295.6" y="1106.5" font-size="11.5" font-weight="600" fill="#00806a">MultiHeadAttention</text>
+<rect x="256.8" y="1221.2" width="587.2" height="89.5" rx="12" fill="none" stroke="#9ccbbd" stroke-dasharray="5 4" stroke-width="1.4"/>
+<text x="268.8" y="1233.2" font-size="11.5" font-weight="600" fill="#00806a">PositionWiseFeedForward  (create_ffn(&#x27;standard&#x27;))</text>
+<path class="e" data-a="f_tok" data-b="p_pack" d="M820.0,107.2 L852.0,107.2" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arr)"/>
+<path class="e" data-a="p_pack" data-b="f_packed" d="M1101.7,107.2 L1133.7,107.2" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arr)"/>
+<path class="e" data-a="t_main" data-b="t_config" d="M208.5,308.5 L240.5,308.5" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arr)"/>
+<path class="e" data-a="t_config" data-b="t_seed" d="M442.9,308.5 L474.9,308.5" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arr)"/>
+<path class="e" data-a="t_seed" data-b="t_loadtok" d="M665.1,308.5 L697.1,308.5" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arr)"/>
+<path class="e" data-a="t_loadtok" data-b="t_mcfg" d="M908.1,308.5 L940.1,308.5" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arr)"/>
+<path class="e" data-a="t_mcfg" data-b="t_model" d="M1120.1,308.5 L1152.1,308.5" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arr)"/>
+<path class="e" data-a="t_model" data-b="t_dp" d="M1397.2,308.5 L1429.2,308.5" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arr)"/>
+<path class="e" data-a="t_ds" data-b="t_packed" d="M295.2,435.2 L327.2,435.2" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arr)"/>
+<path class="e" data-a="t_loader" data-b="t_collate" d="M1025.0,435.2 L1057.0,435.2" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arr)"/>
+<path class="e" data-a="t_collate" data-b="t_trainer" d="M1244.8,435.2 L1276.8,435.2" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arr)"/>
+<path class="e" data-a="s_epoch" data-b="s_batch" d="M262.8,651.2 L294.8,651.2" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arr)"/>
+<path class="e" data-a="s_batch" data-b="s_fwd" d="M575.5,651.2 L607.5,651.2" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arr)"/>
+<path class="e" data-a="s_fwd" data-b="s_loss" d="M826.2,651.2 L858.2,651.2" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arr)"/>
+<path class="e" data-a="s_loss" data-b="s_back" d="M1103.3,651.2 L1135.3,651.2" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arr)"/>
+<path class="e" data-a="s_back" data-b="s_step" d="M1346.3,651.2 L1378.3,651.2" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arr)"/>
+<path class="e" data-a="s_step" data-b="s_metrics" d="M1635.8,651.2 L1667.8,651.2" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arr)"/>
+<path class="e" data-a="s_val" data-b="s_save" d="M239.5,815.8 L271.5,815.8" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arr)"/>
+<path class="e" data-a="s_save" data-b="f_ckpt" d="M521.2,815.8 L553.2,815.8" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arr)"/>
+<path class="e" data-a="m_emb" data-b="m_pos" d="M564.1,1018.2 L596.1,1018.2" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arr)"/>
+<path class="e" data-a="m_pos" data-b="m_mask" d="M869.1,1018.2 L901.1,1018.2" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arr)"/>
+<path class="e" data-a="m_mask" data-b="l_layer" d="M1112.1,1018.2 L1144.1,1018.2" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arr)"/>
+<path class="e" data-a="l_norm1" data-b="a_mha" d="M258.6,1146.2 L290.6,1146.2" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arr)"/>
+<path class="e" data-a="a_mha" data-b="a_proj" d="M548.1,1146.2 L580.1,1146.2" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arr)"/>
+<path class="e" data-a="a_proj" data-b="a_split" d="M822.1,1146.2 L854.1,1146.2" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arr)"/>
+<path class="e" data-a="a_split" data-b="a_sdpa" d="M1038.2,1146.2 L1070.2,1146.2" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arr)"/>
+<path class="e" data-a="a_sdpa" data-b="a_comb" d="M1320.0,1146.2 L1352.0,1146.2" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arr)"/>
+<path class="e" data-a="a_comb" data-b="a_out" d="M1584.8,1146.2 L1616.8,1146.2" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arr)"/>
+<path class="e" data-a="a_out" data-b="l_res1" d="M1764.3,1146.2 L1796.3,1146.2" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arr)"/>
+<path class="e" data-a="l_norm3" data-b="f_l1" d="M231.8,1273.0 L263.8,1273.0" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arr)"/>
+<path class="e" data-a="f_l1" data-b="f_gelu" d="M417.4,1273.0 L449.4,1273.0" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arr)"/>
+<path class="e" data-a="f_gelu" data-b="f_l2" d="M615.2,1273.0 L647.2,1273.0" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arr)"/>
+<path class="e" data-a="f_l2" data-b="l_res2" d="M834.9,1273.0 L866.9,1273.0" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arr)"/>
+<path class="e" data-a="l_res2" data-b="m_final" d="M1077.9,1273.0 L1109.9,1273.0" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arr)"/>
+<path class="e" data-a="m_final" data-b="m_head" d="M1336.4,1273.0 L1368.4,1273.0" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arr)"/>
+<path class="e" data-a="m_head" data-b="m_logits" d="M1576.9,1273.0 L1608.9,1273.0" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arr)"/>
+<path class="e" data-a="g_script" data-b="g_load" d="M224.0,1496.2 L256.0,1496.2" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arr)"/>
+<path class="e" data-a="g_load" data-b="g_gen" d="M498.0,1496.2 L530.0,1496.2" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arr)"/>
+<path class="e" data-a="g_gen" data-b="g_enc" d="M818.5,1496.2 L850.5,1496.2" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arr)"/>
+<path class="e" data-a="g_enc" data-b="g_loop" d="M1092.5,1496.2 L1124.5,1496.2" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arr)"/>
+<path class="e" data-a="g_stand" data-b="g_mgen" d="M1646.7,1496.2 L1678.7,1496.2" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arr)"/>
+<path class="e" data-a="g_last" data-b="g_topk" d="M332.5,1660.8 L364.5,1660.8" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arr)"/>
+<path class="e" data-a="g_topk" data-b="g_topp" d="M566.9,1660.8 L598.9,1660.8" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arr)"/>
+<path class="e" data-a="g_topp" data-b="g_sample" d="M844.0,1660.8 L876.0,1660.8" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arr)"/>
+<path class="e" data-a="p_download" data-b="p_pack" d="M177.6,78.5 C177.6,52.5 977.8,52.5 977.8,76.5" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="577.7" y="54.5" font-size="10.5" fill="#666" text-anchor="middle" paint-order="stroke" stroke="#fafafa" stroke-width="4">JSONL</text>
+<path class="e" data-a="p_download" data-b="p_tok_train" d="M309.2,107.2 L341.2,107.2" fill="none" stroke="#6a4ce2" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#arrc)"/>
+<path class="e" data-a="p_tok_train" data-b="f_tok" d="M536.8,107.2 L568.8,107.2" fill="none" stroke="#6a4ce2" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#arrc)"/>
+<path class="e" data-a="t_ds" data-b="t_jsonl" d="M170.6,406.5 C170.6,380.5 673.6,380.5 673.6,404.5" fill="none" stroke="#6a4ce2" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#arrc)"/>
+<text x="422.1" y="382.5" font-size="10.5" fill="#666" text-anchor="middle" paint-order="stroke" stroke="#fafafa" stroke-width="4">else</text>
+<path class="e" data-a="t_trainer" data-b="t_sched" d="M1479.2,435.2 L1511.2,435.2" fill="none" stroke="#6a4ce2" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#arrc)"/>
+<path class="e" data-a="t_trainer" data-b="t_train" d="M1379.0,406.5 C1379.0,380.5 1926.3,380.5 1926.3,404.5" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arr)"/>
+<path class="e" data-a="f_tok" data-b="t_loadtok" d="M695.4,136.0 V265.8 H803.6 V277.8" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arr)"/>
+<path class="e" data-a="t_dp" data-b="t_ds" d="M1558.9,337.2 V392.5 H170.6 V404.5" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arr)"/>
+<path class="e" data-a="m_fwd" data-b="m_emb" d="M348.0,1018.2 L380.0,1018.2" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arr)"/>
+<path class="e" data-a="l_layer" data-b="l_norm1" d="M1293.2,1047.0 V1103.5 H152.3 V1115.5" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arr)"/>
+<path class="e" data-a="l_res1" data-b="l_norm3" d="M1906.7,1175.0 V1230.2 H138.9 V1242.2" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arr)"/>
+<path class="e" data-a="g_loop" data-b="g_last" d="M1245.0,1525.0 V1618.0 H189.2 V1630.0" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="717.1" y="1614.0" font-size="10.5" fill="#666" text-anchor="middle" paint-order="stroke" stroke="#fafafa" stroke-width="4">logits</text>
+<path class="e" data-a="g_sample" data-b="g_loop" d="M998.0,1623.5 V1609.5 H1245.0 V1527.0" fill="none" stroke="#6a4ce2" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#arrc)"/>
+<text x="1121.5" y="1605.5" font-size="10.5" fill="#666" text-anchor="middle" paint-order="stroke" stroke="#fafafa" stroke-width="4">loop again</text>
+<path class="e" data-a="g_stand" data-b="g_mgen" d="M1646.7,1496.2 L1678.7,1496.2" fill="none" stroke="#6a4ce2" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#arrc)"/>
+<a class="n" id="n-p_download" data-id="p_download" href="https://github.com/MaharshiOzaOG/lab3-mmoza/blob/836a0f7fe3bec6a345c7926cddd1385a09083510/scripts/download_english_dataset.py#L23-L86" target="_blank">
+<rect x="46.0" y="78.5" width="263.2" height="57.5" rx="9" fill="#f1edfd" stroke="#6a4ce2" stroke-width="1.3"/>
+<rect x="46.0" y="78.5" width="5" height="57.5" rx="2.5" fill="#6a4ce2"/>
+<circle cx="296.2" cy="91.5" r="10" fill="#6a4ce2"/>
+<text x="296.2" y="95.5" font-size="10.5" font-weight="700" fill="#fff" text-anchor="middle">1</text>
+<text x="60.0" y="103.5" font-size="12.6" font-weight="650" fill="#191919" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace">download_english_dataset.py</text>
+<text x="60.0" y="118.5" font-size="11" fill="#666">main()</text>
+</a>
+<a class="n" id="n-p_tok_train" data-id="p_tok_train" href="https://github.com/MaharshiOzaOG/lab3-mmoza/blob/836a0f7fe3bec6a345c7926cddd1385a09083510/scripts/train_tokenizer.py#L63-L187" target="_blank">
+<rect x="343.2" y="78.5" width="193.5" height="57.5" rx="9" fill="#f1edfd" stroke="#6a4ce2" stroke-width="1.3"/>
+<rect x="343.2" y="78.5" width="5" height="57.5" rx="2.5" fill="#6a4ce2"/>
+<circle cx="523.8" cy="91.5" r="10" fill="#6a4ce2"/>
+<text x="523.8" y="95.5" font-size="10.5" font-weight="700" fill="#fff" text-anchor="middle">2</text>
+<text x="357.2" y="103.5" font-size="12.6" font-weight="650" fill="#191919" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace">train_tokenizer.py</text>
+<text x="357.2" y="118.5" font-size="11" fill="#666">main()  · optional</text>
+</a>
+<a class="n" id="n-f_tok" data-id="f_tok" href="https://github.com/MaharshiOzaOG/lab3-mmoza/blob/836a0f7fe3bec6a345c7926cddd1385a09083510/assets/tokenizers/english_bytebpe_8k.json" target="_blank">
+<rect x="570.8" y="78.5" width="249.2" height="57.5" rx="9" fill="#fdeee5" stroke="#f47230" stroke-width="1.3"/>
+<rect x="570.8" y="78.5" width="5" height="57.5" rx="2.5" fill="#f47230"/>
+<circle cx="807.0" cy="91.5" r="10" fill="#f47230"/>
+<text x="807.0" y="95.5" font-size="10.5" font-weight="700" fill="#fff" text-anchor="middle">3</text>
+<text x="584.8" y="103.5" font-size="12.6" font-weight="650" fill="#191919" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace">english_bytebpe_8k.json</text>
+<text x="584.8" y="118.5" font-size="11" fill="#666">assets/tokenizers/ · 8192 tokens</text>
+</a>
+<a class="n" id="n-p_pack" data-id="p_pack" href="https://github.com/MaharshiOzaOG/lab3-mmoza/blob/836a0f7fe3bec6a345c7926cddd1385a09083510/scripts/prepare_packed_dataset.py#L59-L171" target="_blank">
+<rect x="854.0" y="78.5" width="247.8" height="57.5" rx="9" fill="#f1edfd" stroke="#6a4ce2" stroke-width="1.3"/>
+<rect x="854.0" y="78.5" width="5" height="57.5" rx="2.5" fill="#6a4ce2"/>
+<circle cx="1088.7" cy="91.5" r="10" fill="#6a4ce2"/>
+<text x="1088.7" y="95.5" font-size="10.5" font-weight="700" fill="#fff" text-anchor="middle">4</text>
+<text x="868.0" y="103.5" font-size="12.6" font-weight="650" fill="#191919" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace">prepare_packed_dataset.py</text>
+<text x="868.0" y="118.5" font-size="11" fill="#666">main()</text>
+</a>
+<a class="n" id="n-f_packed" data-id="f_packed" href="https://github.com/MaharshiOzaOG/lab3-mmoza/blob/836a0f7fe3bec6a345c7926cddd1385a09083510/scripts/prepare_packed_dataset.py#L142-L168" target="_blank">
+<rect x="1135.7" y="70.0" width="247.8" height="74.5" rx="9" fill="#fdeee5" stroke="#f47230" stroke-width="1.3"/>
+<rect x="1135.7" y="70.0" width="5" height="74.5" rx="2.5" fill="#f47230"/>
+<circle cx="1370.5" cy="83.0" r="10" fill="#f47230"/>
+<text x="1370.5" y="87.0" font-size="10.5" font-weight="700" fill="#fff" text-anchor="middle">5</text>
+<text x="1149.7" y="95.0" font-size="12.6" font-weight="650" fill="#191919" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace">tokens.bin +</text>
+<text x="1149.7" y="112.0" font-size="12.6" font-weight="650" fill="#191919" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace">offsets/lengths/*_idx.npy</text>
+<text x="1149.7" y="127.0" font-size="11" fill="#666">output/packed/tinystories_tiny/</text>
+</a>
+<a class="jump" data-target="t_packed" href="#n-t_packed"><rect x="1135.7" y="150.5" width="245.4" height="18" rx="9" fill="#efeafd" stroke="#6a4ce2"/><text x="1143.7" y="163.3" font-size="10.5" fill="#4b33b0">→ #15 PackedTokenDataset  (np.memmap)</text></a>
+<a class="n" id="n-t_main" data-id="t_main" href="https://github.com/MaharshiOzaOG/lab3-mmoza/blob/836a0f7fe3bec6a345c7926cddd1385a09083510/scripts/train_model.py#L88-L289" target="_blank">
+<rect x="46.0" y="279.8" width="162.5" height="57.5" rx="9" fill="#f1edfd" stroke="#6a4ce2" stroke-width="1.3"/>
+<rect x="46.0" y="279.8" width="5" height="57.5" rx="2.5" fill="#6a4ce2"/>
+<circle cx="195.5" cy="292.8" r="10" fill="#6a4ce2"/>
+<text x="195.5" y="296.8" font-size="10.5" font-weight="700" fill="#fff" text-anchor="middle">7</text>
+<text x="60.0" y="304.8" font-size="12.6" font-weight="650" fill="#191919" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace">train_model.py</text>
+<text x="60.0" y="319.8" font-size="11" fill="#666">main()</text>
+</a>
+<a class="n" id="n-f_yaml" data-id="f_yaml" href="https://github.com/MaharshiOzaOG/lab3-mmoza/blob/836a0f7fe3bec6a345c7926cddd1385a09083510/configs/tiny.yaml" target="_blank">
+<rect x="1417.5" y="78.5" width="194.3" height="57.5" rx="9" fill="#fdeee5" stroke="#f47230" stroke-width="1.3"/>
+<rect x="1417.5" y="78.5" width="5" height="57.5" rx="2.5" fill="#f47230"/>
+<circle cx="1598.8" cy="91.5" r="10" fill="#f47230"/>
+<text x="1598.8" y="95.5" font-size="10.5" font-weight="700" fill="#fff" text-anchor="middle">6</text>
+<text x="1431.5" y="103.5" font-size="12.6" font-weight="650" fill="#191919" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace">configs/tiny.yaml</text>
+<text x="1431.5" y="118.5" font-size="11" fill="#666">model · data · training</text>
+</a>
+<a class="jump" data-target="t_config" href="#n-t_config"><rect x="1417.5" y="142.0" width="127.6" height="18" rx="9" fill="#efeafd" stroke="#6a4ce2"/><text x="1425.5" y="154.8" font-size="10.5" fill="#4b33b0">→ #8 load_config()</text></a>
+<a class="n" id="n-t_config" data-id="t_config" href="https://github.com/MaharshiOzaOG/lab3-mmoza/blob/836a0f7fe3bec6a345c7926cddd1385a09083510/scripts/train_model.py#L32-L36" target="_blank">
+<rect x="242.5" y="272.5" width="200.4" height="72.0" rx="9" fill="#eaf3fd" stroke="#257de0" stroke-width="1.3"/>
+<rect x="242.5" y="272.5" width="5" height="72.0" rx="2.5" fill="#257de0"/>
+<circle cx="429.9" cy="285.5" r="10" fill="#257de0"/>
+<text x="429.9" y="289.5" font-size="10.5" font-weight="700" fill="#fff" text-anchor="middle">8</text>
+<text x="256.5" y="297.5" font-size="12.6" font-weight="650" fill="#191919" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace">load_config()</text>
+<text x="256.5" y="312.5" font-size="11" fill="#666">+ experiment merge + CLI</text>
+<text x="256.5" y="327.0" font-size="11" fill="#666">overrides</text>
+</a>
+<a class="n" id="n-t_seed" data-id="t_seed" href="https://github.com/MaharshiOzaOG/lab3-mmoza/blob/836a0f7fe3bec6a345c7926cddd1385a09083510/scripts/train_model.py#L39-L45" target="_blank">
+<rect x="476.9" y="279.8" width="188.2" height="57.5" rx="9" fill="#eaf3fd" stroke="#257de0" stroke-width="1.3"/>
+<rect x="476.9" y="279.8" width="5" height="57.5" rx="2.5" fill="#257de0"/>
+<circle cx="652.1" cy="292.8" r="10" fill="#257de0"/>
+<text x="652.1" y="296.8" font-size="10.5" font-weight="700" fill="#fff" text-anchor="middle">9</text>
+<text x="490.9" y="304.8" font-size="12.6" font-weight="650" fill="#191919" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace">set_seed(seed)</text>
+<text x="490.9" y="319.8" font-size="11" fill="#666">python · numpy · torch</text>
+</a>
+<a class="n" id="n-t_loadtok" data-id="t_loadtok" href="https://github.com/MaharshiOzaOG/lab3-mmoza/blob/836a0f7fe3bec6a345c7926cddd1385a09083510/src/tokenizer/loading.py#L29-L41" target="_blank">
+<rect x="699.1" y="279.8" width="209.0" height="57.5" rx="9" fill="#eaf3fd" stroke="#257de0" stroke-width="1.3"/>
+<rect x="699.1" y="279.8" width="5" height="57.5" rx="2.5" fill="#257de0"/>
+<circle cx="895.1" cy="292.8" r="10" fill="#257de0"/>
+<text x="895.1" y="296.8" font-size="10.5" font-weight="700" fill="#fff" text-anchor="middle">10</text>
+<text x="713.1" y="304.8" font-size="12.6" font-weight="650" fill="#191919" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace">load_tokenizer(path)</text>
+<text x="713.1" y="319.8" font-size="11" fill="#666">→ ByteLevelBPETokenizer</text>
+</a>
+<a class="n" id="n-t_mcfg" data-id="t_mcfg" href="https://github.com/MaharshiOzaOG/lab3-mmoza/blob/836a0f7fe3bec6a345c7926cddd1385a09083510/src/model/config.py#L12-L171" target="_blank">
+<rect x="942.1" y="279.8" width="178.0" height="57.5" rx="9" fill="#eaf3fd" stroke="#257de0" stroke-width="1.3"/>
+<rect x="942.1" y="279.8" width="5" height="57.5" rx="2.5" fill="#257de0"/>
+<circle cx="1107.1" cy="292.8" r="10" fill="#257de0"/>
+<text x="1107.1" y="296.8" font-size="10.5" font-weight="700" fill="#fff" text-anchor="middle">11</text>
+<text x="956.1" y="304.8" font-size="12.6" font-weight="650" fill="#191919" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace">ModelConfig(...)</text>
+<text x="956.1" y="319.8" font-size="11" fill="#666">dataclass</text>
+</a>
+<a class="n" id="n-t_model" data-id="t_model" href="https://github.com/MaharshiOzaOG/lab3-mmoza/blob/836a0f7fe3bec6a345c7926cddd1385a09083510/src/model/language_model.py#L51-L114" target="_blank">
+<rect x="1154.1" y="279.8" width="243.1" height="57.5" rx="9" fill="#e6f7f2" stroke="#00a383" stroke-width="1.3"/>
+<rect x="1154.1" y="279.8" width="5" height="57.5" rx="2.5" fill="#00a383"/>
+<circle cx="1384.2" cy="292.8" r="10" fill="#00a383"/>
+<text x="1384.2" y="296.8" font-size="10.5" font-weight="700" fill="#fff" text-anchor="middle">12</text>
+<text x="1168.1" y="304.8" font-size="12.6" font-weight="650" fill="#191919" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace">TransformerLanguageModel</text>
+<text x="1168.1" y="319.8" font-size="11" fill="#666">__init__ builds all sub-modules</text>
+</a>
+<a class="n" id="n-t_dp" data-id="t_dp" href="https://github.com/MaharshiOzaOG/lab3-mmoza/blob/836a0f7fe3bec6a345c7926cddd1385a09083510/scripts/train_model.py#L48-L63" target="_blank">
+<rect x="1431.2" y="279.8" width="255.5" height="57.5" rx="9" fill="#eaf3fd" stroke="#257de0" stroke-width="1.3"/>
+<rect x="1431.2" y="279.8" width="5" height="57.5" rx="2.5" fill="#257de0"/>
+<circle cx="1673.7" cy="292.8" r="10" fill="#257de0"/>
+<text x="1673.7" y="296.8" font-size="10.5" font-weight="700" fill="#fff" text-anchor="middle">13</text>
+<text x="1445.2" y="304.8" font-size="12.6" font-weight="650" fill="#191919" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace">maybe_wrap_data_parallel()</text>
+<text x="1445.2" y="319.8" font-size="11" fill="#666">only if &gt;1 GPU</text>
+</a>
+<a class="n" id="n-t_ds" data-id="t_ds" href="https://github.com/MaharshiOzaOG/lab3-mmoza/blob/836a0f7fe3bec6a345c7926cddd1385a09083510/scripts/train_model.py#L66-L86" target="_blank">
+<rect x="46.0" y="406.5" width="249.2" height="57.5" rx="9" fill="#eaf3fd" stroke="#257de0" stroke-width="1.3"/>
+<rect x="46.0" y="406.5" width="5" height="57.5" rx="2.5" fill="#257de0"/>
+<circle cx="282.2" cy="419.5" r="10" fill="#257de0"/>
+<text x="282.2" y="423.5" font-size="10.5" font-weight="700" fill="#fff" text-anchor="middle">14</text>
+<text x="60.0" y="431.5" font-size="12.6" font-weight="650" fill="#191919" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace">create_lm_dataset()</text>
+<text x="60.0" y="446.5" font-size="11" fill="#666">packed dir? → Packed, else JSONL</text>
+</a>
+<a class="n" id="n-t_packed" data-id="t_packed" href="https://github.com/MaharshiOzaOG/lab3-mmoza/blob/836a0f7fe3bec6a345c7926cddd1385a09083510/src/data/packed_dataset.py#L29-L86" target="_blank">
+<rect x="329.2" y="406.5" width="194.3" height="57.5" rx="9" fill="#e6f7f2" stroke="#00a383" stroke-width="1.3"/>
+<rect x="329.2" y="406.5" width="5" height="57.5" rx="2.5" fill="#00a383"/>
+<circle cx="510.5" cy="419.5" r="10" fill="#00a383"/>
+<text x="510.5" y="423.5" font-size="10.5" font-weight="700" fill="#fff" text-anchor="middle">15</text>
+<text x="343.2" y="431.5" font-size="12.6" font-weight="650" fill="#191919" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace">PackedTokenDataset</text>
+<text x="343.2" y="446.5" font-size="11" fill="#666">__getitem__(i) → (x, y)</text>
+</a>
+<a class="n" id="n-t_jsonl" data-id="t_jsonl" href="https://github.com/MaharshiOzaOG/lab3-mmoza/blob/836a0f7fe3bec6a345c7926cddd1385a09083510/src/data/dataset.py#L16-L150" target="_blank">
+<rect x="557.5" y="406.5" width="232.2" height="57.5" rx="9" fill="#e6f7f2" stroke="#00a383" stroke-width="1.3"/>
+<rect x="557.5" y="406.5" width="5" height="57.5" rx="2.5" fill="#00a383"/>
+<circle cx="776.8" cy="419.5" r="10" fill="#00a383"/>
+<text x="776.8" y="423.5" font-size="10.5" font-weight="700" fill="#fff" text-anchor="middle">16</text>
+<text x="571.5" y="431.5" font-size="12.6" font-weight="650" fill="#191919" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace">LanguageModelingDataset</text>
+<text x="571.5" y="446.5" font-size="11" fill="#666">fallback: raw JSONL</text>
+</a>
+<a class="n" id="n-t_loader" data-id="t_loader" href="https://github.com/MaharshiOzaOG/lab3-mmoza/blob/836a0f7fe3bec6a345c7926cddd1385a09083510/src/data/dataloader.py#L69-L106" target="_blank">
+<rect x="823.8" y="406.5" width="201.2" height="57.5" rx="9" fill="#eaf3fd" stroke="#257de0" stroke-width="1.3"/>
+<rect x="823.8" y="406.5" width="5" height="57.5" rx="2.5" fill="#257de0"/>
+<circle cx="1012.0" cy="419.5" r="10" fill="#257de0"/>
+<text x="1012.0" y="423.5" font-size="10.5" font-weight="700" fill="#fff" text-anchor="middle">17</text>
+<text x="837.8" y="431.5" font-size="12.6" font-weight="650" fill="#191919" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace">create_dataloader()</text>
+<text x="837.8" y="446.5" font-size="11" fill="#666">DataLoader(collate_fn=…)</text>
+</a>
+<a class="n" id="n-t_collate" data-id="t_collate" href="https://github.com/MaharshiOzaOG/lab3-mmoza/blob/836a0f7fe3bec6a345c7926cddd1385a09083510/src/data/dataloader.py#L25-L66" target="_blank">
+<rect x="1059.0" y="406.5" width="185.8" height="57.5" rx="9" fill="#eaf3fd" stroke="#257de0" stroke-width="1.3"/>
+<rect x="1059.0" y="406.5" width="5" height="57.5" rx="2.5" fill="#257de0"/>
+<circle cx="1231.8" cy="419.5" r="10" fill="#257de0"/>
+<text x="1231.8" y="423.5" font-size="10.5" font-weight="700" fill="#fff" text-anchor="middle">18</text>
+<text x="1073.0" y="431.5" font-size="12.6" font-weight="650" fill="#191919" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace">collate_fn(batch)</text>
+<text x="1073.0" y="446.5" font-size="11" fill="#666">pad_sequence + mask</text>
+</a>
+<a class="jump" data-target="s_batch" href="#n-s_batch"><rect x="1059.0" y="470.0" width="326.0" height="18" rx="9" fill="#efeafd" stroke="#6a4ce2"/><text x="1067.0" y="482.8" font-size="10.5" fill="#4b33b0">→ #23 (input_ids, target_ids, mask)  (every batch)</text></a>
+<a class="n" id="n-t_trainer" data-id="t_trainer" href="https://github.com/MaharshiOzaOG/lab3-mmoza/blob/836a0f7fe3bec6a345c7926cddd1385a09083510/src/training/trainer.py#L323-L368" target="_blank">
+<rect x="1278.8" y="406.5" width="200.4" height="57.5" rx="9" fill="#eaf3fd" stroke="#257de0" stroke-width="1.3"/>
+<rect x="1278.8" y="406.5" width="5" height="57.5" rx="2.5" fill="#257de0"/>
+<circle cx="1466.2" cy="419.5" r="10" fill="#257de0"/>
+<text x="1466.2" y="423.5" font-size="10.5" font-weight="700" fill="#fff" text-anchor="middle">19</text>
+<text x="1292.8" y="431.5" font-size="12.6" font-weight="650" fill="#191919" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace">create_trainer()</text>
+<text x="1292.8" y="446.5" font-size="11" fill="#666">AdamW + create_scheduler</text>
+</a>
+<a class="n" id="n-t_sched" data-id="t_sched" href="https://github.com/MaharshiOzaOG/lab3-mmoza/blob/836a0f7fe3bec6a345c7926cddd1385a09083510/src/training/scheduler.py#L123-L176" target="_blank">
+<rect x="1513.2" y="406.5" width="255.3" height="57.5" rx="9" fill="#eaf3fd" stroke="#257de0" stroke-width="1.3"/>
+<rect x="1513.2" y="406.5" width="5" height="57.5" rx="2.5" fill="#257de0"/>
+<circle cx="1755.5" cy="419.5" r="10" fill="#257de0"/>
+<text x="1755.5" y="423.5" font-size="10.5" font-weight="700" fill="#fff" text-anchor="middle">20</text>
+<text x="1527.2" y="431.5" font-size="12.6" font-weight="650" fill="#191919" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace">WarmupCosineScheduler</text>
+<text x="1527.2" y="446.5" font-size="11" fill="#666">create_scheduler(&#x27;warmup_cosine&#x27;)</text>
+</a>
+<a class="n" id="n-t_train" data-id="t_train" href="https://github.com/MaharshiOzaOG/lab3-mmoza/blob/836a0f7fe3bec6a345c7926cddd1385a09083510/src/training/trainer.py#L279-L318" target="_blank">
+<rect x="1802.5" y="406.5" width="247.8" height="57.5" rx="9" fill="#eaf3fd" stroke="#257de0" stroke-width="1.3"/>
+<rect x="1802.5" y="406.5" width="5" height="57.5" rx="2.5" fill="#257de0"/>
+<circle cx="2037.2" cy="419.5" r="10" fill="#257de0"/>
+<text x="2037.2" y="423.5" font-size="10.5" font-weight="700" fill="#fff" text-anchor="middle">21</text>
+<text x="1816.5" y="431.5" font-size="12.6" font-weight="650" fill="#191919" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace">Trainer.train(num_epochs)</text>
+<text x="1816.5" y="446.5" font-size="11" fill="#666">epoch loop</text>
+</a>
+<a class="jump" data-target="s_epoch" href="#n-s_epoch"><rect x="1802.5" y="470.0" width="270.2" height="18" rx="9" fill="#efeafd" stroke="#6a4ce2"/><text x="1810.5" y="482.8" font-size="10.5" fill="#4b33b0">→ #22 Trainer.train_epoch()  (each epoch)</text></a>
+<a class="jump" data-target="s_val" href="#n-s_val"><rect x="1802.5" y="492.0" width="164.8" height="18" rx="9" fill="#efeafd" stroke="#6a4ce2"/><text x="1810.5" y="504.8" font-size="10.5" fill="#4b33b0">→ #29 Trainer.validate()</text></a>
+<a class="n" id="n-s_epoch" data-id="s_epoch" href="https://github.com/MaharshiOzaOG/lab3-mmoza/blob/836a0f7fe3bec6a345c7926cddd1385a09083510/src/training/trainer.py#L102-L180" target="_blank">
+<rect x="46.0" y="622.5" width="216.8" height="57.5" rx="9" fill="#eaf3fd" stroke="#257de0" stroke-width="1.3"/>
+<rect x="46.0" y="622.5" width="5" height="57.5" rx="2.5" fill="#257de0"/>
+<circle cx="249.8" cy="635.5" r="10" fill="#257de0"/>
+<text x="249.8" y="639.5" font-size="10.5" font-weight="700" fill="#fff" text-anchor="middle">22</text>
+<text x="60.0" y="647.5" font-size="12.6" font-weight="650" fill="#191919" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace">Trainer.train_epoch()</text>
+<text x="60.0" y="662.5" font-size="11" fill="#666">loop over batches</text>
+</a>
+<a class="n" id="n-s_batch" data-id="s_batch" href="https://github.com/MaharshiOzaOG/lab3-mmoza/blob/836a0f7fe3bec6a345c7926cddd1385a09083510/src/training/trainer.py#L116-L119" target="_blank">
+<rect x="296.8" y="622.5" width="278.8" height="57.5" rx="9" fill="#fff4dc" stroke="#d99500" stroke-width="1.3"/>
+<rect x="296.8" y="622.5" width="5" height="57.5" rx="2.5" fill="#d99500"/>
+<circle cx="562.5" cy="635.5" r="10" fill="#d99500"/>
+<text x="562.5" y="639.5" font-size="10.5" font-weight="700" fill="#fff" text-anchor="middle">23</text>
+<text x="310.8" y="647.5" font-size="12.6" font-weight="650" fill="#191919" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace">(input_ids, target_ids, mask)</text>
+<text x="310.8" y="662.5" font-size="11" fill="#666">.to(device)</text>
+</a>
+<a class="n" id="n-s_fwd" data-id="s_fwd" href="https://github.com/MaharshiOzaOG/lab3-mmoza/blob/836a0f7fe3bec6a345c7926cddd1385a09083510/src/training/trainer.py#L123" target="_blank">
+<rect x="609.5" y="614.0" width="216.8" height="74.5" rx="9" fill="#eaf3fd" stroke="#257de0" stroke-width="1.3"/>
+<rect x="609.5" y="614.0" width="5" height="74.5" rx="2.5" fill="#257de0"/>
+<circle cx="813.2" cy="627.0" r="10" fill="#257de0"/>
+<text x="813.2" y="631.0" font-size="10.5" font-weight="700" fill="#fff" text-anchor="middle">24</text>
+<text x="623.5" y="639.0" font-size="12.6" font-weight="650" fill="#191919" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace">self.model(input_ids,</text>
+<text x="623.5" y="656.0" font-size="12.6" font-weight="650" fill="#191919" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace">attention_mask)</text>
+<text x="623.5" y="671.0" font-size="11" fill="#666">→ see band ④</text>
+</a>
+<a class="jump" data-target="m_fwd" href="#n-m_fwd"><rect x="609.5" y="694.5" width="307.4" height="18" rx="9" fill="#efeafd" stroke="#6a4ce2"/><text x="617.5" y="707.3" font-size="10.5" fill="#4b33b0">→ #32 TransformerLanguageModel.forward  (calls)</text></a>
+<a class="n" id="n-s_loss" data-id="s_loss" href="https://github.com/MaharshiOzaOG/lab3-mmoza/blob/836a0f7fe3bec6a345c7926cddd1385a09083510/src/training/loss.py#L34-L67" target="_blank">
+<rect x="860.2" y="622.5" width="243.1" height="57.5" rx="9" fill="#e6f7f2" stroke="#00a383" stroke-width="1.3"/>
+<rect x="860.2" y="622.5" width="5" height="57.5" rx="2.5" fill="#00a383"/>
+<circle cx="1090.3" cy="635.5" r="10" fill="#00a383"/>
+<text x="1090.3" y="639.5" font-size="10.5" font-weight="700" fill="#fff" text-anchor="middle">25</text>
+<text x="874.2" y="647.5" font-size="12.6" font-weight="650" fill="#191919" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace">LanguageModelingLoss</text>
+<text x="874.2" y="662.5" font-size="11" fill="#666">cross_entropy(ignore_index=PAD)</text>
+</a>
+<a class="n" id="n-s_back" data-id="s_back" href="https://github.com/MaharshiOzaOG/lab3-mmoza/blob/836a0f7fe3bec6a345c7926cddd1385a09083510/src/training/trainer.py#L132-L138" target="_blank">
+<rect x="1137.3" y="614.0" width="209.0" height="74.5" rx="9" fill="#eaf3fd" stroke="#257de0" stroke-width="1.3"/>
+<rect x="1137.3" y="614.0" width="5" height="74.5" rx="2.5" fill="#257de0"/>
+<circle cx="1333.3" cy="627.0" r="10" fill="#257de0"/>
+<text x="1333.3" y="631.0" font-size="10.5" font-weight="700" fill="#fff" text-anchor="middle">26</text>
+<text x="1151.3" y="639.0" font-size="12.6" font-weight="650" fill="#191919" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace">loss / accum_steps →</text>
+<text x="1151.3" y="656.0" font-size="12.6" font-weight="650" fill="#191919" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace">backward()</text>
+<text x="1151.3" y="671.0" font-size="11" fill="#666">raw_loss kept for logging</text>
+</a>
+<a class="n" id="n-s_step" data-id="s_step" href="https://github.com/MaharshiOzaOG/lab3-mmoza/blob/836a0f7fe3bec6a345c7926cddd1385a09083510/src/training/trainer.py#L140-L161" target="_blank">
+<rect x="1380.3" y="614.0" width="255.5" height="74.5" rx="9" fill="#eaf3fd" stroke="#257de0" stroke-width="1.3"/>
+<rect x="1380.3" y="614.0" width="5" height="74.5" rx="2.5" fill="#257de0"/>
+<circle cx="1622.8" cy="627.0" r="10" fill="#257de0"/>
+<text x="1622.8" y="631.0" font-size="10.5" font-weight="700" fill="#fff" text-anchor="middle">27</text>
+<text x="1394.3" y="639.0" font-size="12.6" font-weight="650" fill="#191919" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace">clip → optimizer.step →</text>
+<text x="1394.3" y="656.0" font-size="12.6" font-weight="650" fill="#191919" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace">zero_grad → scheduler.step</text>
+<text x="1394.3" y="671.0" font-size="11" fill="#666">every accum_steps batches</text>
+</a>
+<a class="jump" data-target="t_sched" href="#n-t_sched"><rect x="1380.3" y="694.5" width="251.6" height="18" rx="9" fill="#efeafd" stroke="#6a4ce2"/><text x="1388.3" y="707.3" font-size="10.5" fill="#4b33b0">→ #20 WarmupCosineScheduler  (.step())</text></a>
+<a class="n" id="n-s_metrics" data-id="s_metrics" href="https://github.com/MaharshiOzaOG/lab3-mmoza/blob/836a0f7fe3bec6a345c7926cddd1385a09083510/src/training/loss.py#L248-L273" target="_blank">
+<rect x="1669.8" y="614.0" width="216.8" height="74.5" rx="9" fill="#eaf3fd" stroke="#257de0" stroke-width="1.3"/>
+<rect x="1669.8" y="614.0" width="5" height="74.5" rx="2.5" fill="#257de0"/>
+<circle cx="1873.6" cy="627.0" r="10" fill="#257de0"/>
+<text x="1873.6" y="631.0" font-size="10.5" font-weight="700" fill="#fff" text-anchor="middle">28</text>
+<text x="1683.8" y="639.0" font-size="12.6" font-weight="650" fill="#191919" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace">compute_all_metrics →</text>
+<text x="1683.8" y="656.0" font-size="12.6" font-weight="650" fill="#191919" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace">MetricsTracker</text>
+<text x="1683.8" y="671.0" font-size="11" fill="#666">loss · ppl · acc · top-5</text>
+</a>
+<a class="n" id="n-s_val" data-id="s_val" href="https://github.com/MaharshiOzaOG/lab3-mmoza/blob/836a0f7fe3bec6a345c7926cddd1385a09083510/src/training/trainer.py#L182-L212" target="_blank">
+<rect x="46.0" y="787.0" width="193.5" height="57.5" rx="9" fill="#eaf3fd" stroke="#257de0" stroke-width="1.3"/>
+<rect x="46.0" y="787.0" width="5" height="57.5" rx="2.5" fill="#257de0"/>
+<circle cx="226.5" cy="800.0" r="10" fill="#257de0"/>
+<text x="226.5" y="804.0" font-size="10.5" font-weight="700" fill="#fff" text-anchor="middle">29</text>
+<text x="60.0" y="812.0" font-size="12.6" font-weight="650" fill="#191919" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace">Trainer.validate()</text>
+<text x="60.0" y="827.0" font-size="11" fill="#666">no_grad, model.eval()</text>
+</a>
+<a class="n" id="n-s_save" data-id="s_save" href="https://github.com/MaharshiOzaOG/lab3-mmoza/blob/836a0f7fe3bec6a345c7926cddd1385a09083510/src/training/trainer.py#L214-L248" target="_blank">
+<rect x="273.5" y="787.0" width="247.8" height="57.5" rx="9" fill="#eaf3fd" stroke="#257de0" stroke-width="1.3"/>
+<rect x="273.5" y="787.0" width="5" height="57.5" rx="2.5" fill="#257de0"/>
+<circle cx="508.2" cy="800.0" r="10" fill="#257de0"/>
+<text x="508.2" y="804.0" font-size="10.5" font-weight="700" fill="#fff" text-anchor="middle">30</text>
+<text x="287.5" y="812.0" font-size="12.6" font-weight="650" fill="#191919" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace">Trainer.save_checkpoint()</text>
+<text x="287.5" y="827.0" font-size="11" fill="#666">torch.save(dict)</text>
+</a>
+<a class="n" id="n-f_ckpt" data-id="f_ckpt" href="https://github.com/MaharshiOzaOG/lab3-mmoza/blob/836a0f7fe3bec6a345c7926cddd1385a09083510/src/training/trainer.py#L224-L236" target="_blank">
+<rect x="555.2" y="778.5" width="232.2" height="74.5" rx="9" fill="#fdeee5" stroke="#f47230" stroke-width="1.3"/>
+<rect x="555.2" y="778.5" width="5" height="74.5" rx="2.5" fill="#f47230"/>
+<circle cx="774.5" cy="791.5" r="10" fill="#f47230"/>
+<text x="774.5" y="795.5" font-size="10.5" font-weight="700" fill="#fff" text-anchor="middle">31</text>
+<text x="569.2" y="803.5" font-size="12.6" font-weight="650" fill="#191919" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace">checkpoint_epoch_N.pt ·</text>
+<text x="569.2" y="820.5" font-size="12.6" font-weight="650" fill="#191919" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace">best_model.pt</text>
+<text x="569.2" y="835.5" font-size="11" fill="#666">checkpoints/&lt;run&gt;/</text>
+</a>
+<a class="jump" data-target="g_load" href="#n-g_load"><rect x="555.2" y="859.0" width="406.6" height="18" rx="9" fill="#efeafd" stroke="#6a4ce2"/><text x="563.2" y="871.8" font-size="10.5" fill="#4b33b0">→ #54 torch.load → from_dict → load_state_dict  (best_model.pt)</text></a>
+<a class="n" id="n-m_fwd" data-id="m_fwd" href="https://github.com/MaharshiOzaOG/lab3-mmoza/blob/836a0f7fe3bec6a345c7926cddd1385a09083510/src/model/language_model.py#L135-L216" target="_blank">
+<rect x="46.0" y="989.5" width="302.0" height="57.5" rx="9" fill="#eaf3fd" stroke="#257de0" stroke-width="1.3"/>
+<rect x="46.0" y="989.5" width="5" height="57.5" rx="2.5" fill="#257de0"/>
+<circle cx="335.0" cy="1002.5" r="10" fill="#257de0"/>
+<text x="335.0" y="1006.5" font-size="10.5" font-weight="700" fill="#fff" text-anchor="middle">32</text>
+<text x="60.0" y="1014.5" font-size="12.6" font-weight="650" fill="#191919" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace">TransformerLanguageModel.forward</text>
+<text x="60.0" y="1029.5" font-size="11" fill="#666">(input_ids, attention_mask)</text>
+</a>
+<a class="n" id="n-m_emb" data-id="m_emb" href="https://github.com/MaharshiOzaOG/lab3-mmoza/blob/836a0f7fe3bec6a345c7926cddd1385a09083510/src/model/language_model.py#L159" target="_blank">
+<rect x="382.0" y="989.5" width="182.1" height="57.5" rx="9" fill="#e6f7f2" stroke="#00a383" stroke-width="1.3"/>
+<rect x="382.0" y="989.5" width="5" height="57.5" rx="2.5" fill="#00a383"/>
+<circle cx="551.1" cy="1002.5" r="10" fill="#00a383"/>
+<text x="551.1" y="1006.5" font-size="10.5" font-weight="700" fill="#fff" text-anchor="middle">33</text>
+<text x="396.0" y="1014.5" font-size="12.6" font-weight="650" fill="#191919" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace">token_embedding</text>
+<text x="396.0" y="1029.5" font-size="11" fill="#666">nn.Embedding(8192, d)</text>
+</a>
+<a class="n" id="n-m_pos" data-id="m_pos" href="https://github.com/MaharshiOzaOG/lab3-mmoza/blob/836a0f7fe3bec6a345c7926cddd1385a09083510/src/components/positional.py#L22-L93" target="_blank">
+<rect x="598.1" y="989.5" width="271.0" height="57.5" rx="9" fill="#e6f7f2" stroke="#00a383" stroke-width="1.3"/>
+<rect x="598.1" y="989.5" width="5" height="57.5" rx="2.5" fill="#00a383"/>
+<circle cx="856.1" cy="1002.5" r="10" fill="#00a383"/>
+<text x="856.1" y="1006.5" font-size="10.5" font-weight="700" fill="#fff" text-anchor="middle">34</text>
+<text x="612.1" y="1014.5" font-size="12.6" font-weight="650" fill="#191919" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace">SinusoidalPositionalEncoding</text>
+<text x="612.1" y="1029.5" font-size="11" fill="#666">x + pe[:, :T]  → dropout</text>
+</a>
+<a class="n" id="n-m_mask" data-id="m_mask" href="https://github.com/MaharshiOzaOG/lab3-mmoza/blob/836a0f7fe3bec6a345c7926cddd1385a09083510/src/model/language_model.py#L171-L183" target="_blank">
+<rect x="903.1" y="981.0" width="209.0" height="74.5" rx="9" fill="#eaf3fd" stroke="#257de0" stroke-width="1.3"/>
+<rect x="903.1" y="981.0" width="5" height="74.5" rx="2.5" fill="#257de0"/>
+<circle cx="1099.1" cy="994.0" r="10" fill="#257de0"/>
+<text x="1099.1" y="998.0" font-size="10.5" font-weight="700" fill="#fff" text-anchor="middle">35</text>
+<text x="917.1" y="1006.0" font-size="12.6" font-weight="650" fill="#191919" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace">create_causal_mask ×</text>
+<text x="917.1" y="1023.0" font-size="12.6" font-weight="650" fill="#191919" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace">create_padding_mask</text>
+<text x="917.1" y="1038.0" font-size="11" fill="#666">(1,1,T,T) × (B,1,1,T)</text>
+</a>
+<a class="n" id="n-l_layer" data-id="l_layer" href="https://github.com/MaharshiOzaOG/lab3-mmoza/blob/836a0f7fe3bec6a345c7926cddd1385a09083510/src/components/transformer.py#L252-L320" target="_blank">
+<rect x="1146.1" y="989.5" width="294.2" height="57.5" rx="9" fill="#eaf3fd" stroke="#257de0" stroke-width="1.3"/>
+<rect x="1146.1" y="989.5" width="5" height="57.5" rx="2.5" fill="#257de0"/>
+<circle cx="1427.3" cy="1002.5" r="10" fill="#257de0"/>
+<text x="1427.3" y="1006.5" font-size="10.5" font-weight="700" fill="#fff" text-anchor="middle">36</text>
+<text x="1160.1" y="1014.5" font-size="12.6" font-weight="650" fill="#191919" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace">TransformerDecoderLayer.forward</text>
+<text x="1160.1" y="1029.5" font-size="11" fill="#666">× num_layers (ModuleList loop)</text>
+</a>
+<a class="n" id="n-l_norm1" data-id="l_norm1" href="https://github.com/MaharshiOzaOG/lab3-mmoza/blob/836a0f7fe3bec6a345c7926cddd1385a09083510/src/components/normalization.py#L69-L98" target="_blank">
+<rect x="46.0" y="1117.5" width="212.6" height="57.5" rx="9" fill="#e6f7f2" stroke="#00a383" stroke-width="1.3"/>
+<rect x="46.0" y="1117.5" width="5" height="57.5" rx="2.5" fill="#00a383"/>
+<circle cx="245.6" cy="1130.5" r="10" fill="#00a383"/>
+<text x="245.6" y="1134.5" font-size="10.5" font-weight="700" fill="#fff" text-anchor="middle">37</text>
+<text x="60.0" y="1142.5" font-size="12.6" font-weight="650" fill="#191919" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace">norm1 (LayerNorm)</text>
+<text x="60.0" y="1157.5" font-size="11" fill="#666">pre-norm: before attention</text>
+</a>
+<a class="n" id="n-a_mha" data-id="a_mha" href="https://github.com/MaharshiOzaOG/lab3-mmoza/blob/836a0f7fe3bec6a345c7926cddd1385a09083510/src/components/attention.py#L181-L227" target="_blank">
+<rect x="292.6" y="1117.5" width="255.5" height="57.5" rx="9" fill="#e6f7f2" stroke="#00a383" stroke-width="1.3"/>
+<rect x="292.6" y="1117.5" width="5" height="57.5" rx="2.5" fill="#00a383"/>
+<circle cx="535.1" cy="1130.5" r="10" fill="#00a383"/>
+<text x="535.1" y="1134.5" font-size="10.5" font-weight="700" fill="#fff" text-anchor="middle">38</text>
+<text x="306.6" y="1142.5" font-size="12.6" font-weight="650" fill="#191919" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace">MultiHeadAttention.forward</text>
+<text x="306.6" y="1157.5" font-size="11" fill="#666">q,k,v = normed, normed, normed</text>
+</a>
+<a class="n" id="n-a_proj" data-id="a_proj" href="https://github.com/MaharshiOzaOG/lab3-mmoza/blob/836a0f7fe3bec6a345c7926cddd1385a09083510/src/components/attention.py#L205-L207" target="_blank">
+<rect x="582.1" y="1117.5" width="240.0" height="57.5" rx="9" fill="#e6f7f2" stroke="#00a383" stroke-width="1.3"/>
+<rect x="582.1" y="1117.5" width="5" height="57.5" rx="2.5" fill="#00a383"/>
+<circle cx="809.1" cy="1130.5" r="10" fill="#00a383"/>
+<text x="809.1" y="1134.5" font-size="10.5" font-weight="700" fill="#fff" text-anchor="middle">39</text>
+<text x="596.1" y="1142.5" font-size="12.6" font-weight="650" fill="#191919" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace">q_proj · k_proj · v_proj</text>
+<text x="596.1" y="1157.5" font-size="11" fill="#666">3 × nn.Linear(d, d)</text>
+</a>
+<a class="n" id="n-a_split" data-id="a_split" href="https://github.com/MaharshiOzaOG/lab3-mmoza/blob/836a0f7fe3bec6a345c7926cddd1385a09083510/src/components/attention.py#L138-L158" target="_blank">
+<rect x="856.1" y="1117.5" width="182.1" height="57.5" rx="9" fill="#eaf3fd" stroke="#257de0" stroke-width="1.3"/>
+<rect x="856.1" y="1117.5" width="5" height="57.5" rx="2.5" fill="#257de0"/>
+<circle cx="1025.2" cy="1130.5" r="10" fill="#257de0"/>
+<text x="1025.2" y="1134.5" font-size="10.5" font-weight="700" fill="#fff" text-anchor="middle">40</text>
+<text x="870.1" y="1142.5" font-size="12.6" font-weight="650" fill="#191919" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace">_split_heads</text>
+<text x="870.1" y="1157.5" font-size="11" fill="#666">view + transpose(1,2)</text>
+</a>
+<a class="n" id="n-a_sdpa" data-id="a_sdpa" href="https://github.com/MaharshiOzaOG/lab3-mmoza/blob/836a0f7fe3bec6a345c7926cddd1385a09083510/src/components/attention.py#L42-L91" target="_blank">
+<rect x="1072.2" y="1117.5" width="247.8" height="57.5" rx="9" fill="#e6f7f2" stroke="#00a383" stroke-width="1.3"/>
+<rect x="1072.2" y="1117.5" width="5" height="57.5" rx="2.5" fill="#00a383"/>
+<circle cx="1307.0" cy="1130.5" r="10" fill="#00a383"/>
+<text x="1307.0" y="1134.5" font-size="10.5" font-weight="700" fill="#fff" text-anchor="middle">41</text>
+<text x="1086.2" y="1142.5" font-size="12.6" font-weight="650" fill="#191919" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace">ScaledDotProductAttention</text>
+<text x="1086.2" y="1157.5" font-size="11" fill="#666">softmax(QKᵀ/√dₖ, mask) V</text>
+</a>
+<a class="n" id="n-a_comb" data-id="a_comb" href="https://github.com/MaharshiOzaOG/lab3-mmoza/blob/836a0f7fe3bec6a345c7926cddd1385a09083510/src/components/attention.py#L160-L179" target="_blank">
+<rect x="1354.0" y="1117.5" width="230.9" height="57.5" rx="9" fill="#eaf3fd" stroke="#257de0" stroke-width="1.3"/>
+<rect x="1354.0" y="1117.5" width="5" height="57.5" rx="2.5" fill="#257de0"/>
+<circle cx="1571.8" cy="1130.5" r="10" fill="#257de0"/>
+<text x="1571.8" y="1134.5" font-size="10.5" font-weight="700" fill="#fff" text-anchor="middle">42</text>
+<text x="1368.0" y="1142.5" font-size="12.6" font-weight="650" fill="#191919" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace">_combine_heads</text>
+<text x="1368.0" y="1157.5" font-size="11" fill="#666">transpose + contiguous().view</text>
+</a>
+<a class="n" id="n-a_out" data-id="a_out" href="https://github.com/MaharshiOzaOG/lab3-mmoza/blob/836a0f7fe3bec6a345c7926cddd1385a09083510/src/components/attention.py#L225" target="_blank">
+<rect x="1618.8" y="1117.5" width="145.5" height="57.5" rx="9" fill="#e6f7f2" stroke="#00a383" stroke-width="1.3"/>
+<rect x="1618.8" y="1117.5" width="5" height="57.5" rx="2.5" fill="#00a383"/>
+<circle cx="1751.3" cy="1130.5" r="10" fill="#00a383"/>
+<text x="1751.3" y="1134.5" font-size="10.5" font-weight="700" fill="#fff" text-anchor="middle">43</text>
+<text x="1632.8" y="1142.5" font-size="12.6" font-weight="650" fill="#191919" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace">out_proj</text>
+<text x="1632.8" y="1157.5" font-size="11" fill="#666">nn.Linear(d, d)</text>
+</a>
+<a class="n" id="n-l_res1" data-id="l_res1" href="https://github.com/MaharshiOzaOG/lab3-mmoza/blob/836a0f7fe3bec6a345c7926cddd1385a09083510/src/components/transformer.py#L283" target="_blank">
+<rect x="1798.3" y="1117.5" width="216.8" height="57.5" rx="9" fill="#eaf3fd" stroke="#257de0" stroke-width="1.3"/>
+<rect x="1798.3" y="1117.5" width="5" height="57.5" rx="2.5" fill="#257de0"/>
+<circle cx="2002.1" cy="1130.5" r="10" fill="#257de0"/>
+<text x="2002.1" y="1134.5" font-size="10.5" font-weight="700" fill="#fff" text-anchor="middle">44</text>
+<text x="1812.3" y="1142.5" font-size="12.6" font-weight="650" fill="#191919" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace">x = x + dropout(attn)</text>
+<text x="1812.3" y="1157.5" font-size="11" fill="#666">residual #1</text>
+</a>
+<a class="n" id="n-l_norm3" data-id="l_norm3" href="https://github.com/MaharshiOzaOG/lab3-mmoza/blob/836a0f7fe3bec6a345c7926cddd1385a09083510/src/components/transformer.py#L296" target="_blank">
+<rect x="46.0" y="1244.2" width="185.8" height="57.5" rx="9" fill="#e6f7f2" stroke="#00a383" stroke-width="1.3"/>
+<rect x="46.0" y="1244.2" width="5" height="57.5" rx="2.5" fill="#00a383"/>
+<circle cx="218.8" cy="1257.2" r="10" fill="#00a383"/>
+<text x="218.8" y="1261.2" font-size="10.5" font-weight="700" fill="#fff" text-anchor="middle">45</text>
+<text x="60.0" y="1269.2" font-size="12.6" font-weight="650" fill="#191919" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace">norm3 (LayerNorm)</text>
+<text x="60.0" y="1284.2" font-size="11" fill="#666">pre-norm: before FFN</text>
+</a>
+<a class="n" id="n-f_l1" data-id="f_l1" href="https://github.com/MaharshiOzaOG/lab3-mmoza/blob/836a0f7fe3bec6a345c7926cddd1385a09083510/src/components/feedforward.py#L79" target="_blank">
+<rect x="265.8" y="1244.2" width="151.6" height="57.5" rx="9" fill="#e6f7f2" stroke="#00a383" stroke-width="1.3"/>
+<rect x="265.8" y="1244.2" width="5" height="57.5" rx="2.5" fill="#00a383"/>
+<circle cx="404.4" cy="1257.2" r="10" fill="#00a383"/>
+<text x="404.4" y="1261.2" font-size="10.5" font-weight="700" fill="#fff" text-anchor="middle">46</text>
+<text x="279.8" y="1269.2" font-size="12.6" font-weight="650" fill="#191919" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace">linear1</text>
+<text x="279.8" y="1284.2" font-size="11" fill="#666">nn.Linear(d, 4d)</text>
+</a>
+<a class="n" id="n-f_gelu" data-id="f_gelu" href="https://github.com/MaharshiOzaOG/lab3-mmoza/blob/836a0f7fe3bec6a345c7926cddd1385a09083510/src/components/activation.py#L78-L93" target="_blank">
+<rect x="451.4" y="1244.2" width="163.8" height="57.5" rx="9" fill="#e6f7f2" stroke="#00a383" stroke-width="1.3"/>
+<rect x="451.4" y="1244.2" width="5" height="57.5" rx="2.5" fill="#00a383"/>
+<circle cx="602.2" cy="1257.2" r="10" fill="#00a383"/>
+<text x="602.2" y="1261.2" font-size="10.5" font-weight="700" fill="#fff" text-anchor="middle">47</text>
+<text x="465.4" y="1269.2" font-size="12.6" font-weight="650" fill="#191919" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace">GELU</text>
+<text x="465.4" y="1284.2" font-size="11" fill="#666">tanh approximation</text>
+</a>
+<a class="n" id="n-f_l2" data-id="f_l2" href="https://github.com/MaharshiOzaOG/lab3-mmoza/blob/836a0f7fe3bec6a345c7926cddd1385a09083510/src/components/feedforward.py#L81-L82" target="_blank">
+<rect x="649.2" y="1244.2" width="185.8" height="57.5" rx="9" fill="#e6f7f2" stroke="#00a383" stroke-width="1.3"/>
+<rect x="649.2" y="1244.2" width="5" height="57.5" rx="2.5" fill="#00a383"/>
+<circle cx="821.9" cy="1257.2" r="10" fill="#00a383"/>
+<text x="821.9" y="1261.2" font-size="10.5" font-weight="700" fill="#fff" text-anchor="middle">48</text>
+<text x="663.2" y="1269.2" font-size="12.6" font-weight="650" fill="#191919" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace">dropout → linear2</text>
+<text x="663.2" y="1284.2" font-size="11" fill="#666">nn.Linear(4d, d)</text>
+</a>
+<a class="n" id="n-l_res2" data-id="l_res2" href="https://github.com/MaharshiOzaOG/lab3-mmoza/blob/836a0f7fe3bec6a345c7926cddd1385a09083510/src/components/transformer.py#L298" target="_blank">
+<rect x="868.9" y="1244.2" width="209.0" height="57.5" rx="9" fill="#eaf3fd" stroke="#257de0" stroke-width="1.3"/>
+<rect x="868.9" y="1244.2" width="5" height="57.5" rx="2.5" fill="#257de0"/>
+<circle cx="1064.9" cy="1257.2" r="10" fill="#257de0"/>
+<text x="1064.9" y="1261.2" font-size="10.5" font-weight="700" fill="#fff" text-anchor="middle">49</text>
+<text x="882.9" y="1269.2" font-size="12.6" font-weight="650" fill="#191919" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace">x = x + dropout(ffn)</text>
+<text x="882.9" y="1284.2" font-size="11" fill="#666">residual #2</text>
+</a>
+<a class="jump" data-target="l_layer" href="#n-l_layer"><rect x="868.9" y="1307.8" width="332.2" height="18" rx="9" fill="#efeafd" stroke="#6a4ce2"/><text x="876.9" y="1320.5" font-size="10.5" fill="#4b33b0">→ #36 TransformerDecoderLayer.forward  (next layer)</text></a>
+<a class="n" id="n-m_final" data-id="m_final" href="https://github.com/MaharshiOzaOG/lab3-mmoza/blob/836a0f7fe3bec6a345c7926cddd1385a09083510/src/model/language_model.py#L208" target="_blank">
+<rect x="1111.9" y="1244.2" width="224.5" height="57.5" rx="9" fill="#e6f7f2" stroke="#00a383" stroke-width="1.3"/>
+<rect x="1111.9" y="1244.2" width="5" height="57.5" rx="2.5" fill="#00a383"/>
+<circle cx="1323.4" cy="1257.2" r="10" fill="#00a383"/>
+<text x="1323.4" y="1261.2" font-size="10.5" font-weight="700" fill="#fff" text-anchor="middle">50</text>
+<text x="1125.9" y="1269.2" font-size="12.6" font-weight="650" fill="#191919" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace">final_norm (LayerNorm)</text>
+<text x="1125.9" y="1284.2" font-size="11" fill="#666">after the last layer</text>
+</a>
+<a class="n" id="n-m_head" data-id="m_head" href="https://github.com/MaharshiOzaOG/lab3-mmoza/blob/836a0f7fe3bec6a345c7926cddd1385a09083510/src/model/language_model.py#L212" target="_blank">
+<rect x="1370.4" y="1237.0" width="206.5" height="72.0" rx="9" fill="#e6f7f2" stroke="#00a383" stroke-width="1.3"/>
+<rect x="1370.4" y="1237.0" width="5" height="72.0" rx="2.5" fill="#00a383"/>
+<circle cx="1563.9" cy="1250.0" r="10" fill="#00a383"/>
+<text x="1563.9" y="1254.0" font-size="10.5" font-weight="700" fill="#fff" text-anchor="middle">51</text>
+<text x="1384.4" y="1262.0" font-size="12.6" font-weight="650" fill="#191919" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace">lm_head  (tied)</text>
+<text x="1384.4" y="1277.0" font-size="11" fill="#666">Linear(d, 8192), weight =</text>
+<text x="1384.4" y="1291.5" font-size="11" fill="#666">embedding</text>
+</a>
+<a class="n" id="n-m_logits" data-id="m_logits" href="https://github.com/MaharshiOzaOG/lab3-mmoza/blob/836a0f7fe3bec6a345c7926cddd1385a09083510/src/model/language_model.py#L216" target="_blank">
+<rect x="1610.9" y="1244.2" width="212.6" height="57.5" rx="9" fill="#fff4dc" stroke="#d99500" stroke-width="1.3"/>
+<rect x="1610.9" y="1244.2" width="5" height="57.5" rx="2.5" fill="#d99500"/>
+<circle cx="1810.5" cy="1257.2" r="10" fill="#d99500"/>
+<text x="1810.5" y="1261.2" font-size="10.5" font-weight="700" fill="#fff" text-anchor="middle">52</text>
+<text x="1624.9" y="1269.2" font-size="12.6" font-weight="650" fill="#191919" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace">logits (B, T, 8192)</text>
+<text x="1624.9" y="1284.2" font-size="11" fill="#666">score for every next-token</text>
+</a>
+<a class="jump" data-target="s_loss" href="#n-s_loss"><rect x="1610.9" y="1307.8" width="251.6" height="18" rx="9" fill="#efeafd" stroke="#6a4ce2"/><text x="1618.9" y="1320.5" font-size="10.5" fill="#4b33b0">→ #25 LanguageModelingLoss  (training)</text></a>
+<a class="jump" data-target="g_last" href="#n-g_last"><rect x="1610.9" y="1329.8" width="326.0" height="18" rx="9" fill="#efeafd" stroke="#6a4ce2"/><text x="1618.9" y="1342.5" font-size="10.5" fill="#4b33b0">→ #60 logits[:, -1, :] / temperature  (generation)</text></a>
+<a class="n" id="n-g_script" data-id="g_script" href="https://github.com/MaharshiOzaOG/lab3-mmoza/blob/836a0f7fe3bec6a345c7926cddd1385a09083510/scripts/generate_text.py#L44-L212" target="_blank">
+<rect x="46.0" y="1467.5" width="178.0" height="57.5" rx="9" fill="#f1edfd" stroke="#6a4ce2" stroke-width="1.3"/>
+<rect x="46.0" y="1467.5" width="5" height="57.5" rx="2.5" fill="#6a4ce2"/>
+<circle cx="211.0" cy="1480.5" r="10" fill="#6a4ce2"/>
+<text x="211.0" y="1484.5" font-size="10.5" font-weight="700" fill="#fff" text-anchor="middle">53</text>
+<text x="60.0" y="1492.5" font-size="12.6" font-weight="650" fill="#191919" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace">generate_text.py</text>
+<text x="60.0" y="1507.5" font-size="11" fill="#666">main()</text>
+</a>
+<a class="jump" data-target="g_beam" href="#n-g_beam"><rect x="46.0" y="1531.0" width="326.0" height="18" rx="9" fill="#efeafd" stroke="#6a4ce2"/><text x="54.0" y="1543.8" font-size="10.5" fill="#4b33b0">→ #65 BeamSearchGenerator.generate  (--beam_width)</text></a>
+<a class="n" id="n-g_stand" data-id="g_stand" href="https://github.com/MaharshiOzaOG/lab3-mmoza/blob/836a0f7fe3bec6a345c7926cddd1385a09083510/submission/standalone_inference.py#L99-L149" target="_blank">
+<rect x="1397.5" y="1467.5" width="249.2" height="57.5" rx="9" fill="#f1edfd" stroke="#6a4ce2" stroke-width="1.3"/>
+<rect x="1397.5" y="1467.5" width="5" height="57.5" rx="2.5" fill="#6a4ce2"/>
+<circle cx="1633.7" cy="1480.5" r="10" fill="#6a4ce2"/>
+<text x="1633.7" y="1484.5" font-size="10.5" font-weight="700" fill="#fff" text-anchor="middle">58</text>
+<text x="1411.5" y="1492.5" font-size="12.6" font-weight="650" fill="#191919" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace">standalone_inference.py</text>
+<text x="1411.5" y="1507.5" font-size="11" fill="#666">submission/ — graded entry point</text>
+</a>
+<a class="n" id="n-g_load" data-id="g_load" href="https://github.com/MaharshiOzaOG/lab3-mmoza/blob/836a0f7fe3bec6a345c7926cddd1385a09083510/scripts/generate_text.py#L138-L155" target="_blank">
+<rect x="258.0" y="1459.0" width="240.0" height="74.5" rx="9" fill="#eaf3fd" stroke="#257de0" stroke-width="1.3"/>
+<rect x="258.0" y="1459.0" width="5" height="74.5" rx="2.5" fill="#257de0"/>
+<circle cx="485.0" cy="1472.0" r="10" fill="#257de0"/>
+<text x="485.0" y="1476.0" font-size="10.5" font-weight="700" fill="#fff" text-anchor="middle">54</text>
+<text x="272.0" y="1484.0" font-size="12.6" font-weight="650" fill="#191919" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace">torch.load → from_dict →</text>
+<text x="272.0" y="1501.0" font-size="12.6" font-weight="650" fill="#191919" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace">load_state_dict</text>
+<text x="272.0" y="1516.0" font-size="11" fill="#666">+ maybe_strip_module_prefix</text>
+</a>
+<a class="n" id="n-g_gen" data-id="g_gen" href="https://github.com/MaharshiOzaOG/lab3-mmoza/blob/836a0f7fe3bec6a345c7926cddd1385a09083510/src/generation/generator.py#L39-L97" target="_blank">
+<rect x="532.0" y="1467.5" width="286.5" height="57.5" rx="9" fill="#eaf3fd" stroke="#257de0" stroke-width="1.3"/>
+<rect x="532.0" y="1467.5" width="5" height="57.5" rx="2.5" fill="#257de0"/>
+<circle cx="805.5" cy="1480.5" r="10" fill="#257de0"/>
+<text x="805.5" y="1484.5" font-size="10.5" font-weight="700" fill="#fff" text-anchor="middle">55</text>
+<text x="546.0" y="1492.5" font-size="12.6" font-weight="650" fill="#191919" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace">TextGenerator.generate(prompt)</text>
+<text x="546.0" y="1507.5" font-size="11" fill="#666">str → str</text>
+</a>
+<a class="jump" data-target="g_dec" href="#n-g_dec"><rect x="532.0" y="1531.0" width="270.2" height="18" rx="9" fill="#efeafd" stroke="#6a4ce2"/><text x="540.0" y="1543.8" font-size="10.5" fill="#4b33b0">→ #64 tokenizer.decode(ids)  (at the end)</text></a>
+<a class="n" id="n-g_enc" data-id="g_enc" href="https://github.com/MaharshiOzaOG/lab3-mmoza/blob/836a0f7fe3bec6a345c7926cddd1385a09083510/src/tokenizer/byte_bpe.py#L93-L100" target="_blank">
+<rect x="852.5" y="1467.5" width="240.0" height="57.5" rx="9" fill="#eaf3fd" stroke="#257de0" stroke-width="1.3"/>
+<rect x="852.5" y="1467.5" width="5" height="57.5" rx="2.5" fill="#257de0"/>
+<circle cx="1079.5" cy="1480.5" r="10" fill="#257de0"/>
+<text x="1079.5" y="1484.5" font-size="10.5" font-weight="700" fill="#fff" text-anchor="middle">56</text>
+<text x="866.5" y="1492.5" font-size="12.6" font-weight="650" fill="#191919" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace">tokenizer.encode(prompt)</text>
+<text x="866.5" y="1507.5" font-size="11" fill="#666">adds &lt;BOS&gt; … &lt;EOS&gt;  ⚠</text>
+</a>
+<a class="n" id="n-g_loop" data-id="g_loop" href="https://github.com/MaharshiOzaOG/lab3-mmoza/blob/836a0f7fe3bec6a345c7926cddd1385a09083510/src/generation/generator.py#L99-L166" target="_blank">
+<rect x="1126.5" y="1467.5" width="237.0" height="57.5" rx="9" fill="#eaf3fd" stroke="#257de0" stroke-width="1.3"/>
+<rect x="1126.5" y="1467.5" width="5" height="57.5" rx="2.5" fill="#257de0"/>
+<circle cx="1350.5" cy="1480.5" r="10" fill="#257de0"/>
+<text x="1350.5" y="1484.5" font-size="10.5" font-weight="700" fill="#fff" text-anchor="middle">57</text>
+<text x="1140.5" y="1492.5" font-size="12.6" font-weight="650" fill="#191919" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace">_generate_tokens</text>
+<text x="1140.5" y="1507.5" font-size="11" fill="#666">for _ in range(max_new_tokens)</text>
+</a>
+<a class="jump" data-target="m_fwd" href="#n-m_fwd"><rect x="1126.5" y="1531.0" width="344.6" height="18" rx="9" fill="#efeafd" stroke="#6a4ce2"/><text x="1134.5" y="1543.8" font-size="10.5" fill="#4b33b0">→ #32 TransformerLanguageModel.forward  (every token)</text></a>
+<a class="n" id="n-g_last" data-id="g_last" href="https://github.com/MaharshiOzaOG/lab3-mmoza/blob/836a0f7fe3bec6a345c7926cddd1385a09083510/src/generation/generator.py#L129-L134" target="_blank">
+<rect x="46.0" y="1632.0" width="286.5" height="57.5" rx="9" fill="#eaf3fd" stroke="#257de0" stroke-width="1.3"/>
+<rect x="46.0" y="1632.0" width="5" height="57.5" rx="2.5" fill="#257de0"/>
+<circle cx="319.5" cy="1645.0" r="10" fill="#257de0"/>
+<text x="319.5" y="1649.0" font-size="10.5" font-weight="700" fill="#fff" text-anchor="middle">60</text>
+<text x="60.0" y="1657.0" font-size="12.6" font-weight="650" fill="#191919" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace">logits[:, -1, :] / temperature</text>
+<text x="60.0" y="1672.0" font-size="11" fill="#666">only the last position matters</text>
+</a>
+<a class="n" id="n-g_topk" data-id="g_topk" href="https://github.com/MaharshiOzaOG/lab3-mmoza/blob/836a0f7fe3bec6a345c7926cddd1385a09083510/src/generation/generator.py#L168-L191" target="_blank">
+<rect x="366.5" y="1632.0" width="200.4" height="57.5" rx="9" fill="#eaf3fd" stroke="#257de0" stroke-width="1.3"/>
+<rect x="366.5" y="1632.0" width="5" height="57.5" rx="2.5" fill="#257de0"/>
+<circle cx="553.9" cy="1645.0" r="10" fill="#257de0"/>
+<text x="553.9" y="1649.0" font-size="10.5" font-weight="700" fill="#fff" text-anchor="middle">61</text>
+<text x="380.5" y="1657.0" font-size="12.6" font-weight="650" fill="#191919" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace">_top_k_filtering</text>
+<text x="380.5" y="1672.0" font-size="11" fill="#666">keep k best, rest = −inf</text>
+</a>
+<a class="n" id="n-g_topp" data-id="g_topp" href="https://github.com/MaharshiOzaOG/lab3-mmoza/blob/836a0f7fe3bec6a345c7926cddd1385a09083510/src/generation/generator.py#L193-L233" target="_blank">
+<rect x="600.9" y="1624.8" width="243.1" height="72.0" rx="9" fill="#eaf3fd" stroke="#257de0" stroke-width="1.3"/>
+<rect x="600.9" y="1624.8" width="5" height="72.0" rx="2.5" fill="#257de0"/>
+<circle cx="831.0" cy="1637.8" r="10" fill="#257de0"/>
+<text x="831.0" y="1641.8" font-size="10.5" font-weight="700" fill="#fff" text-anchor="middle">62</text>
+<text x="614.9" y="1649.8" font-size="12.6" font-weight="650" fill="#191919" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace">_top_p_filtering</text>
+<text x="614.9" y="1664.8" font-size="11" fill="#666">nucleus: smallest set with mass</text>
+<text x="614.9" y="1679.2" font-size="11" fill="#666">≥ p</text>
+</a>
+<a class="n" id="n-g_sample" data-id="g_sample" href="https://github.com/MaharshiOzaOG/lab3-mmoza/blob/836a0f7fe3bec6a345c7926cddd1385a09083510/src/generation/generator.py#L147-L163" target="_blank">
+<rect x="878.0" y="1623.5" width="240.0" height="74.5" rx="9" fill="#eaf3fd" stroke="#257de0" stroke-width="1.3"/>
+<rect x="878.0" y="1623.5" width="5" height="74.5" rx="2.5" fill="#257de0"/>
+<circle cx="1105.0" cy="1636.5" r="10" fill="#257de0"/>
+<text x="1105.0" y="1640.5" font-size="10.5" font-weight="700" fill="#fff" text-anchor="middle">63</text>
+<text x="892.0" y="1648.5" font-size="12.6" font-weight="650" fill="#191919" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace">softmax → multinomial  |</text>
+<text x="892.0" y="1665.5" font-size="12.6" font-weight="650" fill="#191919" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace">argmax</text>
+<text x="892.0" y="1680.5" font-size="11" fill="#666">then torch.cat → stop on EOS</text>
+</a>
+<a class="n" id="n-g_dec" data-id="g_dec" href="https://github.com/MaharshiOzaOG/lab3-mmoza/blob/836a0f7fe3bec6a345c7926cddd1385a09083510/src/tokenizer/byte_bpe.py#L102-L111" target="_blank">
+<rect x="1152.0" y="1632.0" width="216.8" height="57.5" rx="9" fill="#eaf3fd" stroke="#257de0" stroke-width="1.3"/>
+<rect x="1152.0" y="1632.0" width="5" height="57.5" rx="2.5" fill="#257de0"/>
+<circle cx="1355.8" cy="1645.0" r="10" fill="#257de0"/>
+<text x="1355.8" y="1649.0" font-size="10.5" font-weight="700" fill="#fff" text-anchor="middle">64</text>
+<text x="1166.0" y="1657.0" font-size="12.6" font-weight="650" fill="#191919" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace">tokenizer.decode(ids)</text>
+<text x="1166.0" y="1672.0" font-size="11" fill="#666">skip_special_tokens=True</text>
+</a>
+<a class="n" id="n-g_mgen" data-id="g_mgen" href="https://github.com/MaharshiOzaOG/lab3-mmoza/blob/836a0f7fe3bec6a345c7926cddd1385a09083510/src/model/language_model.py#L218-L296" target="_blank">
+<rect x="1680.7" y="1460.2" width="224.8" height="72.0" rx="9" fill="#eaf3fd" stroke="#257de0" stroke-width="1.3"/>
+<rect x="1680.7" y="1460.2" width="5" height="72.0" rx="2.5" fill="#257de0"/>
+<circle cx="1892.5" cy="1473.2" r="10" fill="#257de0"/>
+<text x="1892.5" y="1477.2" font-size="10.5" font-weight="700" fill="#fff" text-anchor="middle">59</text>
+<text x="1694.7" y="1485.2" font-size="12.6" font-weight="650" fill="#191919" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace">model.generate()</text>
+<text x="1694.7" y="1500.2" font-size="11" fill="#666">simpler built-in loop (top-k</text>
+<text x="1694.7" y="1514.8" font-size="11" fill="#666">only)</text>
+</a>
+<a class="n" id="n-g_beam" data-id="g_beam" href="https://github.com/MaharshiOzaOG/lab3-mmoza/blob/836a0f7fe3bec6a345c7926cddd1385a09083510/src/generation/generator.py#L294-L348" target="_blank">
+<rect x="1402.8" y="1632.0" width="271.0" height="57.5" rx="9" fill="#eaf3fd" stroke="#257de0" stroke-width="1.3"/>
+<rect x="1402.8" y="1632.0" width="5" height="57.5" rx="2.5" fill="#257de0"/>
+<circle cx="1660.8" cy="1645.0" r="10" fill="#257de0"/>
+<text x="1660.8" y="1649.0" font-size="10.5" font-weight="700" fill="#fff" text-anchor="middle">65</text>
+<text x="1416.8" y="1657.0" font-size="12.6" font-weight="650" fill="#191919" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace">BeamSearchGenerator.generate</text>
+<text x="1416.8" y="1672.0" font-size="11" fill="#666">--beam_width &gt; 1</text>
+</a>
+</svg></div>
+<div id="card"><span class="x" onclick="hide(true)">×</span><h2 id="c-t"></h2><div class="where" id="c-w"></div>
+<dl><dt>What it does</dt><dd id="c-what"></dd><dt>Called by</dt><dd id="c-by"></dd><dt>Returns → to</dt><dd id="c-ret"></dd></dl>
+<div class="links"><a id="c-code" target="_blank">Open code ↗</a><a id="c-doc" target="_blank">Read explanation →</a></div></div>
+<script>
+const DATA = {"p_download": {"num": 1, "label": "download_english_dataset.py", "sub": "main()", "what": "Downloads TinyStories from Hugging Face and writes one JSON object per line: {\"text\": ...}.", "called_by": "You, once, from the terminal.", "returns": "output/english_data/tinystories_train_50k.jsonl (50 000 short stories).", "url": "https://github.com/MaharshiOzaOG/lab3-mmoza/blob/836a0f7fe3bec6a345c7926cddd1385a09083510/scripts/download_english_dataset.py#L23-L86", "doc": "https://github.com/MaharshiOzaOG/lab3-mmoza/blob/main/study_notes/01_big_picture.md#p_download", "where": "scripts/download_english_dataset.py:23-86"}, "p_tok_train": {"num": 2, "label": "train_tokenizer.py", "sub": "main()  · optional", "what": "Learns a BPE / byte-BPE / char vocabulary from the JSONL text. Optional: the repo already ships a trained 8K byte-BPE.", "called_by": "You (optional).", "returns": "A tokenizer .json file.", "url": "https://github.com/MaharshiOzaOG/lab3-mmoza/blob/836a0f7fe3bec6a345c7926cddd1385a09083510/scripts/train_tokenizer.py#L63-L187", "doc": "https://github.com/MaharshiOzaOG/lab3-mmoza/blob/main/study_notes/02_tokenizer.md#p_tok_train", "where": "scripts/train_tokenizer.py:63-187"}, "f_tok": {"num": 3, "label": "english_bytebpe_8k.json", "sub": "assets/tokenizers/ · 8192 tokens", "what": "The trained byte-level BPE: vocabulary + merge rules. ID 0=<PAD>, 1=<BOS>, 2=<EOS>, 3=<UNK>.", "called_by": "Read by load_tokenizer() in every script.", "returns": "—", "url": "https://github.com/MaharshiOzaOG/lab3-mmoza/blob/836a0f7fe3bec6a345c7926cddd1385a09083510/assets/tokenizers/english_bytebpe_8k.json", "doc": "https://github.com/MaharshiOzaOG/lab3-mmoza/blob/main/study_notes/02_tokenizer.md#f_tok", "where": "assets/tokenizers/english_bytebpe_8k.json"}, "p_pack": {"num": 4, "label": "prepare_packed_dataset.py", "sub": "main()", "what": "Tokenizes every story ONCE, drops ones longer than max_seq_len, writes all IDs back-to-back as uint16.", "called_by": "You, once (README runs it with --no_add_special_tokens).", "returns": "output/packed/<name>/ with tokens.bin + index files.", "url": "https://github.com/MaharshiOzaOG/lab3-mmoza/blob/836a0f7fe3bec6a345c7926cddd1385a09083510/scripts/prepare_packed_dataset.py#L59-L171", "doc": "https://github.com/MaharshiOzaOG/lab3-mmoza/blob/main/study_notes/03_data_pipeline.md#p_pack", "where": "scripts/prepare_packed_dataset.py:59-171"}, "f_packed": {"num": 5, "label": "tokens.bin + offsets/lengths/*_idx.npy", "sub": "output/packed/tinystories_tiny/", "what": "Flat token array + where each story starts/ends + which stories are train/val/test + metadata.json.", "called_by": "Opened by PackedTokenDataset with np.memmap.", "returns": "—", "url": "https://github.com/MaharshiOzaOG/lab3-mmoza/blob/836a0f7fe3bec6a345c7926cddd1385a09083510/scripts/prepare_packed_dataset.py#L142-L168", "doc": "https://github.com/MaharshiOzaOG/lab3-mmoza/blob/main/study_notes/03_data_pipeline.md#f_packed", "where": "scripts/prepare_packed_dataset.py:142-168"}, "t_main": {"num": 7, "label": "train_model.py", "sub": "main()", "what": "The conductor: builds tokenizer, model, data, optimizer, scheduler, trainer, then calls trainer.train().", "called_by": "You:  python scripts/train_model.py --config configs/tiny.yaml", "returns": "Nothing. Side effect: checkpoints on disk.", "url": "https://github.com/MaharshiOzaOG/lab3-mmoza/blob/836a0f7fe3bec6a345c7926cddd1385a09083510/scripts/train_model.py#L88-L289", "doc": "https://github.com/MaharshiOzaOG/lab3-mmoza/blob/main/study_notes/01_big_picture.md#t_main", "where": "scripts/train_model.py:88-289"}, "f_yaml": {"num": 6, "label": "configs/tiny.yaml", "sub": "model · data · training", "what": "All hyper-parameters: d_model, layers, heads, batch size, lr, warmup, data path, checkpoint dir.", "called_by": "Read by load_config().", "returns": "—", "url": "https://github.com/MaharshiOzaOG/lab3-mmoza/blob/836a0f7fe3bec6a345c7926cddd1385a09083510/configs/tiny.yaml", "doc": "https://github.com/MaharshiOzaOG/lab3-mmoza/blob/main/study_notes/01_big_picture.md#f_yaml", "where": "configs/tiny.yaml"}, "t_config": {"num": 8, "label": "load_config()", "sub": "+ experiment merge + CLI overrides", "what": "yaml.safe_load the config; optionally merge an --experiment section; apply --batch_size etc.", "called_by": "train_model.main()", "returns": "config dict {model:{…}, data:{…}, training:{…}}", "url": "https://github.com/MaharshiOzaOG/lab3-mmoza/blob/836a0f7fe3bec6a345c7926cddd1385a09083510/scripts/train_model.py#L32-L36", "doc": "https://github.com/MaharshiOzaOG/lab3-mmoza/blob/main/study_notes/01_big_picture.md#t_config", "where": "scripts/train_model.py:32-36"}, "t_seed": {"num": 9, "label": "set_seed(seed)", "sub": "python · numpy · torch", "what": "Seeds every random number generator so runs are repeatable.", "called_by": "train_model.main()", "returns": "None", "url": "https://github.com/MaharshiOzaOG/lab3-mmoza/blob/836a0f7fe3bec6a345c7926cddd1385a09083510/scripts/train_model.py#L39-L45", "doc": "https://github.com/MaharshiOzaOG/lab3-mmoza/blob/main/study_notes/01_big_picture.md#t_seed", "where": "scripts/train_model.py:39-45"}, "t_loadtok": {"num": 10, "label": "load_tokenizer(path)", "sub": "→ ByteLevelBPETokenizer", "what": "Peeks at the JSON to pick the right class (char / bpe / byte_bpe), then .load() it.", "called_by": "train_model.main, generate_text.main, prepare_packed_dataset.main, standalone_inference", "returns": "tokenizer object (vocab_size=8192, pad/bos/eos ids)", "url": "https://github.com/MaharshiOzaOG/lab3-mmoza/blob/836a0f7fe3bec6a345c7926cddd1385a09083510/src/tokenizer/loading.py#L29-L41", "doc": "https://github.com/MaharshiOzaOG/lab3-mmoza/blob/main/study_notes/02_tokenizer.md#t_loadtok", "where": "src/tokenizer/loading.py:29-41"}, "t_mcfg": {"num": 11, "label": "ModelConfig(...)", "sub": "dataclass", "what": "Holds every architecture choice; __post_init__ validates (d_model % num_heads == 0, valid names…).", "called_by": "train_model.main (from yaml + tokenizer ids); ModelConfig.from_dict at inference", "returns": "ModelConfig instance → passed to TransformerLanguageModel", "url": "https://github.com/MaharshiOzaOG/lab3-mmoza/blob/836a0f7fe3bec6a345c7926cddd1385a09083510/src/model/config.py#L12-L171", "doc": "https://github.com/MaharshiOzaOG/lab3-mmoza/blob/main/study_notes/04_model_forward.md#t_mcfg", "where": "src/model/config.py:12-171"}, "t_model": {"num": 12, "label": "TransformerLanguageModel", "sub": "__init__ builds all sub-modules", "what": "Creates embedding, positional encoding, N decoder layers, final LayerNorm, lm_head and ties lm_head.weight = embedding.weight.", "called_by": "train_model.main, generate_text.main, standalone_inference.load_runtime", "returns": "the nn.Module (5.26M params tiny / 13.79M small)", "url": "https://github.com/MaharshiOzaOG/lab3-mmoza/blob/836a0f7fe3bec6a345c7926cddd1385a09083510/src/model/language_model.py#L51-L114", "doc": "https://github.com/MaharshiOzaOG/lab3-mmoza/blob/main/study_notes/04_model_forward.md#t_model", "where": "src/model/language_model.py:51-114"}, "t_dp": {"num": 13, "label": "maybe_wrap_data_parallel()", "sub": "only if >1 GPU", "what": "Wraps the model in nn.DataParallel when several GPUs are visible (adds the 'module.' prefix to weight names).", "called_by": "train_model.main()", "returns": "model (wrapped or not)", "url": "https://github.com/MaharshiOzaOG/lab3-mmoza/blob/836a0f7fe3bec6a345c7926cddd1385a09083510/scripts/train_model.py#L48-L63", "doc": "https://github.com/MaharshiOzaOG/lab3-mmoza/blob/main/study_notes/01_big_picture.md#t_dp", "where": "scripts/train_model.py:48-63"}, "t_ds": {"num": 14, "label": "create_lm_dataset()", "sub": "packed dir? → Packed, else JSONL", "what": "Chooses the dataset class by looking for metadata.json in data_path.", "called_by": "train_model.main() — twice: split='train' and split='val'", "returns": "a torch Dataset", "url": "https://github.com/MaharshiOzaOG/lab3-mmoza/blob/836a0f7fe3bec6a345c7926cddd1385a09083510/scripts/train_model.py#L66-L86", "doc": "https://github.com/MaharshiOzaOG/lab3-mmoza/blob/main/study_notes/03_data_pipeline.md#t_ds", "where": "scripts/train_model.py:66-86"}, "t_packed": {"num": 15, "label": "PackedTokenDataset", "sub": "__getitem__(i) → (x, y)", "what": "memmaps tokens.bin; item i = tokens[offset:offset+len]; returns ids[:-1] and ids[1:] (shift by one).", "called_by": "create_lm_dataset(); then DataLoader calls __getitem__ per example", "returns": "(input_ids (L-1,), target_ids (L-1,)) int64", "url": "https://github.com/MaharshiOzaOG/lab3-mmoza/blob/836a0f7fe3bec6a345c7926cddd1385a09083510/src/data/packed_dataset.py#L29-L86", "doc": "https://github.com/MaharshiOzaOG/lab3-mmoza/blob/main/study_notes/03_data_pipeline.md#t_packed", "where": "src/data/packed_dataset.py:29-86"}, "t_jsonl": {"num": 16, "label": "LanguageModelingDataset", "sub": "fallback: raw JSONL", "what": "Reads + tokenizes the whole JSONL in RAM, shuffles with split_seed, slices train/val/test.", "called_by": "create_lm_dataset() when data_path is a .jsonl file", "returns": "same (input_ids, target_ids) pairs", "url": "https://github.com/MaharshiOzaOG/lab3-mmoza/blob/836a0f7fe3bec6a345c7926cddd1385a09083510/src/data/dataset.py#L16-L150", "doc": "https://github.com/MaharshiOzaOG/lab3-mmoza/blob/main/study_notes/03_data_pipeline.md#t_jsonl", "where": "src/data/dataset.py:16-150"}, "t_loader": {"num": 17, "label": "create_dataloader()", "sub": "DataLoader(collate_fn=…)", "what": "Wraps the dataset in a torch DataLoader that shuffles, batches, and pads via collate_fn.", "called_by": "train_model.main() (train + val); create_bucketed_dataloader if --bucketed", "returns": "DataLoader: iterating it yields batches", "url": "https://github.com/MaharshiOzaOG/lab3-mmoza/blob/836a0f7fe3bec6a345c7926cddd1385a09083510/src/data/dataloader.py#L69-L106", "doc": "https://github.com/MaharshiOzaOG/lab3-mmoza/blob/main/study_notes/03_data_pipeline.md#t_loader", "where": "src/data/dataloader.py:69-106"}, "t_collate": {"num": 18, "label": "collate_fn(batch)", "sub": "pad_sequence + mask", "what": "Pads the list of variable-length examples to the longest one with PAD=0 and builds attention_mask.", "called_by": "DataLoader, once per batch", "returns": "input_ids (B,T), target_ids (B,T), attention_mask (B,T)", "url": "https://github.com/MaharshiOzaOG/lab3-mmoza/blob/836a0f7fe3bec6a345c7926cddd1385a09083510/src/data/dataloader.py#L25-L66", "doc": "https://github.com/MaharshiOzaOG/lab3-mmoza/blob/main/study_notes/03_data_pipeline.md#t_collate", "where": "src/data/dataloader.py:25-66"}, "t_trainer": {"num": 19, "label": "create_trainer()", "sub": "AdamW + create_scheduler", "what": "Builds torch.optim.AdamW(lr, weight_decay) and the LR scheduler, then the Trainer object.", "called_by": "train_model.main() with train_config (total_steps = len(loader) × epochs)", "returns": "Trainer", "url": "https://github.com/MaharshiOzaOG/lab3-mmoza/blob/836a0f7fe3bec6a345c7926cddd1385a09083510/src/training/trainer.py#L323-L368", "doc": "https://github.com/MaharshiOzaOG/lab3-mmoza/blob/main/study_notes/07_training_loop.md#t_trainer", "where": "src/training/trainer.py:323-368"}, "t_sched": {"num": 20, "label": "WarmupCosineScheduler", "sub": "create_scheduler('warmup_cosine')", "what": "Linear warm-up for warmup_steps, then cosine decay to min_lr. Writes the lr into optimizer.param_groups.", "called_by": "create_trainer() builds it; Trainer.train_epoch calls .step() after every optimizer step", "returns": "None (mutates optimizer lr)", "url": "https://github.com/MaharshiOzaOG/lab3-mmoza/blob/836a0f7fe3bec6a345c7926cddd1385a09083510/src/training/scheduler.py#L123-L176", "doc": "https://github.com/MaharshiOzaOG/lab3-mmoza/blob/main/study_notes/07_training_loop.md#t_sched", "where": "src/training/scheduler.py:123-176"}, "t_train": {"num": 21, "label": "Trainer.train(num_epochs)", "sub": "epoch loop", "what": "For each epoch: train_epoch() → validate() → save_checkpoint(); keeps best_model.pt by val loss.", "called_by": "train_model.main() (last line)", "returns": "None", "url": "https://github.com/MaharshiOzaOG/lab3-mmoza/blob/836a0f7fe3bec6a345c7926cddd1385a09083510/src/training/trainer.py#L279-L318", "doc": "https://github.com/MaharshiOzaOG/lab3-mmoza/blob/main/study_notes/07_training_loop.md#t_train", "where": "src/training/trainer.py:279-318"}, "s_epoch": {"num": 22, "label": "Trainer.train_epoch()", "sub": "loop over batches", "what": "model.train(); for every batch: forward, loss, backward, (maybe) optimizer step, metrics.", "called_by": "Trainer.train()", "returns": "dict of epoch-average metrics {loss, perplexity, accuracy, top5_accuracy}", "url": "https://github.com/MaharshiOzaOG/lab3-mmoza/blob/836a0f7fe3bec6a345c7926cddd1385a09083510/src/training/trainer.py#L102-L180", "doc": "https://github.com/MaharshiOzaOG/lab3-mmoza/blob/main/study_notes/07_training_loop.md#s_epoch", "where": "src/training/trainer.py:102-180"}, "s_batch": {"num": 23, "label": "(input_ids, target_ids, mask)", "sub": ".to(device)", "what": "One padded batch from the DataLoader, copied to GPU/CPU.", "called_by": "produced by collate_fn", "returns": "(B,T) int64 ×3", "url": "https://github.com/MaharshiOzaOG/lab3-mmoza/blob/836a0f7fe3bec6a345c7926cddd1385a09083510/src/training/trainer.py#L116-L119", "doc": "https://github.com/MaharshiOzaOG/lab3-mmoza/blob/main/study_notes/07_training_loop.md#s_batch", "where": "src/training/trainer.py:116-119"}, "s_fwd": {"num": 24, "label": "self.model(input_ids, attention_mask)", "sub": "→ see band ④", "what": "Runs TransformerLanguageModel.forward (optionally under autocast for AMP).", "called_by": "train_epoch, validate", "returns": "logits (B,T,8192)", "url": "https://github.com/MaharshiOzaOG/lab3-mmoza/blob/836a0f7fe3bec6a345c7926cddd1385a09083510/src/training/trainer.py#L123", "doc": "https://github.com/MaharshiOzaOG/lab3-mmoza/blob/main/study_notes/07_training_loop.md#s_fwd", "where": "src/training/trainer.py:123"}, "s_loss": {"num": 25, "label": "LanguageModelingLoss", "sub": "cross_entropy(ignore_index=PAD)", "what": "Flattens logits to (B·T, V) and targets to (B·T,), averages −log p(correct token) over non-PAD positions.", "called_by": "train_epoch, validate", "returns": "scalar loss tensor (≈3.5 for the trained tiny model)", "url": "https://github.com/MaharshiOzaOG/lab3-mmoza/blob/836a0f7fe3bec6a345c7926cddd1385a09083510/src/training/loss.py#L34-L67", "doc": "https://github.com/MaharshiOzaOG/lab3-mmoza/blob/main/study_notes/07_training_loop.md#s_loss", "where": "src/training/loss.py:34-67"}, "s_back": {"num": 26, "label": "loss / accum_steps → backward()", "sub": "raw_loss kept for logging", "what": "Autograd walks the graph backwards and ADDS ∂loss/∂w into every parameter's .grad.", "called_by": "train_epoch", "returns": "None (fills .grad)", "url": "https://github.com/MaharshiOzaOG/lab3-mmoza/blob/836a0f7fe3bec6a345c7926cddd1385a09083510/src/training/trainer.py#L132-L138", "doc": "https://github.com/MaharshiOzaOG/lab3-mmoza/blob/main/study_notes/07_training_loop.md#s_back", "where": "src/training/trainer.py:132-138"}, "s_step": {"num": 27, "label": "clip → optimizer.step → zero_grad → scheduler.step", "sub": "every accum_steps batches", "what": "Caps global grad norm at 1.0, AdamW updates weights, clears .grad, moves lr one step, global_step += 1.", "called_by": "train_epoch", "returns": "None (weights changed)", "url": "https://github.com/MaharshiOzaOG/lab3-mmoza/blob/836a0f7fe3bec6a345c7926cddd1385a09083510/src/training/trainer.py#L140-L161", "doc": "https://github.com/MaharshiOzaOG/lab3-mmoza/blob/main/study_notes/07_training_loop.md#s_step", "where": "src/training/trainer.py:140-161"}, "s_metrics": {"num": 28, "label": "compute_all_metrics → MetricsTracker", "sub": "loss · ppl · acc · top-5", "what": "perplexity = exp(loss); accuracy = argmax==target on non-PAD; top-5; tracker keeps running means.", "called_by": "train_epoch, validate (every batch)", "returns": "dict → MetricsTracker.update() → progress bar", "url": "https://github.com/MaharshiOzaOG/lab3-mmoza/blob/836a0f7fe3bec6a345c7926cddd1385a09083510/src/training/loss.py#L248-L273", "doc": "https://github.com/MaharshiOzaOG/lab3-mmoza/blob/main/study_notes/07_training_loop.md#s_metrics", "where": "src/training/loss.py:248-273"}, "s_val": {"num": 29, "label": "Trainer.validate()", "sub": "no_grad, model.eval()", "what": "Same forward + loss + metrics on the val split, without gradients or dropout.", "called_by": "Trainer.train() after each epoch", "returns": "dict of val metrics (val loss decides 'best')", "url": "https://github.com/MaharshiOzaOG/lab3-mmoza/blob/836a0f7fe3bec6a345c7926cddd1385a09083510/src/training/trainer.py#L182-L212", "doc": "https://github.com/MaharshiOzaOG/lab3-mmoza/blob/main/study_notes/07_training_loop.md#s_val", "where": "src/training/trainer.py:182-212"}, "s_save": {"num": 30, "label": "Trainer.save_checkpoint()", "sub": "torch.save(dict)", "what": "Saves epoch, global_step, model/optimizer/scheduler state, best_val_loss, config (incl. model_config).", "called_by": "Trainer.train() each epoch (+ again with is_best=True)", "returns": "files in checkpoint_dir", "url": "https://github.com/MaharshiOzaOG/lab3-mmoza/blob/836a0f7fe3bec6a345c7926cddd1385a09083510/src/training/trainer.py#L214-L248", "doc": "https://github.com/MaharshiOzaOG/lab3-mmoza/blob/main/study_notes/07_training_loop.md#s_save", "where": "src/training/trainer.py:214-248"}, "f_ckpt": {"num": 31, "label": "checkpoint_epoch_N.pt · best_model.pt", "sub": "checkpoints/<run>/", "what": "A Python dict pickled by torch.save. model_state_dict = 69 tensors for the tiny model.", "called_by": "Read by generate_text.py, standalone_inference.py, quantization_bonus.py, --resume_from", "returns": "—", "url": "https://github.com/MaharshiOzaOG/lab3-mmoza/blob/836a0f7fe3bec6a345c7926cddd1385a09083510/src/training/trainer.py#L224-L236", "doc": "https://github.com/MaharshiOzaOG/lab3-mmoza/blob/main/study_notes/07_training_loop.md#f_ckpt", "where": "src/training/trainer.py:224-236"}, "m_fwd": {"num": 32, "label": "TransformerLanguageModel.forward", "sub": "(input_ids, attention_mask)", "what": "ids → embedding → +position → masks → N decoder layers → final norm → lm_head.", "called_by": "Trainer (train/val), TextGenerator, model.generate, BeamSearch, quantization_bonus", "returns": "(logits (B,T,V), hidden_states list or None)", "url": "https://github.com/MaharshiOzaOG/lab3-mmoza/blob/836a0f7fe3bec6a345c7926cddd1385a09083510/src/model/language_model.py#L135-L216", "doc": "https://github.com/MaharshiOzaOG/lab3-mmoza/blob/main/study_notes/04_model_forward.md#m_fwd", "where": "src/model/language_model.py:135-216"}, "m_emb": {"num": 33, "label": "token_embedding", "sub": "nn.Embedding(8192, d)", "what": "Row lookup: each ID picks its row of a 8192×d table (a gather, no multiply).", "called_by": "forward()", "returns": "x (B,T,d)", "url": "https://github.com/MaharshiOzaOG/lab3-mmoza/blob/836a0f7fe3bec6a345c7926cddd1385a09083510/src/model/language_model.py#L159", "doc": "https://github.com/MaharshiOzaOG/lab3-mmoza/blob/main/study_notes/05_components.md#m_emb", "where": "src/model/language_model.py:159"}, "m_pos": {"num": 34, "label": "SinusoidalPositionalEncoding", "sub": "x + pe[:, :T]  → dropout", "what": "Adds a fixed sin/cos pattern (precomputed buffer, not learned) so the model knows token order.", "called_by": "forward()", "returns": "x (B,T,d)", "url": "https://github.com/MaharshiOzaOG/lab3-mmoza/blob/836a0f7fe3bec6a345c7926cddd1385a09083510/src/components/positional.py#L22-L93", "doc": "https://github.com/MaharshiOzaOG/lab3-mmoza/blob/main/study_notes/05_components.md#m_pos", "where": "src/components/positional.py:22-93"}, "m_mask": {"num": 35, "label": "create_causal_mask × create_padding_mask", "sub": "(1,1,T,T) × (B,1,1,T)", "what": "1 where query i may look at key j (j ≤ i AND key is not PAD), else 0.", "called_by": "forward() — built once, reused by every layer", "returns": "mask (B,1,T,T)", "url": "https://github.com/MaharshiOzaOG/lab3-mmoza/blob/836a0f7fe3bec6a345c7926cddd1385a09083510/src/model/language_model.py#L171-L183", "doc": "https://github.com/MaharshiOzaOG/lab3-mmoza/blob/main/study_notes/05_components.md#m_mask", "where": "src/model/language_model.py:171-183"}, "l_layer": {"num": 36, "label": "TransformerDecoderLayer.forward", "sub": "× num_layers (ModuleList loop)", "what": "One block: attention sub-layer + feed-forward sub-layer, each wrapped in a residual + LayerNorm.", "called_by": "forward():  for layer in self.layers: x = layer(x, self_attn_mask=mask)", "returns": "x (B,T,d)  — same shape in, same shape out", "url": "https://github.com/MaharshiOzaOG/lab3-mmoza/blob/836a0f7fe3bec6a345c7926cddd1385a09083510/src/components/transformer.py#L252-L320", "doc": "https://github.com/MaharshiOzaOG/lab3-mmoza/blob/main/study_notes/05_components.md#l_layer", "where": "src/components/transformer.py:252-320"}, "l_norm1": {"num": 37, "label": "norm1 (LayerNorm)", "sub": "pre-norm: before attention", "what": "Per token: subtract mean, divide by std over the d features, then × weight + bias.", "called_by": "TransformerDecoderLayer.forward", "returns": "(B,T,d)", "url": "https://github.com/MaharshiOzaOG/lab3-mmoza/blob/836a0f7fe3bec6a345c7926cddd1385a09083510/src/components/normalization.py#L69-L98", "doc": "https://github.com/MaharshiOzaOG/lab3-mmoza/blob/main/study_notes/05_components.md#l_norm1", "where": "src/components/normalization.py:69-98"}, "a_mha": {"num": 38, "label": "MultiHeadAttention.forward", "sub": "q,k,v = normed, normed, normed", "what": "Self-attention: every token mixes in information from earlier tokens, H heads in parallel.", "called_by": "TransformerDecoderLayer.forward", "returns": "(output (B,T,d), weights (B,H,T,T))", "url": "https://github.com/MaharshiOzaOG/lab3-mmoza/blob/836a0f7fe3bec6a345c7926cddd1385a09083510/src/components/attention.py#L181-L227", "doc": "https://github.com/MaharshiOzaOG/lab3-mmoza/blob/main/study_notes/05_components.md#a_mha", "where": "src/components/attention.py:181-227"}, "a_proj": {"num": 39, "label": "q_proj · k_proj · v_proj", "sub": "3 × nn.Linear(d, d)", "what": "Three GEMMs: (B·T, d) @ (d, d). Same input, three different learned weight matrices.", "called_by": "MultiHeadAttention.forward", "returns": "Q, K, V each (B,T,d)", "url": "https://github.com/MaharshiOzaOG/lab3-mmoza/blob/836a0f7fe3bec6a345c7926cddd1385a09083510/src/components/attention.py#L205-L207", "doc": "https://github.com/MaharshiOzaOG/lab3-mmoza/blob/main/study_notes/05_components.md#a_proj", "where": "src/components/attention.py:205-207"}, "a_split": {"num": 40, "label": "_split_heads", "sub": "view + transpose(1,2)", "what": "Reinterprets d as H × head_dim and moves heads in front: no data math, only a new view.", "called_by": "MultiHeadAttention.forward (×3)", "returns": "(B,H,T,head_dim)", "url": "https://github.com/MaharshiOzaOG/lab3-mmoza/blob/836a0f7fe3bec6a345c7926cddd1385a09083510/src/components/attention.py#L138-L158", "doc": "https://github.com/MaharshiOzaOG/lab3-mmoza/blob/main/study_notes/05_components.md#a_split", "where": "src/components/attention.py:138-158"}, "a_sdpa": {"num": 41, "label": "ScaledDotProductAttention", "sub": "softmax(QKᵀ/√dₖ, mask) V", "what": "Scores = QKᵀ/√dₖ; masked_fill(mask==0, −inf); softmax over keys; dropout; weights @ V.", "called_by": "MultiHeadAttention.forward", "returns": "(out (B,H,T,hd), weights (B,H,T,T))", "url": "https://github.com/MaharshiOzaOG/lab3-mmoza/blob/836a0f7fe3bec6a345c7926cddd1385a09083510/src/components/attention.py#L42-L91", "doc": "https://github.com/MaharshiOzaOG/lab3-mmoza/blob/main/study_notes/05_components.md#a_sdpa", "where": "src/components/attention.py:42-91"}, "a_comb": {"num": 42, "label": "_combine_heads", "sub": "transpose + contiguous().view", "what": "Undo the split: (B,H,T,hd) → (B,T,H·hd=d). contiguous() makes a real memory copy.", "called_by": "MultiHeadAttention.forward", "returns": "(B,T,d)", "url": "https://github.com/MaharshiOzaOG/lab3-mmoza/blob/836a0f7fe3bec6a345c7926cddd1385a09083510/src/components/attention.py#L160-L179", "doc": "https://github.com/MaharshiOzaOG/lab3-mmoza/blob/main/study_notes/05_components.md#a_comb", "where": "src/components/attention.py:160-179"}, "a_out": {"num": 43, "label": "out_proj", "sub": "nn.Linear(d, d)", "what": "Mixes the concatenated heads back into one d-dim vector per token.", "called_by": "MultiHeadAttention.forward", "returns": "(B,T,d)", "url": "https://github.com/MaharshiOzaOG/lab3-mmoza/blob/836a0f7fe3bec6a345c7926cddd1385a09083510/src/components/attention.py#L225", "doc": "https://github.com/MaharshiOzaOG/lab3-mmoza/blob/main/study_notes/05_components.md#a_out", "where": "src/components/attention.py:225"}, "l_res1": {"num": 44, "label": "x = x + dropout(attn)", "sub": "residual #1", "what": "Adds the attention result ONTO the running vector (the residual stream) instead of replacing it.", "called_by": "TransformerDecoderLayer.forward", "returns": "(B,T,d)", "url": "https://github.com/MaharshiOzaOG/lab3-mmoza/blob/836a0f7fe3bec6a345c7926cddd1385a09083510/src/components/transformer.py#L283", "doc": "https://github.com/MaharshiOzaOG/lab3-mmoza/blob/main/study_notes/05_components.md#l_res", "where": "src/components/transformer.py:283"}, "l_norm3": {"num": 45, "label": "norm3 (LayerNorm)", "sub": "pre-norm: before FFN", "what": "Same LayerNorm math, separate weights. (norm2 is reserved for cross-attention, unused here.)", "called_by": "TransformerDecoderLayer.forward", "returns": "(B,T,d)", "url": "https://github.com/MaharshiOzaOG/lab3-mmoza/blob/836a0f7fe3bec6a345c7926cddd1385a09083510/src/components/transformer.py#L296", "doc": "https://github.com/MaharshiOzaOG/lab3-mmoza/blob/main/study_notes/05_components.md#l_norm1", "where": "src/components/transformer.py:296"}, "f_l1": {"num": 46, "label": "linear1", "sub": "nn.Linear(d, 4d)", "what": "Expand each token to d_ff = 4·d features (1024 for tiny).", "called_by": "PositionWiseFeedForward.forward", "returns": "(B,T,d_ff)", "url": "https://github.com/MaharshiOzaOG/lab3-mmoza/blob/836a0f7fe3bec6a345c7926cddd1385a09083510/src/components/feedforward.py#L79", "doc": "https://github.com/MaharshiOzaOG/lab3-mmoza/blob/main/study_notes/05_components.md#f_ffn", "where": "src/components/feedforward.py:79"}, "f_gelu": {"num": 47, "label": "GELU", "sub": "tanh approximation", "what": "Smooth non-linearity ≈ x·Φ(x). Picked by get_activation('gelu').", "called_by": "PositionWiseFeedForward.forward", "returns": "(B,T,d_ff)", "url": "https://github.com/MaharshiOzaOG/lab3-mmoza/blob/836a0f7fe3bec6a345c7926cddd1385a09083510/src/components/activation.py#L78-L93", "doc": "https://github.com/MaharshiOzaOG/lab3-mmoza/blob/main/study_notes/05_components.md#f_gelu", "where": "src/components/activation.py:78-93"}, "f_l2": {"num": 48, "label": "dropout → linear2", "sub": "nn.Linear(4d, d)", "what": "Project back down to d so the result can be added to the residual stream.", "called_by": "PositionWiseFeedForward.forward", "returns": "(B,T,d)", "url": "https://github.com/MaharshiOzaOG/lab3-mmoza/blob/836a0f7fe3bec6a345c7926cddd1385a09083510/src/components/feedforward.py#L81-L82", "doc": "https://github.com/MaharshiOzaOG/lab3-mmoza/blob/main/study_notes/05_components.md#f_ffn", "where": "src/components/feedforward.py:81-82"}, "l_res2": {"num": 49, "label": "x = x + dropout(ffn)", "sub": "residual #2", "what": "Second residual add. Output goes to the next layer (or to final_norm after the last one).", "called_by": "TransformerDecoderLayer.forward", "returns": "(B,T,d)", "url": "https://github.com/MaharshiOzaOG/lab3-mmoza/blob/836a0f7fe3bec6a345c7926cddd1385a09083510/src/components/transformer.py#L298", "doc": "https://github.com/MaharshiOzaOG/lab3-mmoza/blob/main/study_notes/05_components.md#l_res", "where": "src/components/transformer.py:298"}, "m_final": {"num": 50, "label": "final_norm (LayerNorm)", "sub": "after the last layer", "what": "One more LayerNorm so the vectors fed to lm_head have a stable scale.", "called_by": "forward()", "returns": "(B,T,d)", "url": "https://github.com/MaharshiOzaOG/lab3-mmoza/blob/836a0f7fe3bec6a345c7926cddd1385a09083510/src/model/language_model.py#L208", "doc": "https://github.com/MaharshiOzaOG/lab3-mmoza/blob/main/study_notes/04_model_forward.md#m_final", "where": "src/model/language_model.py:208"}, "m_head": {"num": 51, "label": "lm_head  (tied)", "sub": "Linear(d, 8192), weight = embedding", "what": "Dot product of each token vector with ALL 8192 embedding rows = a score per vocabulary word.", "called_by": "forward()", "returns": "logits (B,T,8192)", "url": "https://github.com/MaharshiOzaOG/lab3-mmoza/blob/836a0f7fe3bec6a345c7926cddd1385a09083510/src/model/language_model.py#L212", "doc": "https://github.com/MaharshiOzaOG/lab3-mmoza/blob/main/study_notes/04_model_forward.md#m_head", "where": "src/model/language_model.py:212"}, "m_logits": {"num": 52, "label": "logits (B, T, 8192)", "sub": "score for every next-token", "what": "logits[b, t, v] = how much the model believes token v comes right after position t.", "called_by": "returned to the caller of forward()", "returns": "→ loss (training) or → sampling (generation)", "url": "https://github.com/MaharshiOzaOG/lab3-mmoza/blob/836a0f7fe3bec6a345c7926cddd1385a09083510/src/model/language_model.py#L216", "doc": "https://github.com/MaharshiOzaOG/lab3-mmoza/blob/main/study_notes/04_model_forward.md#m_logits", "where": "src/model/language_model.py:216"}, "g_script": {"num": 53, "label": "generate_text.py", "sub": "main()", "what": "CLI: load tokenizer + checkpoint, build model, then TextGenerator / BeamSearch / compare.", "called_by": "You:  python scripts/generate_text.py --checkpoint … --tokenizer … --prompt …", "returns": "prints generated text", "url": "https://github.com/MaharshiOzaOG/lab3-mmoza/blob/836a0f7fe3bec6a345c7926cddd1385a09083510/scripts/generate_text.py#L44-L212", "doc": "https://github.com/MaharshiOzaOG/lab3-mmoza/blob/main/study_notes/08_generation.md#g_script", "where": "scripts/generate_text.py:44-212"}, "g_stand": {"num": 58, "label": "standalone_inference.py", "sub": "submission/ — graded entry point", "what": "Self-contained copy of the pipeline for grading. Uses model.generate() and prints a JSON report.", "called_by": "You or validate_submission_inference.py", "returns": "JSON on stdout (text, tokens/s, params, size)", "url": "https://github.com/MaharshiOzaOG/lab3-mmoza/blob/836a0f7fe3bec6a345c7926cddd1385a09083510/submission/standalone_inference.py#L99-L149", "doc": "https://github.com/MaharshiOzaOG/lab3-mmoza/blob/main/study_notes/08_generation.md#g_stand", "where": "submission/standalone_inference.py:99-149"}, "g_load": {"num": 54, "label": "torch.load → from_dict → load_state_dict", "sub": "+ maybe_strip_module_prefix", "what": "Rebuild the SAME architecture from checkpoint['config']['model_config'], copy weights in by name.", "called_by": "generate_text.main (and load_runtime in standalone)", "returns": "model in eval mode", "url": "https://github.com/MaharshiOzaOG/lab3-mmoza/blob/836a0f7fe3bec6a345c7926cddd1385a09083510/scripts/generate_text.py#L138-L155", "doc": "https://github.com/MaharshiOzaOG/lab3-mmoza/blob/main/study_notes/08_generation.md#g_load", "where": "scripts/generate_text.py:138-155"}, "g_gen": {"num": 55, "label": "TextGenerator.generate(prompt)", "sub": "str → str", "what": "encode prompt → tensor (1,T) → repeat for num_return_sequences → _generate_tokens → decode each row.", "called_by": "generate_text.main, compare_sampling_strategies, generate_batch", "returns": "list[str]", "url": "https://github.com/MaharshiOzaOG/lab3-mmoza/blob/836a0f7fe3bec6a345c7926cddd1385a09083510/src/generation/generator.py#L39-L97", "doc": "https://github.com/MaharshiOzaOG/lab3-mmoza/blob/main/study_notes/08_generation.md#g_gen", "where": "src/generation/generator.py:39-97"}, "g_enc": {"num": 56, "label": "tokenizer.encode(prompt)", "sub": "adds <BOS> … <EOS>  ⚠", "what": "Text → IDs. With add_special_tokens=True it wraps in [1] … [2]: the prompt ENDS with <EOS>.", "called_by": "TextGenerator.generate, BeamSearch, standalone, prepare_packed_dataset, LanguageModelingDataset", "returns": "list[int]", "url": "https://github.com/MaharshiOzaOG/lab3-mmoza/blob/836a0f7fe3bec6a345c7926cddd1385a09083510/src/tokenizer/byte_bpe.py#L93-L100", "doc": "https://github.com/MaharshiOzaOG/lab3-mmoza/blob/main/study_notes/02_tokenizer.md#g_enc", "where": "src/tokenizer/byte_bpe.py:93-100"}, "g_loop": {"num": 57, "label": "_generate_tokens", "sub": "for _ in range(max_new_tokens)", "what": "Autoregressive loop. Each iteration re-runs the WHOLE sequence through the model (no KV cache).", "called_by": "TextGenerator.generate", "returns": "ids (N, T + new)", "url": "https://github.com/MaharshiOzaOG/lab3-mmoza/blob/836a0f7fe3bec6a345c7926cddd1385a09083510/src/generation/generator.py#L99-L166", "doc": "https://github.com/MaharshiOzaOG/lab3-mmoza/blob/main/study_notes/08_generation.md#g_loop", "where": "src/generation/generator.py:99-166"}, "g_last": {"num": 60, "label": "logits[:, -1, :] / temperature", "sub": "only the last position matters", "what": "Take the prediction made at the final position; divide by T to sharpen (T<1) or flatten (T>1).", "called_by": "_generate_tokens", "returns": "(N, 8192)", "url": "https://github.com/MaharshiOzaOG/lab3-mmoza/blob/836a0f7fe3bec6a345c7926cddd1385a09083510/src/generation/generator.py#L129-L134", "doc": "https://github.com/MaharshiOzaOG/lab3-mmoza/blob/main/study_notes/08_generation.md#g_last", "where": "src/generation/generator.py:129-134"}, "g_topk": {"num": 61, "label": "_top_k_filtering", "sub": "keep k best, rest = −inf", "what": "torch.topk then scatter the k values into a tensor full of −inf.", "called_by": "_generate_tokens (if top_k)", "returns": "(N, 8192)", "url": "https://github.com/MaharshiOzaOG/lab3-mmoza/blob/836a0f7fe3bec6a345c7926cddd1385a09083510/src/generation/generator.py#L168-L191", "doc": "https://github.com/MaharshiOzaOG/lab3-mmoza/blob/main/study_notes/08_generation.md#g_topk", "where": "src/generation/generator.py:168-191"}, "g_topp": {"num": 62, "label": "_top_p_filtering", "sub": "nucleus: smallest set with mass ≥ p", "what": "Sort, softmax, cumsum; drop tokens after the mass passes p (always keep the best one).", "called_by": "_generate_tokens (if top_p)", "returns": "(N, 8192)", "url": "https://github.com/MaharshiOzaOG/lab3-mmoza/blob/836a0f7fe3bec6a345c7926cddd1385a09083510/src/generation/generator.py#L193-L233", "doc": "https://github.com/MaharshiOzaOG/lab3-mmoza/blob/main/study_notes/08_generation.md#g_topp", "where": "src/generation/generator.py:193-233"}, "g_sample": {"num": 63, "label": "softmax → multinomial  |  argmax", "sub": "then torch.cat → stop on EOS", "what": "Pick the next ID (random by probability, or greedy), append it, stop if every row produced <EOS>.", "called_by": "_generate_tokens", "returns": "next_token (N,1) appended to the sequence", "url": "https://github.com/MaharshiOzaOG/lab3-mmoza/blob/836a0f7fe3bec6a345c7926cddd1385a09083510/src/generation/generator.py#L147-L163", "doc": "https://github.com/MaharshiOzaOG/lab3-mmoza/blob/main/study_notes/08_generation.md#g_sample", "where": "src/generation/generator.py:147-163"}, "g_dec": {"num": 64, "label": "tokenizer.decode(ids)", "sub": "skip_special_tokens=True", "what": "IDs → bytes → UTF-8 text, dropping <PAD>/<BOS>/<EOS>/<UNK>.", "called_by": "TextGenerator.generate, standalone, BeamSearch", "returns": "str", "url": "https://github.com/MaharshiOzaOG/lab3-mmoza/blob/836a0f7fe3bec6a345c7926cddd1385a09083510/src/tokenizer/byte_bpe.py#L102-L111", "doc": "https://github.com/MaharshiOzaOG/lab3-mmoza/blob/main/study_notes/02_tokenizer.md#g_dec", "where": "src/tokenizer/byte_bpe.py:102-111"}, "g_mgen": {"num": 59, "label": "model.generate()", "sub": "simpler built-in loop (top-k only)", "what": "Same loop as _generate_tokens but inside the model; top_p is accepted but ignored (pass).", "called_by": "standalone_inference.generate_with_runtime", "returns": "ids (B, T + new)", "url": "https://github.com/MaharshiOzaOG/lab3-mmoza/blob/836a0f7fe3bec6a345c7926cddd1385a09083510/src/model/language_model.py#L218-L296", "doc": "https://github.com/MaharshiOzaOG/lab3-mmoza/blob/main/study_notes/08_generation.md#g_mgen", "where": "src/model/language_model.py:218-296"}, "g_beam": {"num": 65, "label": "BeamSearchGenerator.generate", "sub": "--beam_width > 1", "what": "Keeps beam_width partial sentences, extends each by its top tokens, keeps the best by log-prob / length^α.", "called_by": "generate_text.main", "returns": "str", "url": "https://github.com/MaharshiOzaOG/lab3-mmoza/blob/836a0f7fe3bec6a345c7926cddd1385a09083510/src/generation/generator.py#L294-L348", "doc": "https://github.com/MaharshiOzaOG/lab3-mmoza/blob/main/study_notes/08_generation.md#g_beam", "where": "src/generation/generator.py:294-348"}};
+const svg = document.getElementById('map');
+const card = document.getElementById('card');
+let pinned = null;
+function edgesOf(id){ return [...svg.querySelectorAll('path.e')].filter(p => p.dataset.a===id || p.dataset.b===id); }
+function show(id){
+  const d = DATA[id]; if(!d) return;
+  document.getElementById('c-t').textContent = '#' + d.num + '  ' + d.label;
+  document.getElementById('c-w').textContent = d.where;
+  document.getElementById('c-what').textContent = d.what;
+  document.getElementById('c-by').textContent = d.called_by;
+  document.getElementById('c-ret').textContent = d.returns;
+  document.getElementById('c-code').href = d.url;
+  document.getElementById('c-doc').href = d.doc;
+  card.style.display = 'block';
+  svg.querySelectorAll('.hl').forEach(e => e.classList.remove('hl'));
+  svg.classList.add('dim');
+  document.getElementById('n-'+id).classList.add('hl');
+  edgesOf(id).forEach(p => { p.classList.add('hl');
+    document.getElementById('n-'+p.dataset.a).classList.add('hl'); document.getElementById('n-'+p.dataset.b).classList.add('hl'); });
+}
+function hide(force){ if(pinned && !force) { show(pinned); return; } if(force) pinned=null;
+  card.style.display='none'; svg.classList.remove('dim'); svg.querySelectorAll('.hl').forEach(e => e.classList.remove('hl')); }
+svg.querySelectorAll('a.n').forEach(a => {
+  a.addEventListener('mouseenter', () => show(a.dataset.id));
+  a.addEventListener('mouseleave', () => hide(false));
+});
+svg.querySelectorAll('a.jump').forEach(a => a.addEventListener('click', ev => {
+  ev.preventDefault(); const t = a.dataset.target; pinned = t; show(t);
+  document.getElementById('n-'+t).scrollIntoView({behavior:'smooth', block:'center', inline:'center'});
+}));
+document.getElementById('q').addEventListener('input', ev => {
+  const q = ev.target.value.trim().toLowerCase();
+  svg.querySelectorAll('.hl').forEach(e => e.classList.remove('hl'));
+  if(!q){ svg.classList.remove('dim'); return; }
+  svg.classList.add('dim');
+  let first = null;
+  for (const [id, d] of Object.entries(DATA)) {
+    if ((d.label + ' ' + d.sub + ' ' + d.what + ' ' + d.where).toLowerCase().includes(q)) {
+      document.getElementById('n-'+id).classList.add('hl'); first = first || id; }
+  }
+  if (first) document.getElementById('n-'+first).scrollIntoView({behavior:'smooth', block:'center', inline:'center'});
+});
+</script></body></html>
