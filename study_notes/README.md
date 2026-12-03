@@ -30,6 +30,21 @@ or clone the repo and double-click the file.
 
 ---
 
+## Calling pipelines: every call, in order, with its exact calling line
+
+| Page | Starts at | Ends at | Rows |
+|---|---|---|---:|
+| [**calling_pipeline_train.html**](https://raw.githack.com/MaharshiOzaOG/lab3-mmoza/main/study_notes/calling_pipeline_train.html) ([file](calling_pipeline_train.html)) | `$ python scripts/train_model.py --config …` | `best_model.pt` on disk | 227 |
+| [**calling_pipeline_inference.html**](https://raw.githack.com/MaharshiOzaOG/lab3-mmoza/main/study_notes/calling_pipeline_inference.html) ([file](calling_pipeline_inference.html)) | `$ python scripts/generate_text.py …` and `$ python submission/standalone_inference.py …` | text in the terminal / `output.json` | 339 |
+
+Each row is one call that really happens. **Click the name** → the callee's definition. **Click the 📞 chip** (or the code
+under it) → the exact line in the caller that makes the call. **Hover** → summary, caller, return value, full call stack.
+Both pages start with *"How does `self.model(x)` end up inside `forward()`?"*: the `nn.Module.__call__` → `_call_impl` →
+`self.forward` hop, linked to the exact lines inside PyTorch. Rebuild with `python study_notes/tools/build_calling.py`
+(it fails if any call line moved; the data is in `tools/calling_data.py`).
+
+---
+
 ## One token's journey in 11 steps
 
 Follow the word **"little"** from a story file to a prediction (box numbers from the map):
@@ -230,11 +245,13 @@ study_notes/
 ├── README.md                 ← you are here (map + tour + box table)
 ├── 01_big_picture.md … 10_function_index.md
 ├── pipeline_map.html         ← interactive map (hover / click)
+├── calling_pipeline_train.html / calling_pipeline_inference.html  ← every call, with calling lines
 ├── figures/                  ← every image (regenerate with tools/make_figures.py)
 └── tools/
     ├── pipeline_data.py      ← the boxes + edges of the map (single source of truth)
     ├── build_map.py          ← draws pipeline_map.html + figures/00_pipeline_map.png + the box table above
     ├── links.py              ← resolves "path::symbol" → GitHub URL with exact line numbers
     ├── function_index.py     ← writes 10_function_index.md
+    ├── calling_data.py / build_calling.py  ← the two calling pipelines
     └── make_figures.py       ← runs the real model/tokenizer to make the figures
 ```
