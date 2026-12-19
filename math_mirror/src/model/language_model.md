@@ -30,33 +30,33 @@ Total trainable parameters: **13,793,280** (breakdown in `config.md` section 3).
 
 Things to notice, straight from the code:
 
-- Line 342 `padding_idx=0`: row 0 of `E` starts as all zeros, and the lookup of id 0 gets no gradient. (But with tying, row 0 still receives gradient from the `lm_head` side. See section 4.)
-- `use_cross_attention=False` (line 372): this is what makes the model **decoder-only**. The decoder layer class has a slot for cross-attention to an encoder; here it is switched off, so there is nothing to attend to except the sequence itself.
+- Line 58 `padding_idx=0`: row 0 of `E` starts as all zeros, and the lookup of id 0 gets no gradient. (But with tying, row 0 still receives gradient from the `lm_head` side. See section 4.)
+- `use_cross_attention=False` (line 87): this is what makes the model **decoder-only**. The decoder layer class has a slot for cross-attention to an encoder; here it is switched off, so there is nothing to attend to except the sequence itself.
 - `config.num_kv_heads` and `config.attention_type` are passed down, so config -> model -> layer -> attention is one continuous pipe.
-- `_init_weights` (lines 401-418): **both branches are `pass`**. The hints say `normal_(std=0.02)` but the code does nothing, so PyTorch's defaults stay:
+- `_init_weights` (lines 116-133): **both branches are `pass`**. The hints say `normal_(std=0.02)` but the code does nothing, so PyTorch's defaults stay:
   - `nn.Linear`: uniform in `[-1/sqrt(in), +1/sqrt(in)]`, e.g. +-0.051 for in=384.
   - `nn.Embedding`: standard normal N(0,1), so each embedding entry has std 1.
   - `LayerNorm`: gamma=1, beta=0 (set in its own constructor).
   This is not a bug that stops training; it only changes the starting point. With tying, the output matrix also starts at std 1, so initial logits are large (the final-norm output has entries of size about 1, and each logit sums 384 products with N(0,1) numbers, so logits have std about sqrt(384) = 19.6) and the **initial loss is far above ln(8192) = 9.01**. Worth knowing when you read the first training loss.
-- Line 399 runs *after* tying, so if you implement init later it touches the shared tensor once for the embedding and once for the linear (same tensor, harmless).
+- Line 114 runs *after* tying, so if you implement init later it touches the shared tensor once for the embedding and once for the linear (same tensor, harmless).
 
 ---
 
-## 2. Forward pass (lines 420-501), derived from the code
+## 2. Forward pass (lines 135-216), derived from the code
 
 Walk one batch through it. I use a toy batch first (section 3 shows numbers), then real shapes here.
 
-### Step 0: input (line 439)
+### Step 0: input (line 154)
 `input_ids` shape `(B, T)`, integers in `[0, 8192)`. `batch_size, seq_len = input_ids.shape`.
 
-### Step 1: embedding lookup (line 444)
+### Step 1: embedding lookup (line 159)
 ```python
 x = self.token_embedding(input_ids)
 ```
 Math: `x[b,t,:] = E[input_ids[b,t], :]`. It is just "row number id of the table". Equivalent to one-hot(id) @ E, but done by indexing.
 Shape: `(B, T) -> (B, T, 384)`. Note: **no multiplication by sqrt(d)** (the original paper does it; this code does not).
 
-### Step 2: add position (lines 448-452)
+### Step 2: add position (lines 163-167)
 ```python
 if self.config.pos_encoding_type in ["sinusoidal", "learned"]:
     x = self.pos_encoding(x)
@@ -66,7 +66,7 @@ Math: `x'[b,t,:] = x[b,t,:] + PE[t,:]`, where `PE[t,2i] = sin(t / 10000^(2i/d))`
 The code form is `exp(arange(0,d,2) * -(ln 10000 / d))`, which equals `1/10000^(2i/d)`.
 Shape unchanged `(B,T,384)`. The slice `pe[:, :T]` is why **T must be <= 512**: if T = 513 the slice is still 512 long and the add fails with a shape mismatch.
 
-### Step 3: build the mask (lines 456-470)
+### Step 3: build the mask (lines 171-185)
 ```python
 causal_mask = create_causal_mask(seq_len, device)          # (1,1,T,T) lower triangle of 1s
 if attention_mask is not None:
@@ -79,7 +79,7 @@ Math: `mask[b,i,j] = 1` iff `j <= i` AND token `j` is not padding. The 1/0 mask 
 Subtle point: the `attention_mask` argument is only used as an **on/off switch**. The real padding mask is rebuilt from `input_ids == pad_token_id`; the tensor you pass in is never read. The trainer passes it (`trainer.py:123`); `generate()` and the generator do not (so no padding mask at inference, which is fine for single prompts).
 Why `(B,1,T,T)`: the `1` in position 2 broadcasts over all 6 heads.
 
-### Step 4: block stack (lines 473-490)
+### Step 4: block stack (lines 188-205)
 ```python
 hidden_states = [] if return_hidden_states else None
 for layer in self.layers:
@@ -93,15 +93,15 @@ x = x + Dropout(FFN(LayerNorm3(x)))
 ```
 Shape stays `(B,T,384)` through all 6 blocks (that is why the residual `x + ...` is legal). Same `mask` is reused by every layer. Details of attention math are in `components/attention.md` and `components/transformer.md`.
 Note `hidden_states` records the **input** to each layer, so it has 6 entries (embedding output, then output of layers 1..5); the output of layer 6 is **not** in it.
-The RoPE `if` (481-486) is an empty `pass`: it does nothing today.
+The RoPE `if` (196-201) is an empty `pass`: it does nothing today.
 
-### Step 5: final norm (line 494)
+### Step 5: final norm (line 209)
 ```python
 x = self.final_norm(x)
 ```
 Math (per position vector `v` of length 384): `y = (v - mean(v)) / sqrt(var(v) + 1e-5) * gamma + beta`. With pre-norm, the residual stream was never normalised after the last block, so this step is required. It is also applied (redundantly) for post-norm.
 
-### Step 6: language-model head (line 499)
+### Step 6: language-model head (line 214)
 ```python
 logits = self.lm_head(x)
 ```
@@ -186,13 +186,13 @@ So this toy "model" puts 77% on token 4. A real model gets here after 6 blocks h
 
 ---
 
-## 5. `generate()` (lines 503-581): decode loop (inference path)
+## 5. `generate()` (lines 218-296): decode loop (inference path)
 
 Per step, with `generated` of shape `(B, t)`:
 ```
 logits = self(generated)[0][:, -1, :]     # (B, V): only the LAST position matters
 logits = logits / temperature
-top-k: keep k largest, rest -> -inf        # lines 544-553
+top-k: keep k largest, rest -> -inf        # lines 259-268
 softmax -> multinomial   (or argmax if do_sample=False)
 generated = cat([generated, next_token])   # (B, t+1)
 stop if every row just produced eos (id 2)
@@ -201,7 +201,7 @@ Math: `p = softmax(z / tau)`. tau < 1 sharpens, tau > 1 flattens. Greedy = `argm
 Things the code actually does (so you are not surprised):
 - **No KV cache**: each new token re-runs the full forward over all t tokens, so cost grows like t^2 per step.
 - **No truncation**: once `t > 512` the PE slice breaks (section 2, step 2). Real use would crop `generated[:, -512:]`.
-- **top_p is accepted but ignored** (line 556-559 is `pass`).
+- **top_p is accepted but ignored** (line 271-274 is `pass`).
 - `self.eval()` is called, so dropout is off; `torch.no_grad()` means no graph is stored.
 - `standalone_inference.py` decides `do_sample = temperature != 1.0 or top_k or top_p`, so default settings mean greedy.
 - `generation/generator.py` has its own, richer loop; it calls `self.model(generated)` (line 128) the same way. That is the one the project uses for strategies.
@@ -247,24 +247,24 @@ Quick self-check for you (needs torch): `model.state_dict().keys()` lists the ex
 
 | You want to add | Goes at | Notes |
 |---|---|---|
-| New position scheme (RoPE) | not step 2. It acts on Q and K **inside attention**, so you pass it through each layer at the `# STUDENT TODO` spot (line 481-486) | needs `head_dim` (64), not `d_model` |
-| Different embedding scaling | right after line 444 | e.g. multiply by sqrt(d) |
+| New position scheme (RoPE) | not step 2. It acts on Q and K **inside attention**, so you pass it through each layer at the `# STUDENT TODO` spot (line 196-201) | needs `head_dim` (64), not `d_model` |
+| Different embedding scaling | right after line 159 | e.g. multiply by sqrt(d) |
 | Extra input to the stack (e.g. retrieved text embeddings for RAG) | **between step 2 and step 3**, or as extra context tokens in `input_ids` | simplest RAG = put retrieved text into the prompt, no model change |
 | KV cache | `forward` (new optional `past_kv` argument) + attention + `generate` | biggest inference speed-up |
 | Truncation to `max_seq_len` | top of the `generate` loop, before `self(generated)` | |
 | Different head (classification, value head for reasoning/RL) | after step 5 | the final `y` is the thing to hook |
-| Final-norm choice | lines 379-384 (constructor) | |
+| Final-norm choice | lines 94-99 (constructor) | |
 | Weight init | `_init_weights` body | fill the `pass`; retrain from scratch |
 
 ## PLACEHOLDER: not implemented yet
 
-- [ ] PLACEHOLDER: **RoPE path**. `pos_encoding = None` (line 351) and the loop `pass` (486). Config accepts "rope" but model does not apply it.
-- [ ] PLACEHOLDER: **Learned positions**. Line 353 `None`; forward line 451 would call `None(x)` and crash.
-- [ ] PLACEHOLDER: **RMSNorm**. Line 384 `final_norm = None` -> `x = self.final_norm(x)` crashes. Also the per-layer norms are `None` in `transformer.py`.
+- [ ] PLACEHOLDER: **RoPE path**. `pos_encoding = None` (line 66) and the loop `pass` (201). Config accepts "rope" but model does not apply it.
+- [ ] PLACEHOLDER: **Learned positions**. Line 68 `None`; forward line 166 would call `None(x)` and crash.
+- [ ] PLACEHOLDER: **RMSNorm**. Line 99 `final_norm = None` -> `x = self.final_norm(x)` crashes. Also the per-layer norms are `None` in `transformer.py`.
 - [ ] PLACEHOLDER: **GQA** (via `transformer.py`).
-- [ ] PLACEHOLDER: **`_init_weights`** (lines 407-418).
-- [ ] PLACEHOLDER: **top-p** in `generate` (line 556-559).
+- [ ] PLACEHOLDER: **`_init_weights`** (lines 122-133).
+- [ ] PLACEHOLDER: **top-p** in `generate` (line 271-274).
 - [ ] PLACEHOLDER: **KV cache, context cropping**, `eos` handling per-row (currently one finished row keeps generating until all finish).
 - [ ] PLACEHOLDER: **Training notes to expand later**: loss curve, optimizer (AdamW), LR schedule, grad clipping (`trainer.py`, `scheduler.py`). Pointer only for now.
-- [ ] PLACEHOLDER: `estimate_mfu` (598-635) is a rough estimate with a hardcoded T4 peak; not math you need.
+- [ ] PLACEHOLDER: `estimate_mfu` (313-350) is a rough estimate with a hardcoded T4 peak; not math you need.
 - [ ] PLACEHOLDER: **RAG hook**, **reasoning/value head** (future, not for now).

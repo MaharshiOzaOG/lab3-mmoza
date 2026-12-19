@@ -24,7 +24,7 @@ src/__init__.py:9            from .model import TransformerLanguageModel, ModelC
         |
 src/model/__init__.py        (this file)
    |-- config.py             (no project imports, only dataclasses/typing)
-   `-- language_model.py     from ..components import (...)   <- line 308
+   `-- language_model.py     from ..components import (...)   <- line 23
             |
         src/components/__init__.py -> activation, attention, feedforward, normalization, positional, transformer
 ```
