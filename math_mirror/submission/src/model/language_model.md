@@ -241,7 +241,7 @@ Quick self-check for you (needs torch): `model.state_dict().keys()` lists the ex
 | `standalone_inference.py:122` | `model.generate(...)` | text from prompt |
 | `training/trainer.py:123,126,200` | `self.model(input_ids, attention_mask=...)` | forward for loss |
 | `generation/generator.py:128, 322` | `self.model(generated)` / `self.model(seq)` | forward inside decode loops |
-| `scripts/train_model.py:205,210-211` | build model, `get_num_params()` | training start |
+| `scripts/train_model.py:206,211-212` | build model, `get_num_params()` | training start |
 
 ## 9. Where new things slot in (by position in the forward)
 

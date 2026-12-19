@@ -38,7 +38,7 @@ Rule of thumb: `model` depends on `components`; `components` never depends on `m
 | `submission/src/__init__.py:9` | `from .model import TransformerLanguageModel, ModelConfig` | Re-exports the two main names at package top. |
 | `submission/standalone_inference.py:17-18` | `from src.model.config import ModelConfig` / `from src.model.language_model import TransformerLanguageModel` | Inference: build config from JSON, build model, load weights. Bypasses this `__init__`. |
 | `submission/src/generation/generator.py:398-399` | `from ..model.config import get_small_config`, `from ..model.language_model import TransformerLanguageModel` | Only inside `test_generator()`, a self-test. Normal generation receives an already built model. |
-| `scripts/train_model.py:185,205` | builds `ModelConfig(...)` then `TransformerLanguageModel(model_config)` | Training: this is where `vocab_size` etc. come from the tokenizer. |
+| `scripts/train_model.py:185,206` | builds `ModelConfig(...)` then `TransformerLanguageModel(model_config)` | Training: this is where `vocab_size` etc. come from the tokenizer. |
 
 ## Where new things plug in
 

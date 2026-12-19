@@ -95,7 +95,7 @@ The config does **not** hold weights. The weights live in `best_model.pt`, and t
 | File:line | Use |
 |---|---|
 | `submission/standalone_inference.py:66` | `ModelConfig.load("model_config.json")` |
-| `scripts/train_model.py:185-203` | builds `ModelConfig` from YAML + tokenizer; note `tie_word_embeddings` is not passed, so it stays `True` |
+| `scripts/train_model.py:185-204` | builds `ModelConfig` from YAML + tokenizer; note `tie_word_embeddings` is not passed, so it stays `True` |
 | `language_model.py:51` | `__init__(self, config)` reads fields as `config.xxx` |
 | `generator.py:405-407` | test only: `get_small_config()`, then overrides `vocab_size` |
 
