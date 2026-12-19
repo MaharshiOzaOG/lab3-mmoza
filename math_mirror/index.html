@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LLM math guide: code to math (decoder-only, inference)</title>
+<style>
+:root{--bg:#fff;--fg:#1d2330;--mut:#5b6475;--line:#d9dee8;--acc:#1f5fbf;--code:#f3f5f9;--warn:#fff4e0}
+@media(prefers-color-scheme:dark){:root{--bg:#14171d;--fg:#e6e9ef;--mut:#9aa3b5;--line:#2c3340;--acc:#7fb0ff;--code:#1d222b;--warn:#2b2417}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif}
+.wrap{max-width:900px;margin:0 auto;padding:24px 18px 80px}
+nav{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--line);padding:8px 18px;font-size:14px;z-index:5}
+nav a{margin-right:12px;color:var(--acc);text-decoration:none;white-space:nowrap}
+h1{font-size:28px;margin:.2em 0}h2{margin-top:2.2em;padding-top:.4em;border-top:2px solid var(--line)}h3{margin-top:1.6em}
+pre,code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13.5px}pre{background:var(--code);padding:12px 14px;border-radius:8px;overflow-x:auto;line-height:1.45}
+code{background:var(--code);padding:1px 5px;border-radius:4px}pre code{padding:0;background:none}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:14.5px}th,td{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}th{background:var(--code)}
+.box{background:var(--warn);border-left:4px solid #e0a020;padding:10px 14px;border-radius:6px;margin:12px 0}
+.ph{border:2px dashed var(--mut);padding:10px 14px;border-radius:8px;color:var(--mut);margin:10px 0}
+.eq{font-family:ui-monospace,monospace;background:var(--code);padding:8px 12px;border-radius:6px;margin:8px 0;display:block}
+.mut{color:var(--mut)}
+</style></head><body>
+<nav><a href="#s1">1 Decoder-only</a><a href="#s2">2 Pipeline</a><a href="#s3">3 Wiring</a><a href="#s4">4 Code to math</a><a href="#s5">5 Where new code goes</a><a href="#s6">6 Training</a><a href="#s7">Bugs</a></nav>
+<div class="wrap">
+<h1>LLM math guide: code &rarr; math</h1>
+<p class="mut">Your model: 13.8M params, d=384, 6 layers, 6 heads, vocab 8192, max 512 tokens, trained on Shakespeare. Numbers are file:line in <code>lab3_submission_check/submission/</code> (its <code>src/</code> matches the top-level <code>src/</code>). Each section points to a mirror <code>.md</code> with the full line-by-line derivation, at the same path as the code file under <code>math_mirror/</code>.</p>
+
+<h2 id="s1">1. What "decoder-only" means</h2>
+<p>The original transformer had an <b>encoder</b> (reads a whole input, every token sees every token) and a <b>decoder</b> (writes output left to right, each token sees only earlier tokens, and also looks at the encoder's output through cross-attention). A decoder-only model keeps just the decoder, throws away cross-attention, and treats everything, prompt and answer, as one single token stream. The only task is: <b>given tokens 1..t, predict token t+1</b>. In your code this is literally the switch <code>use_cross_attention=False</code> (<code>language_model.py:372</code>) plus the lower-triangular causal mask.</p>
+<p><b>What you give up:</b> the prompt is never read with "future" context, so there is no bidirectional understanding of the input (that is why BERT-style encoders are better at pure classification/embedding), and there is no separate input/output side, so the input lives inside the same 512-token window as the output. <b>Why it exists anyway:</b> one stream and one objective (next token) is simpler, trains on raw text with no labelled pairs, scales cleanly, and in practice large decoder-only models learn to do translation, Q&amp;A and reasoning just by being prompted. That is why GPT, Llama and Qwen are all decoder-only.</p>
+
+<h2 id="s2">2. Inference pipeline, end to end</h2>
+<p>Entry point: <code>standalone_inference.py:165 main()</code>. Full call tree with every line number: <code>lab3_submission_check/submission/CALL_GRAPH_INFERENCE.md</code>.</p>
+<pre>
+text "To be, or not to be"
+ | tokenizer.encode        byte_bpe.py:93         text -> ids  [1, 2525, 333, 15, 748, 398, 269, 333, 2]   (BOS ... EOS)
+ v
+ ids (1,T)
+ | token_embedding         language_model.py:159  row lookup in E (8192 x 384)         -> (1,T,384)
+ | + sinusoidal PE         positional.py:91       x + PE[:T]                           -> (1,T,384)
+ v
+ x
+ | create_causal_mask(T)   attention.py:386       lower-triangular 1/0 matrix          -> (1,1,T,T)
+ | repeat 6 times: TransformerDecoderLayer      transformer.py:252
+ |     x = x + Attn( LN1(x) )     attention.py:181 (Q,K,V, softmax(QK^T/sqrt(64)), x V)
+ |     x = x + FFN ( LN3(x) )     feedforward.py:67 (384 -> 1536 -> 384)
+ | final_norm              language_model.py:209  LayerNorm
+ | lm_head                 language_model.py:214  x E^T  (tied weights)                -> logits (1,T,8192)
+ v
+ take last row logits[:, -1, :]   :252
+ | / temperature, top-k, (top-p), softmax, sample or argmax     :256-285
+ | append token to the sequence, go back to the top (loop)       :289, stop if EOS (id 2)   :293
+ v
+ tokenizer.decode        byte_bpe.py:102   ids -> bytes -> text
+</pre>
+<p>Two things to remember: (1) <b>only the last position's logits are used</b> to pick the next token, and (2) <b>every step re-runs the whole prefix</b> (no KV cache), so generating n tokens costs n full forward passes.</p>
+
+<h2 id="s3">3. How the files are wired (<code>__init__.py</code> and constructors)</h2>
+<h3>3a. The <code>__init__.py</code> files hold no math. They only copy names upward.</h3>
+<p>A leading dot means "this package": <code>from .attention import X</code> in <code>components/__init__.py</code> loads <code>components/attention.py</code> and puts <code>X</code> in the package namespace, so callers can write <code>from ..components import X</code>. <code>__all__</code> only matters for <code>import *</code>.</p>
+<table><tr><th>File</th><th>What it exports</th><th>Mirror</th></tr>
+<tr><td><code>src/__init__.py:9-12</code></td><td>TransformerLanguageModel, ModelConfig, BPETokenizer, CharacterTokenizer, TextGenerator</td><td>(see below)</td></tr>
+<tr><td><code>src/components/__init__.py</code></td><td>attention, ffn, norms, positional, decoder layer, masks (loads all 6 modules)</td><td><code>src/components/__init__.md</code></td></tr>
+<tr><td><code>src/model/__init__.py</code></td><td>ModelConfig + presets, TransformerLanguageModel</td><td><code>src/model/__init__.md</code></td></tr>
+<tr><td><code>src/tokenizer/__init__.py</code></td><td>BaseTokenizer, CharacterTokenizer, BPETokenizer, ByteLevelBPETokenizer, load_tokenizer</td><td><code>src/tokenizer/__init__.py.md</code></td></tr>
+<tr><td><code>src/generation/__init__.py</code></td><td>TextGenerator, BeamSearchGenerator</td><td><code>.../generation/__init__.md</code></td></tr>
+<tr><td><code>src/data/__init__.py</code></td><td>datasets, dataloaders, format_sft_prompt (PackedTokenDataset is NOT exported)</td><td><code>src/data/__init__.md</code></td></tr></table>
+<pre>
+Import direction (never reverse it, or you get a circular import):
+  src/__init__ -> model -> components        tokenizer (independent)        generation -> model
+  language_model.py:23-29 imports from ..components; components never import model.
+  standalone_inference.py bypasses most of this: it imports src.model.config, src.model.language_model, src.tokenizer.loading directly.
+</pre>
+<p>Importing anything under <code>src</code> first runs <code>src/__init__.py</code>, which imports model, tokenizer, training and generation. One broken file breaks every import.</p>
+
+<h3>3b. What each constructor builds (and where the weights live)</h3>
+<table><tr><th>Class (file:line)</th><th>Builds</th><th>Learned numbers</th></tr>
+<tr><td><code>ModelConfig</code> config.py:72-101</td><td>Only numbers. <code>__post_init__</code> checks <code>d_model % num_heads == 0</code>. Every field becomes a tensor shape later.</td><td>none</td></tr>
+<tr><td><code>TransformerLanguageModel</code> language_model.py:51</td><td><code>token_embedding</code> E(8192,384); <code>pos_encoding</code>; 6 x <code>TransformerDecoderLayer</code>; <code>final_norm</code>; <code>lm_head</code> (tied to E: same tensor)</td><td>3,145,728 (E) + 6 x 1,774,464 + 768 = <b>13,793,280</b></td></tr>
+<tr><td><code>SinusoidalPositionalEncoding</code> positional.py:44-76</td><td>fixed table <code>pe</code>(1,512,384), stored as a <i>buffer</i></td><td>0 (not trained)</td></tr>
+<tr><td><code>TransformerDecoderLayer</code> transformer.py:211-250</td><td><code>self_attention</code>, <code>ffn</code>, <code>norm1</code>, <code>norm3</code> (no norm2: that is the cross-attention slot), dropout</td><td>1,774,464 per layer</td></tr>
+<tr><td><code>MultiHeadAttention</code> attention.py:114-136</td><td><code>q_proj, k_proj, v_proj, out_proj</code>: four Linear(384,384)</td><td>4 x (384x384+384) = 591,360</td></tr>
+<tr><td><code>ScaledDotProductAttention</code> attention.py:38</td><td>only a Dropout</td><td>0</td></tr>
+<tr><td><code>PositionWiseFeedForward</code> feedforward.py</td><td>Linear(384,1536), GELU, Linear(1536,384)</td><td>591,360 + 590,208</td></tr></table>
+<p>The names in the saved checkpoint come straight from these attribute names (<code>layers.0.self_attention.q_proj.weight</code>, <code>layers.5.norm3.bias</code>, <code>final_norm.weight</code>). <code>load_state_dict(strict=True)</code> (standalone_inference.py:80) fails if you rename an attribute or change a size. Shipped config = 13,793,280 params, which matches <code>output.json</code>.</p>
+
+<h2 id="s4">4. Code to math, with small matrices</h2>
+<p>Notation: B batch, T tokens, D=384, H=6 heads, d=64 head size. Full line-by-line versions are in the mirrors.</p>
+
+<h3>4a. Tokenizer: text &rarr; ids &nbsp;<span class="mut">(<code>src/tokenizer/byte_bpe.py.md</code>)</span></h3>
+<p>A function with no weights: text&rarr;bytes (every byte has a symbol, space is <code>Ġ</code>), split into word pieces, then repeatedly merge the adjacent pair with the <b>smallest rank</b> in the merge list. The id is the row number of E.</p>
+<pre>
+piece "Ġnot":  Ġ n o t
+  (Ġ,n) rank 38, (n,o) 6276, (o,t) 54  -> take smallest? no: rank 38 first -> Ġn o t
+  (Ġn,o) 236, (o,t) 54                 -> rank 54: o+t -> ot   -> Ġn ot
+  (Ġn,ot) rank 138                      -> Ġnot   id 398
+"To be, or not to be" -> 2525 333 15 748 398 269 333     4 specials + 256 bytes + 7932 merges = 8192
+</pre>
+
+<h3>4b. Embedding: id &rarr; vector</h3>
+<p><code>nn.Embedding(8192,384)</code> is just <code>E[id]</code>, row lookup (the same as one-hot(id) &middot; E). Output (B,T,384). Default PyTorch init is N(0,1), see Bugs.</p>
+
+<h3>4c. Sinusoidal position &nbsp;<span class="mut">(<code>positional.md</code>)</span></h3>
+<span class="eq">PE[pos,2i] = sin(pos / 10000^(2i/D)) &nbsp;&nbsp; PE[pos,2i+1] = cos(pos / 10000^(2i/D)) &nbsp;&nbsp; x' = x + PE[:T]</span>
+<pre>
+Code: div_term = exp(arange(0,D,2) * -(ln 10000 / D))   = 1/10000^(2i/D)
+D=4  div_term=[1, 0.01]
+pos   sin(p)   cos(p)   sin(.01p)  cos(.01p)
+0     0.000    1.000    0.000      1.000
+1     0.841    0.540    0.010      1.000
+2     0.909   -0.416    0.020      1.000
+3     0.141   -0.990    0.030      1.000        (fast "hand", slow "hand": a unique fingerprint per position)
+</pre>
+
+<h3>4d. Causal mask + attention &nbsp;<span class="mut">(<code>attention.md</code>)</span></h3>
+<span class="eq">Attention(Q,K,V) = softmax( mask( Q K^T / sqrt(d) ) ) V</span>
+<pre>
+mask = tril(ones(3,3)) = [[1 0 0],[1 1 0],[1 1 1]]     mask==0 -> score = -inf -> softmax weight exactly 0
+Q=K=[[1,0],[0,1],[1,1]]  V=[[1,2],[3,4],[5,6]]   d=2
+Q K^T/sqrt2 = [[.707 0 .707],[0 .707 .707],[.707 .707 1.414]]  -> after mask and row softmax:
+A = [[1 0 0],[.330 .670 0],[.248 .248 .503]]      each row sums to 1
+A V = [[1.00 2.00],[2.34 3.34],[3.51 4.51]]        row i = weighted average of the value vectors it may see
+</pre>
+<p>Multi-head = same thing 6 times in parallel on 64-wide slices: <code>Q = X W_q + b</code> (attention.py:205), <code>view(B,T,H,d).transpose(1,2)</code> only reshapes (no arithmetic), attend per head, concat, then <code>out = concat(heads) W_o + b</code>. Self-attention means the caller passes the same tensor as q, k, v (transformer.py:282); the three different weight matrices make them differ.</p>
+
+<h3>4e. Layer norm, FFN, residual &nbsp;<span class="mut">(<code>normalization.md</code>, <code>feedforward.md</code>, <code>transformer.md</code>)</span></h3>
+<pre>
+LayerNorm over the 384 numbers of ONE token:  y = (x-mean)/sqrt(var+1e-5) * gamma + beta
+ x=[1,2,3,6]: mean 3, var 3.5 -> [-1.069 -0.535 0.000 1.604]
+
+FFN per token:  y = W2 · GELU(W1 x + b1) + b2       (384 -> 1536 -> 384, same weights for every token)
+ x=[1,-1], W1=[[1,0],[0,1],[1,1]], ReLU for the demo: h=[1,-1,0] -> [1,0,0] -> W2=[[1,1,0],[0,1,1]] -> [1,0]
+
+Pre-norm block (transformer.py:277-298):   x = x + Attn(LN1(x));   x = x + FFN(LN3(x))
+</pre>
+<p>Shape never changes (B,T,384), which is why blocks can be stacked. The residual "+" keeps the original signal flowing, and the extra <code>final_norm</code> is needed because the stream itself is never normalised.</p>
+
+<h3>4f. Output and sampling &nbsp;<span class="mut">(<code>language_model.md</code>, <code>generator.md</code>)</span></h3>
+<span class="eq">logits = LN(x) E^T &nbsp; (B,T,8192) &nbsp;&nbsp; p_i = exp(z_i / Temp) / sum_j exp(z_j / Temp)</span>
+<pre>
+Weight tying: lm_head.weight IS token_embedding.weight, so "which token does this vector look like?" is a dot product with every row of E.
+z=[2,1,.5,-1]  Temp=1   -> p=[.61 .22 .14 .03]
+Temp=0.5: z'=[4,2,1,-2] -> p=[.842 .114 .042 .002]   (low temp = sharper)
+top-k=2 on z'=[4,2,1,-2]: keep 4,2, set the rest to -inf -> p=[.881 .119 0 0]   (softmax renormalises)
+Greedy = argmax(logits[-1]). The shipped defaults (T=1, no top-k/top-p) are greedy (standalone_inference.py:119).
+</pre>
+<p>Teacher forcing in training uses exactly the same logits at <i>all</i> positions at once: loss at position t is <code>-log softmax(z_t)[target_t]</code>. See section 6.</p>
+
+<h2 id="s5">5. Where new code goes (placeholders, nothing implemented yet)</h2>
+<table><tr><th>Feature</th><th>Insert at</th><th>Why there</th></tr>
+<tr><td>RAG</td><td><code>standalone_inference.py:112-114</code>, build <code>prompt = retrieved_chunks + question</code> before <code>encode</code></td><td>the model only sees ids; retrieval is just a longer prompt. Needs context cropping first (512 limit).</td></tr>
+<tr><td>Context cropping</td><td>top of the loop, <code>generator.py:128</code> and <code>language_model.py:251</code>: feed <code>generated[:, -512:]</code></td><td>pe has 512 rows</td></tr>
+<tr><td>KV cache</td><td><code>MultiHeadAttention.forward</code> between attention.py:213 and :217, plus a <code>past_kv</code> argument through <code>forward</code> (language_model.py:135) and the loop</td><td>stop recomputing the prefix</td></tr>
+<tr><td>RoPE</td><td>same spot (rotate Q and K only), implement the stub in positional.py, export in <code>components/__init__.py</code></td><td>position inside attention instead of added to embeddings</td></tr>
+<tr><td>GQA, SwiGLU, MoE, RMSNorm</td><td>stubs in attention.py / feedforward.py / normalization.py; one import line + one <code>__all__</code> entry in the package <code>__init__</code></td><td>config already has the switches</td></tr>
+<tr><td>Repetition penalty, min-p, stop strings</td><td>between temperature and top-k (<code>generator.py:133-134</code>)</td><td>they edit the logits vector before softmax</td></tr>
+<tr><td>Reasoning / chain of thought</td><td>prompt building (same as RAG) + a stop-string check next to the EOS check (<code>generator.py:163</code>)</td><td>still next-token prediction</td></tr>
+<tr><td>New tokenizer / chat template</td><td>new file in <code>src/tokenizer/</code>, then <code>__init__</code>, <code>__all__</code>, and branches in <code>loading.py</code></td><td>load_tokenizer is the single front door</td></tr></table>
+<div class="ph"><b>PLACEHOLDER.</b> Do not build these yet. When you say go, the sections above tell you the exact insertion points.</div>
+
+<h2 id="s6">6. Training</h2>
+<div class="ph"><b>PLACEHOLDER: training pass not written yet.</b> It will follow the same layout: <code>scripts/train_model.py</code> &rarr; <code>src/data</code> (dataset &rarr; dataloader: inputs X and targets Y shifted by one) &rarr; same forward pass as above with dropout on &rarr; cross-entropy with <code>ignore_index=pad</code> &rarr; backward &rarr; optimizer in <code>src/training</code>. What is already known from the inference threads:
+<ul><li>Data mirrors exist: <code>src/data/*.md</code> (the dataset makes target = input shifted left by one; BOS is never a target, EOS is never an input).</li>
+<li>Same <code>TransformerLanguageModel</code> is used, only <code>model.train()</code> turns dropout on and the padding mask is built from the batch.</li>
+<li>The first loss will start far above ln(8192)=9.01 because of the init issue below.</li></ul></div>
+
+<h2 id="s7">Known bugs and traps found while reading</h2>
+<div class="box"><ol>
+<li><b>top-p is ignored in the standalone path.</b> <code>language_model.py:271-274</code> is <code>pass</code>. <code>TextGenerator</code> does implement it, but <code>standalone_inference.py</code> never calls it.</li>
+<li><b>No context cropping.</b> If prompt + new tokens &gt; 512, <code>x + pe[:, :t]</code> raises a shape mismatch.</li>
+<li><b>temperature=0 divides by zero</b> (language_model.py:256, no guard). Use greedy instead.</li>
+<li><b>Weight init does nothing.</b> <code>_init_weights</code> (language_model.py:401-418) is <code>pass</code>, so embeddings start at N(0,1) (tied, so output logits start with std about 19) instead of 0.02. The first training loss is far above 9.01.</li>
+<li><b>Stubs crash if selected in config:</b> <code>attention_type="gqa"</code>, <code>norm_type="rmsnorm"</code>, learned/rotary positions, swiglu/moe FFN. Only mha, layernorm, sinusoidal, standard FFN work.</li>
+<li><b>The prompt gets an EOS appended</b> by <code>encode(..., add_special_tokens=True)</code> (standalone_inference.py:114), so the model continues after an end-of-text token.</li>
+<li><b>The attention_mask argument is only an on/off switch</b> (language_model.py:~178); the real padding mask is rebuilt from <code>input_ids == pad_id</code>.</li>
+<li><b>Unused/loose ends:</b> <code>dropout</code> created but unused in MultiHeadAttention (attention.py:136); <code>split_ratio[2]</code> never read; <code>max_seq_len</code> in the dataset is stored but never checked; <code>&lt;UNK&gt;</code> ids vanish silently on decode; <code>ByteLevelBPETokenizer</code> and <code>load_tokenizer</code> are not exported at the top-level <code>src</code>; <code>PackedTokenDataset</code> is not exported from <code>src.data</code>; a dataset item can hit an unbound <code>token_ids</code> if idx is past the file.</li>
+</ol></div>
+<p class="mut">These were found by reading the code; none were executed (PyTorch was not installed in the analysis sandbox). Parameter counts are hand-derived and match <code>output.json</code>.</p>
+</div></body></html>
