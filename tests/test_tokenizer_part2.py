@@ -6,8 +6,6 @@ students should be able to train a small BPE tokenizer, verify merge behavior,
 and round-trip through save/load before moving on to the heavier training stack.
 """
 
-import tempfile
-
 import pytest
 
 from src.tokenizer.bpe import BPETokenizer
@@ -47,14 +45,16 @@ class TestBPETokenizerPart2:
         assert "hello" in decoded
         assert "world" in decoded
 
-    def test_save_and_load_preserves_merge_priority(self):
+    def test_save_and_load_preserves_merge_priority(self, tmp_path):
         tokenizer = self._make_tokenizer()
 
-        with tempfile.NamedTemporaryFile(suffix=".json") as f:
-            tokenizer.save(f.name)
+        # BACKUP FIX: on Windows a NamedTemporaryFile cannot be opened a second time while it is
+        # still open, so save/load failed with PermissionError. pytest's tmp_path folder works everywhere.
+        path = str(tmp_path / "tokenizer.json")
+        tokenizer.save(path)
 
-            loaded = BPETokenizer()
-            loaded.load(f.name)
+        loaded = BPETokenizer()
+        loaded.load(path)
 
         assert loaded.token_to_id == tokenizer.token_to_id
         assert loaded.merges == tokenizer.merges

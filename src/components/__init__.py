@@ -13,6 +13,7 @@ from .attention import (
     create_padding_mask,
 )
 from .feedforward import (
+    DeepSeekMoE,
     GLUFeedForward,
     MixtureOfExperts,
     PositionWiseFeedForward,
@@ -43,6 +44,7 @@ __all__ = [
     "PositionWiseFeedForward",
     "GLUFeedForward",
     "MixtureOfExperts",
+    "DeepSeekMoE",
     "create_ffn",
     # Normalization
     "LayerNorm",

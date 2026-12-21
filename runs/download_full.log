@@ -1,0 +1,16 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+================================================================================
+Downloading English Dataset
+================================================================================
+Dataset: roneneldan/TinyStories
+Split: train
+Max examples: 2200000
+Output path: output\english_data\tinystories_train_full.jsonl
+================================================================================
+Saved 2119719 examples to output\english_data\tinystories_train_full.jsonl
+Exception ignored in: <function ResourceTracker.__del__ at 0x000001CC8807D4E0>
+Traceback (most recent call last):
+  File "M:\College\Study\lab3-mmoza_backup_completed_optionals\.venv\Lib\site-packages\multiprocess\resource_tracker.py", line 80, in __del__
+  File "M:\College\Study\lab3-mmoza_backup_completed_optionals\.venv\Lib\site-packages\multiprocess\resource_tracker.py", line 89, in _stop
+  File "M:\College\Study\lab3-mmoza_backup_completed_optionals\.venv\Lib\site-packages\multiprocess\resource_tracker.py", line 102, in _stop_locked
+AttributeError: '_thread.RLock' object has no attribute '_recursion_count'
