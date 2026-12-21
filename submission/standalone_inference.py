@@ -11,12 +11,12 @@ from typing import Any
 
 import torch
 
-PACKAGE_DIR = Path(__file__).resolve().parent
+PACKAGE_DIR = Path(__file__).resolve().parent  # [study] this script's own folder; everything else is found from here
 sys.path.insert(0, str(PACKAGE_DIR))
 
-from src.model.config import ModelConfig
-from src.model.language_model import TransformerLanguageModel
-from src.tokenizer.loading import load_tokenizer
+from src.model.config import ModelConfig  # [study] src = the source folder; this import loads all the files inside it  ┐
+from src.model.language_model import TransformerLanguageModel                                                         # ├→ [study] Importing from the source folder makes Python run src/__init__.py first, automatically (you never call it).
+from src.tokenizer.loading import load_tokenizer                                                                      # ┘
 
 
 def maybe_set_seed(seed: int) -> None:
@@ -26,7 +26,7 @@ def maybe_set_seed(seed: int) -> None:
         torch.cuda.manual_seed_all(seed)
 
 
-def resolve_device(device_arg: str) -> str:
+def resolve_device(device_arg: str) -> str:  # [study] "auto" → "cuda" if a GPU is available, else "cpu"
     if device_arg != "auto":
         return device_arg
     if torch.cuda.is_available():
@@ -57,17 +57,17 @@ def maybe_strip_module_prefix(state_dict: dict) -> dict:
     return state_dict
 
 
-def load_runtime(device: str) -> dict[str, Any]:
+def load_runtime(device: str) -> dict[str, Any]:  # [study] key function: loads config, checkpoint and tokenizer
     tokenizer_path = PACKAGE_DIR / "tokenizer.json"
     checkpoint_path = PACKAGE_DIR / "best_model.pt"
     config_path = PACKAGE_DIR / "model_config.json"
 
-    tokenizer = load_tokenizer(str(tokenizer_path))
+    tokenizer = load_tokenizer(str(tokenizer_path))  # [study] reads tokenizer.json (see src/tokenizer/loading.py)
     model_config = ModelConfig.load(str(config_path))
 
-    checkpoint = torch.load(checkpoint_path, map_location=device)
+    checkpoint = torch.load(checkpoint_path, map_location=device)  # [study] best_model.pt = a saved training file, loaded as a dict (holds model_state_dict = the learned weights, optimizer_state_dict, model_config, ...)
 
-    if "model_state_dict" in checkpoint:
+    if "model_state_dict" in checkpoint:  # [study] picks the learned weights out of that dict (other branches = other save formats)
         state_dict = checkpoint["model_state_dict"]
     elif "state_dict" in checkpoint:
         state_dict = checkpoint["state_dict"]
@@ -76,10 +76,10 @@ def load_runtime(device: str) -> dict[str, Any]:
 
     state_dict = maybe_strip_module_prefix(state_dict)
 
-    model = TransformerLanguageModel(model_config)
-    model.load_state_dict(state_dict, strict=True)
-    model.to(device)
-    model.eval()
+    model = TransformerLanguageModel(model_config)  # [study] builds the model empty, from the config  | runs __init__ in src/model/language_model.py (line 51) with model_config
+    model.load_state_dict(state_dict, strict=True)  # [study] fills it with the learned weights; strict=True = names and shapes must match exactly
+    model.to(device)  # [study] this is how the model gets onto the GPU (cuda)
+    model.eval()  # [study] switches off dropout (random switching-off used only in training), so the same input gives the same output
 
     return {
         "model": model,
@@ -96,7 +96,7 @@ def load_runtime(device: str) -> dict[str, Any]:
     }
 
 
-def generate_with_runtime(
+def generate_with_runtime(  # [study] the main call: the actual inference happens here (that's why the time is measured around it)
     runtime: dict[str, Any],
     prompt: str,
     max_new_tokens: int,
@@ -167,7 +167,7 @@ def main() -> int:
     maybe_set_seed(args.seed)
     device = resolve_device(args.device)
 
-    runtime = load_runtime(device=device)
+    runtime = load_runtime(device=device)  # [study] the "cuda"/"cpu" string from resolve_device goes in here  | runtime = a plain Python dict (like a struct): keys "model", "tokenizer", "dtype", "device", ...
 
     start_time = time.perf_counter()
     generation = generate_with_runtime(

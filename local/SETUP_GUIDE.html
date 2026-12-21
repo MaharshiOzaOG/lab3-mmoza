@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>lab3-mmoza: GPU setup, inference and training check</title>
+<style>
+:root{--bg:#fbfaf7;--fg:#1f2328;--muted:#5b616b;--line:#e3e0d8;--code:#f2f0ea;--ok:#1a7f37;--warn:#9a6700;--bad:#cf222e;--acc:#0b5cad}
+@media (prefers-color-scheme:dark){:root{--bg:#16181c;--fg:#e6e6e3;--muted:#a0a4ab;--line:#2f333a;--code:#1f2228;--ok:#3fb950;--warn:#d29922;--bad:#f85149;--acc:#58a6ff}}
+*{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:860px;margin:0 auto;padding:40px 22px 80px}
+h1{font-size:28px;line-height:1.25;margin:0 0 6px} h2{font-size:21px;margin:44px 0 10px;padding-top:10px;border-top:1px solid var(--line)} h3{font-size:17px;margin:24px 0 6px}
+.sub{color:var(--muted);margin:0 0 26px}
+pre{background:var(--code);border:1px solid var(--line);border-radius:8px;padding:12px 14px;overflow-x:auto;font:13.5px/1.5 ui-monospace,Consolas,monospace}
+pre.file{max-height:420px}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.92em} p code,li code,td code{background:var(--code);padding:1px 5px;border-radius:4px}
+table{border-collapse:collapse;width:100%;margin:10px 0 18px;font-size:15px} th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top} th{color:var(--muted);font-weight:600}
+.ok{color:var(--ok);font-weight:600} .warn{color:var(--warn);font-weight:600} .bad{color:var(--bad);font-weight:600}
+.box{border-left:4px solid var(--acc);background:var(--code);padding:10px 14px;border-radius:0 8px 8px 0;margin:14px 0}
+.box.warn{border-color:var(--warn)} details{margin:8px 0} summary{cursor:pointer;color:var(--acc)}
+ol.toc{columns:2;padding-left:20px} a{color:var(--acc)}
+</style></head><body><main>
+<h1>lab3-mmoza on your laptop: setup, GPU inference and a training check</h1>
+<p class="sub">Tested on 19 Dec 2026 on your HP Victus (RTX 3050 Laptop GPU, 4 GB) in <code>M:\College\Study\lab3-mmoza</code>. Every command below was run there and worked. Nothing was pushed to GitHub and no tracked file was changed (<code>git status</code> is clean).</p>
+
+<div class="box"><b>Short version.</b> CUDA PyTorch works on your GPU. Inference works once the model is given the config that the checkpoint was actually trained with. Training runs on the GPU with fp16 and the loss goes down. One real bug turned up along the way: the weight-init TODO in <code>src/model/language_model.py</code> is still empty, which makes the first loss about 186 instead of about 9. Filling it in gave a clearly better model in the same time (section 7).</div>
+
+<h2>Results at a glance</h2>
+<table>
+<tr><th>Check</th><th>Result</th></tr>
+<tr><td>GPU and driver</td><td class="ok">RTX 3050 Laptop GPU, 4 GB, driver 610.91 (supports CUDA up to 13.3)</td></tr>
+<tr><td>PyTorch</td><td class="ok">2.14.1+cu130, <code>torch.cuda.is_available()</code> = True</td></tr>
+<tr><td>Inference, committed files as is</td><td class="bad">Fails: size mismatch (config says 384-dim, checkpoint is 256-dim)</td></tr>
+<tr><td>Inference with matching config</td><td class="ok">Works on cuda: 64 tokens in 1.9 s (34 tok/s), peak 81 MiB GPU memory, 5.26 M parameters</td></tr>
+<tr><td>Training smoke test (fp16 AMP, batch 8, 696 steps)</td><td class="ok">Loss goes down every epoch. ~0.29 s/step, peak 967 MiB allocated (1.2 to 2.1 GB reserved), 3.6 min total</td></tr>
+<tr><td>Weight init TODO</td><td class="warn">Empty in your code. Patching it in at runtime: first loss 9.07 instead of 186, final val loss 5.67 instead of 6.82</td></tr>
+</table>
+
+<h2>1. Clone the repo</h2>
+<p>Open PowerShell. You can skip this if you use the folder I already cloned.</p>
+<pre class="powershell"><code>cd M:\College\Study
+git clone https://github.com/MaharshiOzaOG/lab3-mmoza.git
+cd lab3-mmoza</code></pre>
+
+<h2>2. Check the GPU</h2>
+<pre class="powershell"><code>nvidia-smi</code></pre>
+<p>You should see <code>NVIDIA GeForce RTX 3050 ...</code> and <code>4096MiB</code>. The "CUDA Version" in the header (13.3 here) is the newest CUDA your driver supports, so any PyTorch build for CUDA 13.0 or older will work.</p>
+
+<h2>3. Create the virtual environment</h2>
+<p>Your machine has Python 3.12, 3.9, 3.8 and Anaconda. Use 3.12 through the <code>py</code> launcher. I call <code>.venv\Scripts\python.exe</code> directly in every command so you don't need to activate the venv (activation in PowerShell is often blocked by the execution policy).</p>
+<pre class="powershell"><code>py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install --upgrade pip</code></pre>
+
+<h2>4. Install CUDA PyTorch, then everything else</h2>
+<p>On Windows, plain <code>pip install torch</code> gives you the CPU-only build. Install torch from the CUDA index first (about 2.5 GB download):</p>
+<pre class="powershell"><code>.\.venv\Scripts\python.exe -m pip install torch --index-url https://download.pytorch.org/whl/cu130</code></pre>
+<p>Then the other packages. Pin <code>tokenizers==0.22.2</code> (the version in <code>uv.lock</code>); tokenizers 1.0 breaks <code>import src</code>.</p>
+<pre class="powershell"><code>.\.venv\Scripts\python.exe -m pip install &quot;tokenizers==0.22.2&quot; numpy matplotlib datasets tqdm pyyaml einops pytest</code></pre>
+<p>Do <b>not</b> run <code>pip install -e .</code> after this without care: it could pull a different torch from PyPI and replace the CUDA build. If torch ever shows a version without <code>+cu130</code>, rerun the torch command above.</p>
+
+<h2>5. Confirm PyTorch sees the GPU</h2>
+<pre class="powershell"><code>.\.venv\Scripts\python.exe -c &quot;import torch; print(torch.__version__, torch.cuda.is_available(), torch.cuda.get_device_name(0))&quot;</code></pre>
+<p>Expected output:</p>
+<pre class="out"><code>2.14.1+cu130 True NVIDIA GeForce RTX 3050 Laptop GPU</code></pre>
+<p>Versions I ended up with: torch 2.14.1+cu130, tokenizers 0.22.2, datasets 5.2.0, numpy 2.5.5, einops 0.8.2, PyYAML 6.0.5, tqdm 4.70.2, matplotlib 3.11.2.</p>
+
+<h2>6. Inference on the GPU</h2>
+<h3>The problem</h3>
+<p>Running the submission script as committed fails:</p>
+<pre class="powershell"><code>.\.venv\Scripts\python.exe submission\standalone_inference.py --prompt &quot;Once upon a time&quot; --max_new_tokens 20</code></pre>
+<pre class="out"><code>RuntimeError: Error(s) in loading state_dict for TransformerLanguageModel:
+  size mismatch for token_embedding.weight: ... [8192, 256] from checkpoint, ... [8192, 384] in current model
+  ...</code></pre>
+<p><code>submission\model_config.json</code> describes a 384-dim, 6-layer, 6-head, <b>pre-norm</b> model. <code>submission\best_model.pt</code> holds a 256-dim, 4-layer, 4-head, <b>post-norm</b> model. The checkpoint also stores its own config, so I read it from there instead of guessing:</p>
+<table><tr><th></th><th>model_config.json (committed)</th><th>best_model.pt (actual)</th></tr>
+<tr><td>d_model</td><td>384</td><td>256</td></tr><tr><td>num_layers</td><td>6</td><td>4</td></tr><tr><td>num_heads</td><td>6</td><td>4</td></tr><tr><td>d_ff</td><td>1536</td><td>1024</td></tr><tr><td>norm_position</td><td>pre</td><td>post</td></tr></table>
+<div class="box warn">Why reading it from the checkpoint matters: pre-norm and post-norm have exactly the same weight shapes. If you only fixed the sizes and left <code>"pre"</code>, the weights would load without any error and the model would quietly produce worse text.</div>
+
+<h3>The fix (local, no committed file changed)</h3>
+<p>Step 1: save the checkpoint's own config to a local file.</p>
+<pre class="powershell"><code>mkdir local -Force
+.\.venv\Scripts\python.exe -c &quot;import torch, json; ck = torch.load(&#x27;submission/best_model.pt&#x27;, map_location=&#x27;cpu&#x27;, weights_only=False); json.dump(ck[&#x27;config&#x27;][&#x27;model_config&#x27;], open(&#x27;local/model_config_from_ckpt.json&#x27;, &#x27;w&#x27;), indent=2)&quot;</code></pre>
+<p>Step 2: a small wrapper, <code>local\run_inference.py</code>, loads your original <code>standalone_inference.py</code> and only swaps the config path. It's already on your disk; here it is in full:</p>
+<details><summary>local\run_inference.py</summary><pre class="file"><code>#!/usr/bin/env python3
+&quot;&quot;&quot;LOCAL ONLY wrapper around submission/standalone_inference.py.
+
+The committed submission/model_config.json (384d, 6 layers, pre-norm) does not
+match submission/best_model.pt (256d, 4 layers, 4 heads, post-norm), so the
+original script fails with size-mismatch errors. This wrapper leaves every
+committed file untouched and only swaps in a config that matches the checkpoint.
+
+Usage (same flags as standalone_inference.py, plus an optional --config):
+    python local/run_inference.py --prompt &quot;Once upon a time&quot; --device cuda
+    python local/run_inference.py --config local/model_config_from_ckpt.json --prompt &quot;...&quot;
+&quot;&quot;&quot;
+import importlib.util
+import sys
+from pathlib import Path
+
+import torch
+
+ROOT = Path(__file__).resolve().parent.parent
+SUBMISSION = ROOT / &quot;submission&quot;
+DEFAULT_CONFIG = Path(__file__).resolve().parent / &quot;model_config_from_ckpt.json&quot;
+
+# Pull out our extra --config flag; everything else goes to the original script.
+config_path = DEFAULT_CONFIG
+argv = sys.argv[1:]
+if &quot;--config&quot; in argv:
+    i = argv.index(&quot;--config&quot;)
+    config_path = Path(argv[i + 1]).resolve()
+    del argv[i : i + 2]
+sys.argv = [str(SUBMISSION / &quot;standalone_inference.py&quot;), *argv]
+
+spec = importlib.util.spec_from_file_location(&quot;standalone_inference&quot;, SUBMISSION / &quot;standalone_inference.py&quot;)
+si = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(si)
+
+_original_load = si.ModelConfig.load
+
+
+def _load_matching_config(_ignored_path):
+    print(f&quot;[local wrapper] using model config: {config_path}&quot;, file=sys.stderr)
+    return _original_load(str(config_path))
+
+
+si.ModelConfig.load = staticmethod(_load_matching_config)
+
+if __name__ == &quot;__main__&quot;:
+    code = si.main()
+    if torch.cuda.is_available():
+        print(f&quot;[local wrapper] peak GPU memory: {torch.cuda.max_memory_allocated() / 2**20:.1f} MiB&quot;, file=sys.stderr)
+    raise SystemExit(code)</code></pre></details>
+<p>Step 3: run it on the GPU.</p>
+<pre class="powershell"><code>.\.venv\Scripts\python.exe local\run_inference.py --prompt &quot;Once upon a time&quot; --device cuda --max_new_tokens 64 --temperature 0.8 --top_k 50 --output_json local\inference_result.json</code></pre>
+<p>What I got (seed 42):</p>
+<pre class="out"><code>&quot;generated_text&quot;: &quot;Once upon a time and a big. The bird, was very happy. He loved to the kitchen. One day, the big and saw a great and Lily. ...&quot;
+&quot;num_generated_tokens&quot;: 64, &quot;wall_time_sec&quot;: 1.88, &quot;tokens_per_second&quot;: 33.96,
+&quot;parameter_count&quot;: 5256704, &quot;device&quot;: &quot;cuda&quot;
+[local wrapper] peak GPU memory: 81.2 MiB</code></pre>
+<p>The text is TinyStories-flavoured but not very fluent, which fits a 5 M-parameter model whose best val loss in the checkpoint is 4.43. The checkpoint also says <code>epoch 0, global_step 3017</code>, so it's the best epoch from its run.</p>
+<p><b>For your actual submission:</b> the simplest permanent fix is to replace <code>submission\model_config.json</code> with the contents of <code>local\model_config_from_ckpt.json</code>. I didn't do that because you asked me not to touch your files. Note also that <code>best_model.pt</code> is 64 MB because it includes optimizer state; the weights alone would be about 21 MB.</p>
+
+<h2>7. Training smoke test on the GPU</h2>
+<h3>Get a small dataset</h3>
+<p>3,000 TinyStories examples, split 95/5 so validation has enough examples to mean something:</p>
+<pre class="powershell"><code>.\.venv\Scripts\python.exe scripts\download_english_dataset.py --dataset tinystories --max_examples 3000 --output_path output\english_data\tinystories_train_3k.jsonl</code></pre>
+<pre class="powershell"><code>.\.venv\Scripts\python.exe scripts\prepare_packed_dataset.py --input_path output\english_data\tinystories_train_3k.jsonl --tokenizer_path assets\tokenizers\english_bytebpe_8k.json --output_dir output\packed\tinystories_smoke_3k --max_seq_len 512 --max_examples 3000 --split_ratio 0.95 0.05 0.0 --no_add_special_tokens</code></pre>
+<p>Result: 2,780 train, 146 val (73 stories longer than 512 tokens were skipped).</p>
+<div class="box warn">Both commands may end with <code>AttributeError: '_thread.RLock' object has no attribute '_recursion_count'</code> under "Exception ignored in ResourceTracker.__del__". That's a harmless shutdown warning from the <code>multiprocess</code> library on Python 3.12.0; the files are written correctly. It looks like a mismatch between that library and Python 3.12.0 specifically; it does not affect results.</div>
+
+<h3>A local config with fp16 on</h3>
+<p><code>train_model.py</code> has no CLI flag for mixed precision, so I made <code>local\smoke_tiny_amp.yaml</code>: the same model as <code>configs\tiny.yaml</code> with <code>use_amp: true</code>, batch size 8, 2 epochs, 50 warmup steps, pointing at the small dataset.</p>
+<details><summary>local\smoke_tiny_amp.yaml</summary><pre class="file"><code># LOCAL ONLY (not committed): GPU smoke test for an RTX 3050 4 GB laptop.
+# Same model as configs/tiny.yaml, with fp16 autocast on, small batch, small data.
+model:
+  d_model: 256
+  num_layers: 4
+  num_heads: 4
+  d_ff: 1024
+  max_seq_len: 512
+  dropout: 0.1
+  attention_type: &quot;mha&quot;
+  num_kv_heads: null
+  pos_encoding_type: &quot;sinusoidal&quot;
+  norm_type: &quot;layernorm&quot;
+  norm_position: &quot;pre&quot;
+  ffn_type: &quot;standard&quot;
+  activation: &quot;gelu&quot;
+
+data:
+  data_path: &quot;output/packed/tinystories_smoke_3k&quot;
+  tokenizer_path: &quot;assets/tokenizers/english_bytebpe_8k.json&quot;
+  split_ratio: [0.95, 0.05, 0.0]
+  split_seed: 42
+  add_special_tokens: false
+
+training:
+  batch_size: 8
+  learning_rate: 3.0e-4
+  weight_decay: 0.01
+  num_epochs: 2
+  seed: 42
+  max_grad_norm: 1.0
+  gradient_accumulation_steps: 1
+  scheduler_type: &quot;warmup_cosine&quot;
+  warmup_steps: 50
+  use_amp: true
+  use_wandb: false
+  log_interval: 20
+  checkpoint_dir: &quot;checkpoints/local_smoke_amp&quot;
+  num_workers: 0</code></pre></details>
+<p>And <code>local\train_smoke.py</code>, which runs your <code>scripts\train_model.py</code> unchanged and prints peak GPU memory and total time at the end. It also has an optional <code>--fixed_init</code> switch, explained below.</p>
+<details><summary>local\train_smoke.py</summary><pre class="file"><code>#!/usr/bin/env python3
+&quot;&quot;&quot;LOCAL ONLY: run scripts/train_model.py unchanged, then report GPU memory and time.&quot;&quot;&quot;
+import runpy, sys, time
+from pathlib import Path
+import torch
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+
+# Optional: --fixed_init patches the unfinished _init_weights TODO at runtime
+# (std=0.02 normal for Linear/Embedding, zero bias). No repo file is changed.
+if &quot;--fixed_init&quot; in sys.argv:
+    sys.argv.remove(&quot;--fixed_init&quot;)
+    import torch.nn as nn
+    from src.model.language_model import TransformerLanguageModel
+
+    def _init_weights(self, module):
+        if isinstance(module, nn.Linear):
+            nn.init.normal_(module.weight, mean=0.0, std=0.02)
+            if module.bias is not None:
+                nn.init.zeros_(module.bias)
+        elif isinstance(module, nn.Embedding):
+            nn.init.normal_(module.weight, mean=0.0, std=0.02)
+
+    TransformerLanguageModel._init_weights = _init_weights
+    print(&quot;[local wrapper] using std=0.02 weight init (runtime patch)&quot;)
+sys.argv = [str(ROOT / &quot;scripts&quot; / &quot;train_model.py&quot;), *sys.argv[1:]]
+t0 = time.perf_counter()
+runpy.run_path(sys.argv[0], run_name=&quot;__main__&quot;)
+dt = time.perf_counter() - t0
+if torch.cuda.is_available():
+    print(f&quot;[local wrapper] peak GPU memory allocated: {torch.cuda.max_memory_allocated()/2**20:.0f} MiB&quot;)
+    print(f&quot;[local wrapper] peak GPU memory reserved:  {torch.cuda.max_memory_reserved()/2**20:.0f} MiB&quot;)
+print(f&quot;[local wrapper] total wall time: {dt:.1f} s&quot;)</code></pre></details>
+
+<h3>Run it</h3>
+<pre class="powershell"><code>.\.venv\Scripts\python.exe local\train_smoke.py --config local\smoke_tiny_amp.yaml</code></pre>
+<p>You could also call <code>scripts\train_model.py --config local\smoke_tiny_amp.yaml</code> directly; the wrapper only adds the memory and time report.</p>
+<table>
+<tr><th>Step</th><th>Running avg train loss</th></tr>
+<tr><td>1</td><td>186.7</td></tr><tr><td>50</td><td>82.3</td></tr><tr><td>100</td><td>51.4</td></tr><tr><td>200</td><td>32.6</td></tr><tr><td>300</td><td>25.2</td></tr><tr><td>end of epoch 1 (348)</td><td>23.0 &nbsp;·&nbsp; val 7.69</td></tr><tr><td>end of epoch 2 (696)</td><td>8.23 &nbsp;·&nbsp; val 6.82</td></tr>
+</table>
+<p>Speed was about 3.4 steps/s (0.29 s/step) at batch 8, peak memory 967 MiB allocated and 1,186 MiB reserved, 214 s in total. So the GPU has plenty of headroom: batch 16 from <code>configs\tiny.yaml</code> will fit easily on 4 GB.</p>
+
+<h3>Problem found: the weight init TODO is empty</h3>
+<p>For a vocabulary of 8,192 tokens, an untrained model should start at a loss of about ln(8192) = 9.0. Yours starts at 186. The reason is in <code>src\model\language_model.py</code>, <code>_init_weights</code>: all three branches are still <code>pass  # STUDENT TODO</code>. So embeddings keep PyTorch's default N(0, 1) init, and because the output layer is tied to the embedding, the very first logits are huge and the model spends most of the first epoch just shrinking them.</p>
+<p>To check this without editing your code, <code>--fixed_init</code> patches in the init from the TODO hints (normal with std 0.02, zero biases) at runtime only:</p>
+<pre class="powershell"><code>.\.venv\Scripts\python.exe local\train_smoke.py --config local\smoke_tiny_amp.yaml --fixed_init --checkpoint_dir checkpoints\local_smoke_amp_init</code></pre>
+<table>
+<tr><th></th><th>Init as committed</th><th>std 0.02 init</th></tr>
+<tr><td>Loss at step 1</td><td>186.7</td><td class="ok">9.07</td></tr>
+<tr><td>Val loss after epoch 1</td><td>7.69</td><td class="ok">5.82</td></tr>
+<tr><td>Val loss after epoch 2</td><td>6.82</td><td class="ok">5.67</td></tr>
+<tr><td>Time / memory</td><td>214 s, 967 MiB</td><td>213 s, 967 MiB</td></tr>
+</table>
+<p>Same cost, clearly better model. If you fill in those three lines yourself, the committed <code>submission\best_model.pt</code> would also likely improve on retraining. (The <code>submission\src</code> copy has the same code.)</p>
+
+<h2>8. Problems hit and how they were fixed</h2>
+<table>
+<tr><th>Problem</th><th>Fix</th></tr>
+<tr><td><code>uv</code> isn't installed</td><td>Used a plain <code>venv</code> + <code>pip</code> instead, with versions taken from <code>uv.lock</code> where they matter.</td></tr>
+<tr><td>pip on Windows installs CPU-only torch</td><td>Installed torch from <code>https://download.pytorch.org/whl/cu130</code> before the other packages.</td></tr>
+<tr><td>tokenizers 1.0 breaks <code>import src</code></td><td>Pinned <code>tokenizers==0.22.2</code>.</td></tr>
+<tr><td>Inference: size mismatch loading <code>best_model.pt</code></td><td>Read the config stored inside the checkpoint (256-dim, 4 layers, 4 heads, post-norm) into <code>local\model_config_from_ckpt.json</code>, used via <code>local\run_inference.py</code>.</td></tr>
+<tr><td><code>RLock ... _recursion_count</code> traceback after dataset scripts</td><td>Harmless shutdown warning (multiprocess on Python 3.12.0). Output files are fine.</td></tr>
+<tr><td>No CLI flag for fp16 or a step limit in <code>train_model.py</code></td><td>Local YAML with <code>use_amp: true</code> and a small dataset so 2 epochs are about 700 steps.</td></tr>
+<tr><td>Starting loss 186 instead of ~9</td><td>Cause is the empty <code>_init_weights</code> TODO. Confirmed with a runtime-only patch; your file is unchanged.</td></tr>
+</table>
+
+<h2>9. What's where</h2>
+<p>Everything I created is ignored by git (I added <code>local/</code>, <code>output/</code> and <code>checkpoints/</code> to <code>.git\info\exclude</code>, which is local and never pushed).</p>
+<table>
+<tr><td><code>.venv\</code></td><td>Python 3.12 environment with CUDA PyTorch</td></tr>
+<tr><td><code>local\model_config_from_ckpt.json</code></td><td>Config that matches <code>submission\best_model.pt</code></td></tr>
+<tr><td><code>local\run_inference.py</code></td><td>Inference wrapper</td></tr>
+<tr><td><code>local\inference_result.json</code></td><td>Saved inference output</td></tr>
+<tr><td><code>local\smoke_tiny_amp.yaml</code>, <code>local\train_smoke.py</code></td><td>Training smoke test config and wrapper</td></tr>
+<tr><td><code>local\train_smoke.log</code>, <code>local\train_smoke_init.log</code></td><td>Full training logs for both runs</td></tr>
+<tr><td><code>output\</code></td><td>3k-example dataset, raw and packed</td></tr>
+<tr><td><code>checkpoints\local_smoke_amp*\</code></td><td>Checkpoints from the two smoke runs</td></tr>
+</table>
+</main></body></html>

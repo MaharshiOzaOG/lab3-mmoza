@@ -1,0 +1,1407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Learn and build: modern LLM upgrades</title>
+<meta name="claude:search" content="A study pack for upgrading a from-scratch decoder-only transformer: nine topics from weight init to RMSNorm, SwiGLU, RoPE, GQA, KV cache, mixture of experts, reasoning with SFT and GRPO, and retrieval. Each topic has a diagram, small worked math, vetted links to papers and code, a fill-in skeleton tied to exact files and lines, a hint, a tested solution and a check script. Dark, code-heavy workbook style.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&family=Overpass+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<style>
+:root{color-scheme:dark;--bg:#101217;--bg2:#14171d;--card:#1a1e26;--card2:#20252f;--line:#2c323e;--ink:#eceef3;--mut:#a0a8b8;--g:#13a05a;--o:#f39c34;--p:#b48cf0;--r:#ef6f7a;--b:#6fa8ff;--y:#f5c84c;--link:#8ab8ff;--mono:"Overpass Mono",ui-monospace,Menlo,Consolas,monospace}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Overpass,system-ui,sans-serif;overflow-x:clip}
+a{color:var(--link)}
+code{font:.88em var(--mono);background:#232835;padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+pre{margin:0;overflow-x:auto}
+pre code{display:block;background:#0c0e12!important;padding:14px 16px!important;border-radius:8px;font-size:13.5px;line-height:1.5;overflow-wrap:normal;border:1px solid var(--line)}
+h1,h2,h3{font-weight:800;line-height:1.1;margin:0}
+h1{font-size:clamp(34px,5vw,52px);line-height:1.05}
+h2{font-size:clamp(24px,3vw,32px)}
+h3{font-size:18px;margin:26px 0 10px}
+.band{padding:clamp(24px,4vw,52px) max(4vw,16px)}
+.band>*{max-width:1240px;margin-left:auto;margin-right:auto}
+.mut{color:var(--mut)}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+nav.top{position:sticky;top:0;z-index:30;display:flex;gap:2px;padding:8px max(2vw,10px);background:rgba(16,18,23,.95);border-bottom:1px solid var(--line);white-space:nowrap;overflow-x:auto}
+nav.top a{flex:none;color:var(--mut);text-decoration:none;font-size:14px;padding:6px 10px;border-radius:6px}
+nav.top a:hover,nav.top a:focus-visible{background:var(--card2);color:#fff}
+nav.top a b{display:inline-block;min-width:18px;color:#fff}
+nav.top .ext{color:#dfe6f3;background:#232a36}
+nav.top .sp{margin-left:auto}
+.hero{background:linear-gradient(#0b0d11,var(--bg))}
+.hgrid{display:grid;gap:22px}
+.lead{font-size:clamp(17px,1.7vw,19px);max-width:62em;color:#d7dbe4;margin:10px 0 0}
+.mapw{overflow-x:auto;margin-top:8px}
+.map{display:block;width:100%;min-width:760px;height:auto}
+.map text{font-family:Overpass,sans-serif}
+.map .box{fill:#1d222c;stroke:#3a4150;stroke-width:1.5}
+.map .lbl{fill:var(--ink);font-size:15px;font-weight:600;text-anchor:middle}
+.map .sm{fill:var(--mut);font-size:12px;text-anchor:middle}
+.map .ar{stroke:#596273;stroke-width:2;fill:none;marker-end:url(#ah)}
+.map a .bd circle{stroke:#0b0d11;stroke-width:3}
+.map a .bd text{fill:#0b0d11;font-size:14px;font-weight:800;text-anchor:middle}
+.map a:hover .bd circle,.map a:focus .bd circle{stroke:#fff}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--mut);margin-top:8px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.plan{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:14px;margin-top:22px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.card h3{margin:0 0 8px;font-size:17px}
+.card p{margin:6px 0;font-size:15px}
+.tbar{display:grid;grid-template-columns:150px minmax(0,1fr) 92px;gap:8px;align-items:center;font-size:14px;margin:5px 0}
+.tbar .tr{height:12px;background:#232835;border-radius:6px;overflow:hidden}
+.tbar .tr span{display:block;height:100%;border-radius:6px}
+.tbar a{color:var(--ink);text-decoration:none}
+.topic{border-top:1px solid var(--line)}
+.thead{display:flex;gap:16px;align-items:flex-start}
+.num{flex:none;width:52px;height:52px;border-radius:50%;background:var(--c);color:#0b0d11;font:800 24px/52px Overpass,sans-serif;text-align:center}
+.chips{display:flex;flex-wrap:wrap;gap:6px 8px;margin-top:10px}
+.chip{font-size:13px;background:var(--card2);border:1px solid var(--line);border-radius:20px;padding:3px 11px;color:#d5dae4}
+.chip.t{border-color:var(--c);color:#fff}
+.why{font-size:17px;color:#d7dbe4;margin:8px 0 0;max-width:60em}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:16px;margin-top:22px}
+figure{margin:0}
+.fig{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+.fig .sv{overflow-x:auto}
+.fig svg{display:block;width:100%;height:auto;min-width:480px}
+.fig figcaption{font-size:15px;color:#d5dae4;margin-top:8px}
+.fig svg text{font-family:Overpass,sans-serif}
+.math{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--c);border-radius:12px;padding:14px 18px;font-size:15.5px}
+.math p{margin:8px 0}
+.math .katex-display{margin:8px 0;overflow-x:auto;overflow-y:hidden;padding:2px 0;position:relative}
+.math{overflow:hidden}
+table.nums{border-collapse:collapse;font:13.5px var(--mono);margin:8px 0}
+table.nums td,table.nums th{border:1px solid var(--line);padding:4px 8px;text-align:right}
+table.nums th{color:var(--mut);font-weight:600}
+.links{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.links li{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:15px}
+.links a{font-weight:600}
+.tag{display:inline-block;font-size:12px;font-weight:700;border-radius:4px;padding:1px 7px;margin-right:8px;color:#0b0d11;vertical-align:1px}
+.tag.paper{background:#c9d1df}.tag.blog{background:var(--y)}.tag.video{background:var(--r)}.tag.code{background:var(--g)}
+.where{margin:0 0 12px;padding-left:20px;font-size:15px}
+.where li{margin:4px 0}
+.cb{position:relative;margin:10px 0}
+.cb .lab{font:600 12.5px var(--mono);color:var(--mut);margin:0 0 4px}
+.copy{position:absolute;top:26px;right:8px;font:600 12px Overpass,sans-serif;color:#dfe6f3;background:#2a303c;border:1px solid #3a4150;border-radius:6px;padding:4px 10px;cursor:pointer;min-height:28px}
+.nolab .copy{top:8px}
+.copy:focus-visible{outline:2px solid var(--link)}
+details{background:var(--bg2);border:1px solid var(--line);border-radius:10px;margin:10px 0;padding:0 14px}
+details[open]{padding-bottom:12px}
+summary{cursor:pointer;padding:11px 0;font-weight:700;min-height:44px;display:flex;align-items:center}
+summary::marker{color:var(--c)}
+details.sol>summary{color:var(--c)}
+details p,details li{font-size:15px}
+.cmp{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:10px;margin-top:12px}
+.cmp div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:14.5px}
+.cmp b{display:block;font-size:13px;color:var(--c);margin-bottom:2px}
+.out pre code{background:#07090c!important;color:#b9f0c9}
+.note{background:#1b2230;border:1px solid #2d3a52;border-radius:10px;padding:10px 14px;font-size:15px;margin:12px 0}
+footer{border-top:1px solid var(--line);color:var(--mut);font-size:14px}
+@media(max-width:600px){.num{width:42px;height:42px;line-height:42px;font-size:20px}.tbar{grid-template-columns:110px minmax(0,1fr) 78px}}
+</style>
+</head>
+<body>
+<nav class="top" aria-label="Topics"><a href="#top"><b>↑</b></a><a href="#t1"><b>1</b> Init</a><a href="#t2"><b>2</b> RMSNorm</a><a href="#t3"><b>3</b> SwiGLU</a><a href="#t4"><b>4</b> RoPE</a><a href="#t5"><b>5</b> GQA</a><a href="#t6"><b>6</b> KV cache</a><a href="#t7"><b>7</b> MoE</a><a href="#t8"><b>8</b> Reasoning</a><a href="#t9"><b>9</b> RAG</a><a class="ext sp" href="../01_understand_math/1_llm_math_guide.html">Guide 1</a><a class="ext" href="../02_understand_code/2_code_highway.html">Guide 2</a><a class="ext" href="../03_roadmap/llm_roadmap.html">Roadmap</a></nav><header class="band hero" id="top"><div class="hgrid">
+<div><h1>Learn it, then build it in your repo</h1>
+<p class="lead">Nine upgrades, in your roadmap's order. Each one: a picture, the math on small numbers, the best things to read, a skeleton tied to the exact file and lines in <code>lab3-mmoza</code>, a hint, a full solution, and a script that proves it works. Click a number to jump.</p></div>
+<div class="mapw"><svg class="map" viewBox="0 0 1100 340" role="img" aria-label="Where each topic plugs into the model"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#596273"/></marker></defs><rect class="box" x="8" y="125" width="92" height="54" rx="8"/><text class="lbl" x="54.0" y="157.0">Question</text><path class="ar" d="M100 152 L122 152"/><rect class="box" x="124" y="125" width="104" height="54" rx="8"/><text class="lbl" x="176.0" y="152.0">Retrieve</text><text class="sm" x="176.0" y="170.0">BM25 top-3</text><path class="ar" d="M228 152 L250 152"/><rect class="box" x="252" y="125" width="98" height="54" rx="8"/><text class="lbl" x="301.0" y="157.0">Tokenizer</text><path class="ar" d="M350 152 L372 152"/><rect class="box" x="374" y="125" width="104" height="54" rx="8"/><text class="lbl" x="426.0" y="152.0">Embedding</text><text class="sm" x="426.0" y="170.0">+ position</text><path class="ar" d="M478 152 L512 100"/><rect x="500" y="22" width="368" height="270" rx="12" fill="none" stroke="#4a5263" stroke-dasharray="6 6"/><text class="sm" x="684" y="284">decoder layer × L</text><rect class="box" x="516" y="72" width="72" height="56" rx="8"/><text class="lbl" x="552.0" y="105.0">Norm</text><path class="ar" d="M588 100 L606 100"/><rect class="box" x="608" y="64" width="168" height="72" rx="8"/><text class="lbl" x="692.0" y="100.0">Attention</text><text class="sm" x="692.0" y="118.0">q·k, softmax, ·v</text><path class="ar" d="M776 100 L806 100"/><circle cx="820" cy="100" r="13" fill="#1d222c" stroke="#3a4150" stroke-width="1.5"/><text class="lbl" x="820" y="105">+</text><path class="ar" d="M820 113 L820 156 L552 156 L552 178"/><rect class="box" x="516" y="180" width="72" height="56" rx="8"/><text class="lbl" x="552.0" y="213.0">Norm</text><path class="ar" d="M588 208 L606 208"/><rect class="box" x="608" y="172" width="168" height="72" rx="8"/><text class="lbl" x="692.0" y="208.0">Feed-forward</text><text class="sm" x="692.0" y="226.0">per token</text><path class="ar" d="M776 208 L806 208"/><circle cx="820" cy="208" r="13" fill="#1d222c" stroke="#3a4150" stroke-width="1.5"/><text class="lbl" x="820" y="213">+</text><path class="ar" d="M833 208 L884 160"/><rect class="box" x="886" y="125" width="96" height="54" rx="8"/><text class="lbl" x="934.0" y="152.0">Norm, head</text><text class="sm" x="934.0" y="170.0">→ logits</text><path class="ar" d="M982 152 L1002 152"/><rect class="box" x="1004" y="125" width="88" height="54" rx="8"/><text class="lbl" x="1048.0" y="152.0">Sample</text><text class="sm" x="1048.0" y="170.0">next id</text><path class="ar" d="M1048 179 L1048 322 L426 322 L426 182"/><text class="sm" x="737" y="316">append the new token and go again</text><a href="#t9" aria-label="Topic 9"><g class="bd"><circle cx="176" cy="112" r="13" fill="#6fa8ff"/><text x="176" y="117">9</text></g></a><a href="#t1" aria-label="Topic 1"><g class="bd"><circle cx="466" cy="116" r="13" fill="#13a05a"/><text x="466" y="121">1</text></g></a><a href="#t2" aria-label="Topic 2"><g class="bd"><circle cx="552" cy="62" r="13" fill="#13a05a"/><text x="552" y="67">2</text></g></a><a href="#t2" aria-label="Topic 2"><g class="bd"><circle cx="552" cy="170" r="13" fill="#13a05a"/><text x="552" y="175">2</text></g></a><a href="#t2" aria-label="Topic 2"><g class="bd"><circle cx="934" cy="116" r="13" fill="#13a05a"/><text x="934" y="121">2</text></g></a><a href="#t4" aria-label="Topic 4"><g class="bd"><circle cx="640" cy="56" r="13" fill="#13a05a"/><text x="640" y="61">4</text></g></a><a href="#t5" aria-label="Topic 5"><g class="bd"><circle cx="692" cy="56" r="13" fill="#13a05a"/><text x="692" y="61">5</text></g></a><a href="#t6" aria-label="Topic 6"><g class="bd"><circle cx="744" cy="56" r="13" fill="#f39c34"/><text x="744" y="61">6</text></g></a><a href="#t3" aria-label="Topic 3"><g class="bd"><circle cx="666" cy="164" r="13" fill="#13a05a"/><text x="666" y="169">3</text></g></a><a href="#t7" aria-label="Topic 7"><g class="bd"><circle cx="718" cy="164" r="13" fill="#b48cf0"/><text x="718" y="169">7</text></g></a><a href="#t6" aria-label="Topic 6"><g class="bd"><circle cx="1048" cy="262" r="13" fill="#f39c34"/><text x="1048" y="267">6</text></g></a><a href="#t8" aria-label="Topic 8"><g class="bd"><circle cx="1080" cy="116" r="13" fill="#ef6f7a"/><text x="1080" y="121">8</text></g></a></svg></div>
+<div class="legend"><span><i style="background:#13a05a"></i>Phase 0–2: fix and modernize the block</span><span><i style="background:#f39c34"></i>Inference speed</span><span><i style="background:#b48cf0"></i>Phase 3: MoE</span><span><i style="background:#ef6f7a"></i>Phase 4: reasoning</span><span><i style="background:#6fa8ff"></i>Phase 5: RAG</span></div>
+<div class="plan">
+<div class="card"><h3>How each topic works</h3><p><b>Learn</b>: the picture and the math box first, then one link (the top one is the best starting point).</p><p><b>Build</b>: fill the skeleton. Open the hint before the solution.</p><p><b>Check</b>: run the script; it must print PASS. Then retrain and compare against your Phase 1 baseline on the metrics listed.</p></div>
+<div class="card"><h3>Order that matters</h3><p>1 first: every comparison after it assumes a sane start. 2, 3 and 5 are independent swaps.</p><p>4 before 6: the cache needs RoPE's <code>start_pos</code>. 5 before 6: cache the shared K/V heads, not the repeated ones.</p><p>6 before 8: GRPO generates thousands of samples. 8's data format is reused by 9.</p></div>
+<div class="card"><h3>Coding time (retrains extra)</h3><div class="tbar"><a href="#t1"><b style="color:#13a05a">1</b> Init</a><div class="tr"><span style="width:2.0%;background:#13a05a"></span></div><span class="mut">30 min</span></div><div class="tbar"><a href="#t2"><b style="color:#13a05a">2</b> RMSNorm</a><div class="tr"><span style="width:2.0%;background:#13a05a"></span></div><span class="mut">30 min</span></div><div class="tbar"><a href="#t3"><b style="color:#13a05a">3</b> SwiGLU</a><div class="tr"><span style="width:5.4%;background:#13a05a"></span></div><span class="mut">1–2 h</span></div><div class="tbar"><a href="#t4"><b style="color:#13a05a">4</b> RoPE</a><div class="tr"><span style="width:14.3%;background:#13a05a"></span></div><span class="mut">3–5 h</span></div><div class="tbar"><a href="#t5"><b style="color:#13a05a">5</b> GQA</a><div class="tr"><span style="width:8.9%;background:#13a05a"></span></div><span class="mut">2–3 h</span></div><div class="tbar"><a href="#t6"><b style="color:#f39c34">6</b> KV cache</a><div class="tr"><span style="width:17.9%;background:#f39c34"></span></div><span class="mut">4–6 h</span></div><div class="tbar"><a href="#t7"><b style="color:#b48cf0">7</b> MoE</a><div class="tr"><span style="width:30.4%;background:#b48cf0"></span></div><span class="mut">7–10 h</span></div><div class="tbar"><a href="#t8"><b style="color:#ef6f7a">8</b> Reasoning</a><div class="tr"><span style="width:100.0%;background:#ef6f7a"></span></div><span class="mut">3–4 days</span></div><div class="tbar"><a href="#t9"><b style="color:#6fa8ff">9</b> RAG</a><div class="tr"><span style="width:28.6%;background:#6fa8ff"></span></div><span class="mut">1 day</span></div></div>
+</div>
+<div class="note">Every solution here was applied to a copy of your repo at commit <code>e3c3c6e</code> and run: each check script prints PASS, and the repo's own 37 tests still pass with all changes in. Edit <code>src/</code>, then copy changed files to <code>submission/src/</code> (that's what <code>standalone_inference.py</code> imports). Topics 8 and 9 read the raw text: <code>curl -o output/tinyshakespeare/input.txt https://raw.githubusercontent.com/karpathy/char-rnn/master/data/tinyshakespeare/input.txt</code> (the same URL your download script uses).</div>
+</div></header><section class="band topic" id="t1" style="--c:#13a05a"><div><div class="thead"><div class="num">1</div><div><h2>Weight init: start from ln V, not 200</h2><div class="chips"><span class="chip t">30 min + one retrain</span><span class="chip">language_model.py</span></div></div></div><p class="why"><code>_init_weights</code> is still the stub (every branch is <code>pass</code>), so PyTorch's defaults stay: <code>nn.Embedding</code> is N(0, 1) and it is tied to <code>lm_head</code>. Logits come out about 50× too large and the first hundreds of steps are spent shrinking them.</p><div class="g2"><figure class="fig"><div class="sv"><svg viewBox="0 0 540 210"><rect x="20" y="150.0" width="9" height="1.5" fill="#ef6f7a"/><rect x="33" y="150.0" width="9" height="1.5" fill="#ef6f7a"/><rect x="46" y="150.0" width="9" height="1.5" fill="#ef6f7a"/><rect x="59" y="150.0" width="9" height="1.5" fill="#ef6f7a"/><rect x="72" y="150.0" width="9" height="1.5" fill="#ef6f7a"/><rect x="85" y="150.0" width="9" height="1.5" fill="#ef6f7a"/><rect x="98" y="150.0" width="9" height="1.5" fill="#ef6f7a"/><rect x="111" y="150.0" width="9" height="1.5" fill="#ef6f7a"/><rect x="124" y="150.0" width="9" height="1.5" fill="#ef6f7a"/><rect x="137" y="150.0" width="9" height="1.5" fill="#ef6f7a"/><rect x="150" y="150.0" width="9" height="1.5" fill="#ef6f7a"/><rect x="163" y="40.0" width="9" height="110.0" fill="#ef6f7a"/><rect x="176" y="150.0" width="9" height="1.5" fill="#ef6f7a"/><rect x="189" y="150.0" width="9" height="1.5" fill="#ef6f7a"/><rect x="202" y="150.0" width="9" height="1.5" fill="#ef6f7a"/><rect x="215" y="150.0" width="9" height="1.5" fill="#ef6f7a"/><rect x="290" y="108.8" width="9" height="41.2" fill="#13a05a"/><rect x="303" y="108.8" width="9" height="41.2" fill="#13a05a"/><rect x="316" y="108.8" width="9" height="41.2" fill="#13a05a"/><rect x="329" y="108.8" width="9" height="41.2" fill="#13a05a"/><rect x="342" y="108.8" width="9" height="41.2" fill="#13a05a"/><rect x="355" y="108.8" width="9" height="41.2" fill="#13a05a"/><rect x="368" y="108.8" width="9" height="41.2" fill="#13a05a"/><rect x="381" y="108.8" width="9" height="41.2" fill="#13a05a"/><rect x="394" y="108.8" width="9" height="41.2" fill="#13a05a"/><rect x="407" y="108.8" width="9" height="41.2" fill="#13a05a"/><rect x="420" y="108.8" width="9" height="41.2" fill="#13a05a"/><rect x="433" y="108.8" width="9" height="41.2" fill="#13a05a"/><rect x="446" y="108.8" width="9" height="41.2" fill="#13a05a"/><rect x="459" y="108.8" width="9" height="41.2" fill="#13a05a"/><rect x="472" y="108.8" width="9" height="41.2" fill="#13a05a"/><rect x="485" y="108.8" width="9" height="41.2" fill="#13a05a"/><line x1="16" x2="230" y1="150" y2="150" stroke="#4a5263"/><line x1="286" x2="500" y1="150" y2="150" stroke="#4a5263"/><text x="20" y="24" fill="#d5dae4" font-size="13">stub init: weights std 1</text><text x="20" y="42" fill="#a0a8b8" font-size="12">logit std ≈ 20, softmax = one random spike</text><text x="20" y="176" fill="#d5dae4" font-size="13">loss at step 0 ≈ 190–200</text><text x="290" y="24" fill="#d5dae4" font-size="13">std 0.02</text><text x="290" y="42" fill="#a0a8b8" font-size="12">logit std ≈ 0.39, every token ≈ 1/V</text><text x="290" y="176" fill="#d5dae4" font-size="13">loss at step 0 ≈ 9.08 ≈ ln 8192</text><text x="20" y="200" fill="#a0a8b8" font-size="12">probability over 16 of the 8,192 tokens</text></svg></div><figcaption>Same model, same input. Only the weight scale differs.</figcaption></figure><div class="math">
+<p>A model that knows nothing should give every token probability 1/V, so its loss is</p>
+$$\mathcal L_0 = -\ln \tfrac1V = \ln 8192 = 9.011$$
+<p>Why std 0.02 gets there: <code>lm_head</code> is the tied embedding, and the final norm leaves each of the d = 384 features with unit scale, so one logit is a sum of 384 terms of size ≈ 0.02:</p>
+$$\sigma_{\text{logit}} \approx \sqrt{d}\cdot 0.02 = \sqrt{384}\cdot 0.02 = 0.39$$
+<p>Measured on your config: logit std <b>0.393</b>, loss <b>9.079</b>. With std 1 the same sum is ≈ 19.6, softmax is a spike, and the loss starts near 190–200 (you measured 187).</p>
+<p>Bonus (GPT-2): the projections that add into the residual stream get</p>
+$$\sigma = \frac{0.02}{\sqrt{2L}} = \frac{0.02}{\sqrt{12}} = 0.0058$$
+<p>so that 2L additions don't grow the stream's variance with depth.</p></div></div><h3>Learn from</h3><ul class="links"><li><span class="tag code">Code</span><a href="https://github.com/karpathy/nanoGPT/blob/master/model.py">nanoGPT model.py</a> <span class="mut"><code>_init_weights</code> and the <code>c_proj</code> 1/√(2L) rule, 10 lines.</span></li><li><span class="tag video">Video</span><a href="https://youtu.be/P6sfmUTpUmc">Karpathy: makemore part 3, activations & gradients</a> <span class="mut">The first 20 minutes are exactly this bug: a confident wrong start and how init fixes it.</span></li><li><span class="tag video">Video</span><a href="https://youtu.be/l8pRSuU81PU">Karpathy: Let's reproduce GPT-2 (124M)</a> <span class="mut">The init section explains 0.02 and the residual scaling.</span></li></ul><h3>Build it in your repo</h3><ol class="where"><li><code>src/model/language_model.py</code>, <code>TransformerLanguageModel._init_weights</code>, lines 116–133: replace the three <code>pass</code> lines.</li><li>Optional: right after <code>self.apply(self._init_weights)</code> (line 114), add the residual-scaling loop.</li></ol><div class="cb"><p class="lab">skeleton: fill the TODOs</p><button class="copy" type="button">Copy</button><pre><code class="language-python">    def _init_weights(self, module):
+        if isinstance(module, nn.Linear):
+            ...  # TODO: weights ~ Normal(0, 0.02)
+            if module.bias is not None:
+                ...  # TODO: biases = 0
+        elif isinstance(module, nn.Embedding):
+            ...  # TODO: weights ~ Normal(0, 0.02)
+            ...  # TODO (nice to have): keep the padding_idx row at 0
+
+# BONUS, right after  self.apply(self._init_weights)  in __init__ (line 114):
+#   TODO: loop over self.named_parameters(); for names ending in &quot;out_proj.weight&quot; or
+#         &quot;linear2.weight&quot; (the two projections that ADD into the residual stream),
+#         re-init with std = 0.02 / sqrt(2 * num_layers)</code></pre></div><details><summary>Hint</summary><p><code>torch.nn.init.normal_(w, mean=0.0, std=0.02)</code> and <code>torch.nn.init.zeros_(b)</code>. The padding row: <code>with torch.no_grad(): module.weight[module.padding_idx].zero_()</code>. Your <code>LayerNorm</code>/<code>RMSNorm</code> already start at γ=1, β=0, so they need nothing.</p></details><details class="sol"><summary>Full solution (tested against your repo)</summary><div class="cb"><p class="lab">language_model.py · _init_weights</p><button class="copy" type="button">Copy</button><pre><code class="language-python">    def _init_weights(self, module):
+        &quot;&quot;&quot;GPT-2 style init: small normal weights, zero biases.&quot;&quot;&quot;
+        if isinstance(module, nn.Linear):
+            torch.nn.init.normal_(module.weight, mean=0.0, std=0.02)
+            if module.bias is not None:
+                torch.nn.init.zeros_(module.bias)
+        elif isinstance(module, nn.Embedding):
+            torch.nn.init.normal_(module.weight, mean=0.0, std=0.02)
+            if module.padding_idx is not None:
+                with torch.no_grad():
+                    module.weight[module.padding_idx].zero_()   # PAD row stays 0</code></pre></div><div class="cb"><p class="lab">language_model.py · end of __init__ (bonus)</p><button class="copy" type="button">Copy</button><pre><code class="language-python">        # Initialize weights
+        self.apply(self._init_weights)
+        # GPT-2 trick: every residual branch ends in a projection that ADDS to x.
+        # With 2 adds per layer, shrink those by 1/sqrt(2L) so the residual
+        # stream&#x27;s variance doesn&#x27;t grow with depth.
+        for name, p in self.named_parameters():
+            if name.endswith(&quot;out_proj.weight&quot;) or name.endswith(&quot;linear2.weight&quot;):
+                torch.nn.init.normal_(p, mean=0.0, std=0.02 / (2 * config.num_layers) ** 0.5)</code></pre></div></details><h3>Check it</h3><div class="cb"><p class="lab">save the script below as check_01_init.py in the repo root, then run</p><button class="copy" type="button">Copy</button><pre><code class="language-bash">python check_01_init.py</code></pre></div><details><summary>check_01_init.py</summary><div class="cb nolab"><button class="copy" type="button">Copy</button><pre><code class="language-python"># Run from the repo root:  python check_01_init.py
+import math, torch, torch.nn.functional as F
+from src.model.config import ModelConfig
+from src.model.language_model import TransformerLanguageModel
+
+torch.manual_seed(0)
+cfg = ModelConfig(vocab_size=8192, d_model=384, num_layers=6, num_heads=6, d_ff=1536, activation=&quot;gelu&quot;)
+model = TransformerLanguageModel(cfg).eval()
+ids = torch.randint(3, cfg.vocab_size, (8, 128))
+logits, _ = model(ids)
+loss = F.cross_entropy(logits[:, :-1].reshape(-1, cfg.vocab_size), ids[:, 1:].reshape(-1)).item()
+print(f&quot;loss at init {loss:.3f}   ln(V) = {math.log(cfg.vocab_size):.3f}&quot;)
+print(f&quot;embedding std {model.token_embedding.weight.std():.4f}   logit std {logits.std():.3f}&quot;)
+assert abs(loss - math.log(cfg.vocab_size)) &lt; 0.15, &quot;init loss should be ~ln(V): every token equally likely&quot;
+print(&quot;PASS&quot;)</code></pre></div></details><details class="out" open><summary>What it printed on the tested copy</summary><div class="cb nolab"><button class="copy" type="button">Copy</button><pre><code class="language-plaintext">loss at init 9.079   ln(V) = 9.011
+embedding std 0.0200   logit std 0.393
+PASS</code></pre></div></details><div class="cmp"><div><b>Loss at step 0</b>≈ 9.0–9.1 (was 187)</div><div><b>First 200 steps</b>plot the loss curve old vs new init</div><div><b>Final val loss</b>same data, same steps: should be lower</div></div></div></section><section class="band topic" id="t2" style="--c:#13a05a"><div><div class="thead"><div class="num">2</div><div><h2>RMSNorm: drop the centering</h2><div class="chips"><span class="chip t">30 min + retrain</span><span class="chip">transformer.py · language_model.py</span></div></div></div><p class="why">Your <code>RMSNorm</code> class is already written (<code>normalization.py</code> 105–174), but nothing can use it: the <code>rmsnorm</code> branches in the decoder layer and the model still assign <code>None</code>. Llama and Qwen use RMSNorm everywhere, so this is also step one toward loading their weights.</p><div class="g2"><figure class="fig"><div class="sv"><svg viewBox="0 0 540 220"><text x="20" y="22" fill="#d5dae4" font-size="13">input x</text><rect x="20" y="66.0" width="26" height="44.0" fill="#8a93a6" rx="2"/><text x="33.0" y="61.0" fill="#d5dae4" font-size="11" text-anchor="middle">2</text><rect x="52" y="110.0" width="26" height="22.0" fill="#8a93a6" rx="2"/><text x="65.0" y="145.0" fill="#d5dae4" font-size="11" text-anchor="middle">-1</text><rect x="84" y="44.0" width="26" height="66.0" fill="#8a93a6" rx="2"/><text x="97.0" y="39.0" fill="#d5dae4" font-size="11" text-anchor="middle">3</text><rect x="116" y="110.0" width="26" height="1.0" fill="#8a93a6" rx="2"/><text x="129.0" y="105.0" fill="#d5dae4" font-size="11" text-anchor="middle">0</text><line x1="16" x2="148" y1="110" y2="110" stroke="#4a5263"/><text x="200" y="22" fill="#d5dae4" font-size="13">LayerNorm</text><text x="200" y="40" fill="#a0a8b8" font-size="12">shift by mean 1, ÷ std 1.58</text><rect x="200" y="96.1" width="26" height="13.9" fill="#6fa8ff" rx="2"/><text x="213.0" y="91.1" fill="#d5dae4" font-size="11" text-anchor="middle">0.63</text><rect x="232" y="110.0" width="26" height="27.7" fill="#6fa8ff" rx="2"/><text x="245.0" y="150.7" fill="#d5dae4" font-size="11" text-anchor="middle">-1.26</text><rect x="264" y="82.3" width="26" height="27.7" fill="#6fa8ff" rx="2"/><text x="277.0" y="77.3" fill="#d5dae4" font-size="11" text-anchor="middle">1.26</text><rect x="296" y="110.0" width="26" height="13.9" fill="#6fa8ff" rx="2"/><text x="309.0" y="136.9" fill="#d5dae4" font-size="11" text-anchor="middle">-0.63</text><line x1="196" x2="328" y1="110" y2="110" stroke="#4a5263"/><text x="380" y="22" fill="#d5dae4" font-size="13">RMSNorm</text><text x="380" y="40" fill="#a0a8b8" font-size="12">no shift, ÷ RMS 1.87</text><rect x="380" y="86.5" width="26" height="23.5" fill="#13a05a" rx="2"/><text x="393.0" y="81.5" fill="#d5dae4" font-size="11" text-anchor="middle">1.07</text><rect x="412" y="110.0" width="26" height="11.7" fill="#13a05a" rx="2"/><text x="425.0" y="134.7" fill="#d5dae4" font-size="11" text-anchor="middle">-0.53</text><rect x="444" y="74.8" width="26" height="35.2" fill="#13a05a" rx="2"/><text x="457.0" y="69.8" fill="#d5dae4" font-size="11" text-anchor="middle">1.6</text><rect x="476" y="110.0" width="26" height="1.0" fill="#13a05a" rx="2"/><text x="489.0" y="105.0" fill="#d5dae4" font-size="11" text-anchor="middle">0</text><line x1="376" x2="508" y1="110" y2="110" stroke="#4a5263"/><text x="20" y="190" fill="#a0a8b8" font-size="12">Both make the vector a fixed size. RMSNorm skips the centering (and the bias β),</text><text x="20" y="208" fill="#a0a8b8" font-size="12">which turned out not to matter for quality.</text></svg></div><figcaption>Same input, two normalizers. RMSNorm keeps the mean (0.535 here).</figcaption></figure><div class="math">
+$$\text{LN}(x) = \gamma\odot\frac{x-\mu}{\sqrt{\sigma^2+\epsilon}}+\beta \qquad \text{RMSNorm}(x) = \gamma\odot\frac{x}{\sqrt{\tfrac1d\sum_i x_i^2+\epsilon}}$$
+<p>With x = [2, −1, 3, 0]:</p>
+<table class="nums"><tr><th></th><th>divide by</th><th>result</th></tr>
+<tr><td>LayerNorm</td><td>μ=1, σ=√2.5=1.581</td><td>[0.63, −1.26, 1.26, −0.63]</td></tr>
+<tr><td>RMSNorm</td><td>√(14/4)=1.871</td><td>[1.07, −0.53, 1.60, 0]</td></tr></table>
+<p>Parameters: LayerNorm has γ and β (2d), RMSNorm only γ (d). You have 2 norms per layer plus the final one:</p>
+$$(2L+1)\,d = 13 \times 384 = 4{,}992 \text{ fewer parameters}$$
+<p>Tiny. The real win is one fewer reduction per norm (no mean), and matching modern checkpoints.</p></div></div><h3>Learn from</h3><ul class="links"><li><span class="tag paper">Paper</span><a href="https://arxiv.org/abs/1910.07467">Zhang & Sennrich 2019: Root Mean Square Layer Normalization</a> <span class="mut">Short; section 3 is the whole idea, section 5 has the speed numbers.</span></li><li><span class="tag code">Code</span><a href="https://github.com/huggingface/transformers/blob/main/src/transformers/models/llama/modeling_llama.py">HF Llama: LlamaRMSNorm</a> <span class="mut">The 10-line production version. Note it computes in float32 and casts back.</span></li><li><span class="tag code">Code</span><a href="https://github.com/rasbt/LLMs-from-scratch/tree/main/ch05/07_gpt_to_llama">Raschka: converting GPT to Llama</a> <span class="mut">RMSNorm, SiLU/SwiGLU and RoPE swapped into a GPT one at a time, like your phase 2.</span></li></ul><h3>Build it in your repo</h3><ol class="where"><li><code>src/components/transformer.py</code>, <code>TransformerDecoderLayer.__init__</code>, lines 242–246.</li><li><code>src/model/language_model.py</code>, <code>TransformerLanguageModel.__init__</code>, lines 97–99.</li><li>Your YAML: <code>norm_type: "rmsnorm"</code>. Before trusting it, re-derive line 160 of <code>normalization.py</code> by hand on [2, −1, 3, 0].</li></ol><div class="cb"><p class="lab">skeleton: fill the TODOs</p><button class="copy" type="button">Copy</button><pre><code class="language-python"># src/components/transformer.py, TransformerDecoderLayer.__init__ (lines 242-246)
+        elif norm_type == &quot;rmsnorm&quot;:
+            self.norm1 = ...  # TODO
+            if use_cross_attention:
+                self.norm2 = ...  # TODO
+            self.norm3 = ...  # TODO
+
+# src/model/language_model.py, TransformerLanguageModel.__init__ (lines 97-99)
+        elif config.norm_type == &quot;rmsnorm&quot;:
+            from ..components import RMSNorm
+            self.final_norm = ...  # TODO
+
+# then in your YAML:  norm_type: &quot;rmsnorm&quot;</code></pre></div><details><summary>Hint</summary><p>Exactly the layernorm branch above it, with <code>RMSNorm(d_model)</code>. <code>RMSNorm</code> is already imported at line 22.</p></details><details class="sol"><summary>Full solution (tested against your repo)</summary><div class="cb"><p class="lab">transformer.py · lines 242–246</p><button class="copy" type="button">Copy</button><pre><code class="language-python">        elif norm_type == &quot;rmsnorm&quot;:
+            self.norm1 = RMSNorm(d_model)
+            if use_cross_attention:
+                self.norm2 = RMSNorm(d_model)
+            self.norm3 = RMSNorm(d_model)</code></pre></div><div class="cb"><p class="lab">language_model.py · lines 97–99</p><button class="copy" type="button">Copy</button><pre><code class="language-python">        elif config.norm_type == &quot;rmsnorm&quot;:
+            from ..components import RMSNorm
+            self.final_norm = RMSNorm(config.d_model)</code></pre></div></details><h3>Check it</h3><div class="cb"><p class="lab">save the script below as check_02_rmsnorm.py in the repo root, then run</p><button class="copy" type="button">Copy</button><pre><code class="language-bash">python check_02_rmsnorm.py</code></pre></div><details><summary>check_02_rmsnorm.py</summary><div class="cb nolab"><button class="copy" type="button">Copy</button><pre><code class="language-python">import torch
+from src.components.normalization import RMSNorm, LayerNorm
+from src.model.config import ModelConfig
+from src.model.language_model import TransformerLanguageModel
+
+x = torch.tensor([[2.0, -1.0, 3.0, 0.0]])
+y = RMSNorm(4, eps=0.0)(x)
+print(&quot;RMSNorm([2,-1,3,0]) =&quot;, y.tolist()[0])                     # / sqrt(14/4)=1.871
+assert torch.allclose(y, x / (14 / 4) ** 0.5)
+assert torch.allclose(y.pow(2).mean(-1), torch.ones(1))             # RMS of output = 1
+print(&quot;mean is NOT removed:&quot;, round(y.mean().item(), 3))
+
+def params(norm):
+    cfg = ModelConfig(vocab_size=8192, d_model=384, num_layers=6, num_heads=6, d_ff=1536, norm_type=norm)
+    return sum(p.numel() for p in TransformerLanguageModel(cfg).parameters())
+diff = params(&quot;layernorm&quot;) - params(&quot;rmsnorm&quot;)
+print(&quot;params saved:&quot;, diff, &quot;= (2L+1) * d =&quot;, 13 * 384)
+assert diff == 13 * 384
+print(&quot;PASS&quot;)</code></pre></div></details><details class="out" open><summary>What it printed on the tested copy</summary><div class="cb nolab"><button class="copy" type="button">Copy</button><pre><code class="language-plaintext">RMSNorm([2,-1,3,0]) = [1.0690449476242065, -0.5345224738121033, 1.603567361831665, 0.0]
+mean is NOT removed: 0.535
+params saved: 4992 = (2L+1) * d = 4992
+PASS</code></pre></div></details><div class="cmp"><div><b>Val loss</b>≈ the same as LayerNorm (that's the point)</div><div><b>Tokens / sec</b>slightly higher</div><div><b>Params</b>−4,992</div></div></div></section><section class="band topic" id="t3" style="--c:#13a05a"><div><div class="thead"><div class="num">3</div><div><h2>SwiGLU: a feed-forward with a gate</h2><div class="chips"><span class="chip t">1–2 h + retrain</span><span class="chip">feedforward.py · your YAML</span></div></div></div><p class="why">The FFN holds about two thirds of the non-embedding weights. SwiGLU lets each hidden feature be switched on or off by a second projection of the same token. Same parameter budget, consistently lower loss in Shazeer's tests; Llama and Qwen use it.</p><div class="g2"><figure class="fig"><div class="sv"><svg viewBox="0 0 540 220"><rect x="10" y="90" width="50" height="40" rx="6" fill="#1d222c" stroke="#3a4150"/><text x="35" y="115" fill="#d5dae4" font-size="13" text-anchor="middle">x</text><path d="M60 110 L95 110" stroke="#596273" stroke-width="2"/><rect x="95" y="80" width="70" height="60" rx="6" fill="#1d222c" stroke="#3a4150"/><text x="130" y="108" fill="#d5dae4" font-size="13" text-anchor="middle">W₁</text><text x="130" y="126" fill="#a0a8b8" font-size="12" text-anchor="middle">d→2·d_ff</text><path d="M165 100 L215 60 M165 120 L215 160" stroke="#596273" stroke-width="2"/><rect x="215" y="40" width="80" height="38" rx="6" fill="#1d222c" stroke="#6fa8ff"/><text x="255" y="64" fill="#d5dae4" font-size="13" text-anchor="middle">value a</text><rect x="215" y="142" width="80" height="38" rx="6" fill="#1d222c" stroke="#13a05a"/><text x="255" y="166" fill="#d5dae4" font-size="13" text-anchor="middle">gate g</text><path d="M295 161 L330 161" stroke="#596273" stroke-width="2"/><rect x="330" y="142" width="70" height="38" rx="6" fill="#13a05a"/><text x="365" y="166" fill="#0b0d11" font-size="13" font-weight="700" text-anchor="middle">SiLU</text><path d="M295 59 L420 59 L420 96 M400 161 L420 161 L420 124" stroke="#596273" stroke-width="2"/><circle cx="420" cy="110" r="14" fill="#1d222c" stroke="#3a4150"/><text x="420" y="115" fill="#d5dae4" font-size="13" text-anchor="middle">⊙</text><path d="M434 110 L460 110" stroke="#596273" stroke-width="2"/><rect x="460" y="85" width="70" height="50" rx="6" fill="#1d222c" stroke="#3a4150"/><text x="495" y="108" fill="#d5dae4" font-size="13" text-anchor="middle">W₂</text><text x="495" y="125" fill="#a0a8b8" font-size="12" text-anchor="middle">d_ff→d</text><text x="10" y="205" fill="#a0a8b8" font-size="12">The gate is computed from the same token: each of the d_ff features gets its own learned on/off dial.</text></svg></div><figcaption>Two projections from the same x: one carries content, the other decides how much of it passes.</figcaption></figure><div class="math">
+$$\text{SwiGLU}(x) = W_2\big(\,(xW_a)\odot \text{SiLU}(xW_g)\,\big),\qquad \text{SiLU}(z)=z\,\sigma(z)$$
+<p>SiLU at a few points: SiLU(−2) = −0.24, SiLU(0) = 0, SiLU(2) = 1.76. A gate near 0 closes a feature, a large gate passes it nearly linearly.</p>
+<p>Example, d_ff = 3: a = [1.5, −0.5, 2], g = [2, −2, 0] → a ⊙ SiLU(g) = [2.64, 0.12, 0].</p>
+<p>Budget: the standard FFN has 2 matrices of d × d_ff, SwiGLU has 3. Keep the count equal with d_ff' = ⅔ d_ff:</p>
+$$2\cdot 384\cdot 1536 = 1{,}179{,}648 = 3\cdot 384\cdot 1024$$
+<p>So set <code>d_ff: 1024</code> when you compare against your 1536 baseline. Llama uses the same ⅔ rule.</p></div></div><h3>Learn from</h3><ul class="links"><li><span class="tag paper">Paper</span><a href="https://arxiv.org/abs/2002.05202">Shazeer 2020: GLU Variants Improve Transformer</a> <span class="mut">4 pages. Table 1 is the evidence; the ⅔ d_ff trick is in section 2.</span></li><li><span class="tag code">Code</span><a href="https://github.com/huggingface/transformers/blob/main/src/transformers/models/llama/modeling_llama.py">HF Llama: LlamaMLP</a> <span class="mut"><code>down(act(gate(x)) * up(x))</code>: the same thing with two separate Linears instead of one split.</span></li><li><span class="tag code">Code</span><a href="https://github.com/rasbt/LLMs-from-scratch/tree/main/ch05/07_gpt_to_llama">Raschka: GPT → Llama</a> <span class="mut">Its FeedForward section builds SwiGLU and compares sizes.</span></li></ul><h3>Build it in your repo</h3><ol class="where"><li><code>src/components/feedforward.py</code>, <code>GLUFeedForward</code>, lines 116–163 (the four <code>None</code> blocks).</li><li>Same file, <code>create_ffn</code>, lines 331–338: the <code>glu</code>/<code>swiglu</code>/<code>geglu</code> branches.</li><li>Your YAML: <code>ffn_type: "swiglu"</code>, <code>d_ff: 1024</code>. The <code>activation</code> key is ignored for swiglu.</li></ol><div class="cb"><p class="lab">skeleton: fill the TODOs</p><button class="copy" type="button">Copy</button><pre><code class="language-python">class GLUFeedForward(nn.Module):
+    def __init__(self, d_model, d_ff, dropout=0.1, activation=&quot;silu&quot;):
+        super().__init__()
+        self.linear1 = ...    # TODO: ONE Linear that makes value AND gate: d_model -&gt; ?
+        self.linear2 = ...    # TODO: d_ff -&gt; d_model
+        self.activation = ... # TODO: get_activation(...), but &quot;sigmoid&quot; isn&#x27;t in that dict
+        self.dropout = nn.Dropout(dropout)
+
+    def forward(self, x):                    # x: (B, T, d_model)
+        x = ...                              # TODO: (B, T, 2*d_ff)
+        x1, x2 = ...                         # TODO: split into value and gate
+        x = ...                              # TODO: gate it
+        return ...                           # TODO: dropout, then linear2
+
+# create_ffn (lines 331-338): return GLUFeedForward with &quot;sigmoid&quot; / &quot;silu&quot; / &quot;gelu&quot;
+# YAML:  ffn_type: &quot;swiglu&quot;   d_ff: 1024   (why 1024 and not 1536? see the math box)</code></pre></div><details><summary>Hint</summary><p><code>nn.Linear(d_model, 2 * d_ff)</code> then <code>torch.chunk(x, 2, dim=-1)</code>. <code>get_activation</code> has relu/gelu/silu/swish/glu but no sigmoid, so special-case it with <code>nn.Sigmoid()</code>. Which half is the gate is a convention; just be consistent (it matters only when loading someone else's weights).</p></details><details class="sol"><summary>Full solution (tested against your repo)</summary><div class="cb"><p class="lab">feedforward.py · GLUFeedForward</p><button class="copy" type="button">Copy</button><pre><code class="language-python">class GLUFeedForward(nn.Module):
+    &quot;&quot;&quot;Gated FFN: out = W2( a * act(g) ),  [a | g] = W1 x.  act=silu -&gt; SwiGLU.&quot;&quot;&quot;
+
+    def __init__(self, d_model: int, d_ff: int, dropout: float = 0.1, activation: str = &quot;silu&quot;):
+        super().__init__()
+        self.linear1 = nn.Linear(d_model, 2 * d_ff)   # value half + gate half in one matmul
+        self.linear2 = nn.Linear(d_ff, d_model)
+        self.activation = nn.Sigmoid() if activation == &quot;sigmoid&quot; else get_activation(activation)
+        self.dropout = nn.Dropout(dropout)
+
+    def forward(self, x: torch.Tensor) -&gt; torch.Tensor:
+        x = self.linear1(x)                      # (B, T, 2*d_ff)
+        x1, x2 = torch.chunk(x, 2, dim=-1)       # value, gate: (B, T, d_ff) each
+        x = x1 * self.activation(x2)             # the gate decides how much of each feature passes
+        x = self.dropout(x)
+        return self.linear2(x)                   # (B, T, d_model)</code></pre></div><div class="cb"><p class="lab">feedforward.py · create_ffn (moe branches arrive in topic 7)</p><button class="copy" type="button">Copy</button><pre><code class="language-python">    if ffn_type == &quot;standard&quot;:
+        return PositionWiseFeedForward(d_model, d_ff, dropout, activation)
+    elif ffn_type == &quot;glu&quot;:
+        return GLUFeedForward(d_model, d_ff, dropout, activation=&quot;sigmoid&quot;)
+    elif ffn_type == &quot;swiglu&quot;:
+        return GLUFeedForward(d_model, d_ff, dropout, activation=&quot;silu&quot;)
+    elif ffn_type == &quot;geglu&quot;:
+        return GLUFeedForward(d_model, d_ff, dropout, activation=&quot;gelu&quot;)
+    elif ffn_type == &quot;moe&quot;:
+        return MixtureOfExperts(d_model, d_ff, num_experts=kwargs.get(&quot;num_experts&quot;, 8),
+                                top_k=kwargs.get(&quot;top_k&quot;, 2), dropout=dropout, activation=activation)
+    elif ffn_type == &quot;moe_ds&quot;:
+        return DeepSeekMoE(d_model, d_ff, num_experts=kwargs.get(&quot;num_experts&quot;, 16),
+                           top_k=kwargs.get(&quot;top_k&quot;, 3), num_shared=kwargs.get(&quot;num_shared&quot;, 1),
+                           dropout=dropout, activation=activation)
+    else:
+        raise ValueError(f&quot;Unknown FFN type: {ffn_type}&quot;)</code></pre></div></details><h3>Check it</h3><div class="cb"><p class="lab">save the script below as check_03_swiglu.py in the repo root, then run</p><button class="copy" type="button">Copy</button><pre><code class="language-bash">python check_03_swiglu.py</code></pre></div><details><summary>check_03_swiglu.py</summary><div class="cb nolab"><button class="copy" type="button">Copy</button><pre><code class="language-python">import torch
+from src.components.feedforward import create_ffn
+
+d, d_ff = 384, 1536
+count = lambda m: sum(p.numel() for p in m.parameters())
+std = create_ffn(&quot;standard&quot;, d, d_ff, activation=&quot;gelu&quot;)
+swi = create_ffn(&quot;swiglu&quot;, d, 2 * d_ff // 3)            # 1024: same budget, 3 matrices instead of 2
+print(&quot;standard FFN params&quot;, count(std), &quot;  SwiGLU params&quot;, count(swi))
+assert abs(count(std) - count(swi)) / count(std) &lt; 0.01
+
+swi.eval()
+x = torch.randn(2, 5, d)
+a, g = torch.chunk(swi.linear1(x), 2, dim=-1)
+manual = swi.linear2(a * torch.nn.functional.silu(g))
+assert torch.allclose(swi(x), manual, atol=1e-6)
+print(&quot;output shape&quot;, tuple(swi(x).shape))
+print(&quot;PASS&quot;)</code></pre></div></details><details class="out" open><summary>What it printed on the tested copy</summary><div class="cb nolab"><button class="copy" type="button">Copy</button><pre><code class="language-plaintext">standard FFN params 1181568   SwiGLU params 1182080
+output shape (2, 5, 384)
+PASS</code></pre></div></details><div class="cmp"><div><b>Val loss at equal params</b>standard d_ff 1536 vs swiglu d_ff 1024</div><div><b>Tokens / sec</b>a bit lower: 3 matmuls instead of 2</div><div><b>Params</b>+0.04% (rounding)</div></div></div></section><section class="band topic" id="t4" style="--c:#13a05a"><div><div class="thead"><div class="num">4</div><div><h2>RoPE: position as a rotation</h2><div class="chips"><span class="chip t">3–5 h + retrain</span><span class="chip">positional.py · attention.py · transformer.py · language_model.py</span></div></div></div><p class="why">Right now position is added to the embedding once (sinusoidal, line 166). RoPE instead rotates q and k inside every attention layer, so q·k depends only on how far apart two tokens are. Qwen, Llama and DeepSeek all use it, so the Qwen line needs it.</p><div class="g2"><figure class="fig"><div class="sv"><svg viewBox="0 0 540 230"><circle cx="120" cy="115" r="82" fill="none" stroke="#3a4150"/><line x1="30" x2="210" y1="115" y2="115" stroke="#2c323e"/><line y1="25" y2="205" x1="120" x2="120" stroke="#2c323e"/><line x1="120" y1="115" x2="78.6" y2="44.2" stroke="#13a05a" stroke-width="3"/><text x="84.6" y="40.2" fill="#d5dae4" font-size="13">q at pos m=5</text><line x1="120" y1="115" x2="174.7" y2="53.9" stroke="#6fa8ff" stroke-width="3"/><text x="182.7" y="57.9" fill="#d5dae4" font-size="13">k at pos n=2</text><path d="M142.7 89.7 A34 34 0 0 0 102.8 85.7" fill="none" stroke="#f5c84c" stroke-width="2"/><text x="160" y="95" fill="#f5c84c" font-size="12">(m−n)θ</text><text x="20" y="222" fill="#a0a8b8" font-size="12">Only the gap between the hands survives in q·k.</text><circle cx="330" cy="50" r="24" fill="none" stroke="#3a4150"/><line x1="330" y1="50" x2="336.2" y2="71.1" stroke="#13a05a" stroke-width="3"/><text x="364" y="48" fill="#d5dae4" font-size="13">pair 0: θ=1</text><text x="364" y="65" fill="#a0a8b8" font-size="12">angle at pos 5: 5 rad</text><circle cx="330" cy="112" r="24" fill="none" stroke="#3a4150"/><line x1="330" y1="112" x2="349.3" y2="101.5" stroke="#13a05a" stroke-width="3"/><text x="364" y="110" fill="#d5dae4" font-size="13">pair 8: θ=0.1</text><text x="364" y="127" fill="#a0a8b8" font-size="12">angle at pos 5: 0.5 rad</text><circle cx="330" cy="174" r="24" fill="none" stroke="#3a4150"/><line x1="330" y1="174" x2="352.0" y2="174.0" stroke="#13a05a" stroke-width="3"/><text x="364" y="172" fill="#d5dae4" font-size="13">pair 31: θ=0.0001</text><text x="364" y="189" fill="#a0a8b8" font-size="12">angle at pos 5: 0.0005 rad</text><text x="300" y="204" fill="#a0a8b8" font-size="12">Fast pairs: nearby order.</text><text x="300" y="222" fill="#a0a8b8" font-size="12">Slow pairs: far context.</text></svg></div><figcaption>Rotate q by mθ and k by nθ. The dot product only sees the angle between them.</figcaption></figure><div class="math">
+<p>Split a head's d = 64 dims into 32 pairs. Pair i rotates at speed θ<sub>i</sub>:</p>
+$$\theta_i = 10000^{-2i/d}:\quad \theta_0 = 1,\ \theta_1 = 0.750,\ \dots,\ \theta_{31} = 1.3\times10^{-4}$$
+<p>At position m, each pair (a, b) becomes</p>
+$$\begin{pmatrix}a'\\ b'\end{pmatrix} = \begin{pmatrix}\cos m\theta_i & -\sin m\theta_i\\ \sin m\theta_i & \cos m\theta_i\end{pmatrix}\begin{pmatrix}a\\ b\end{pmatrix}$$
+<p>Rotations compose, and transposing one undoes it, so</p>
+$$(R_m q)^\top (R_n k) = q^\top R_m^\top R_n\, k = q^\top R_{n-m}\, k$$
+<p>Only n − m remains. Your check prints the same score, −8.86664, for (m, n) = (5, 2), (105, 102) and (300, 297).</p>
+<p>Code form: <code>x·cos + rotate_half(x)·sin</code>, where <code>rotate_half</code> maps (a, b) → (−b, a). In this repo (and HF Llama/Qwen) the pair is (i, i + d/2), not (2i, 2i+1): that's what <code>cat([freqs, freqs])</code> means. Pick the pairing that matches weights you'll load. Qwen2.5 uses base 1,000,000 instead of 10,000.</p></div></div><h3>Learn from</h3><ul class="links"><li><span class="tag paper">Paper</span><a href="https://arxiv.org/abs/2104.09864">Su et al. 2021: RoFormer</a> <span class="mut">Section 3.2 derives the rotation from 'make q·k depend on m − n'. Read 3.2–3.4.</span></li><li><span class="tag blog">Read</span><a href="https://blog.eleuther.ai/rotary-embeddings/">EleutherAI: Rotary Embeddings, A Relative Revolution</a> <span class="mut">The clearest intuition, with the complex-number view and a minimal PyTorch version.</span></li><li><span class="tag code">Code</span><a href="https://github.com/huggingface/transformers/blob/main/src/transformers/models/llama/modeling_llama.py">HF Llama: rotate_half, apply_rotary_pos_emb</a> <span class="mut">Same half-split convention as your repo; this is what Qwen's weights expect.</span></li></ul><h3>Build it in your repo</h3><ol class="where"><li><code>src/components/positional.py</code>, <code>RotaryPositionalEmbedding</code>, lines 127–228: every <code>None</code>.</li><li><code>src/model/language_model.py</code> line 66: build one module with <code>dim = config.head_dim</code>.</li><li>The plumbing, the part the stub leaves open (comment at lines 195–201): <code>model.forward</code> passes <code>rope</code> to each layer, <code>TransformerDecoderLayer.forward</code> (line 252) passes it to attention, and <code>MultiHeadAttention.forward</code> (line 181) rotates Q and K right after <code>_split_heads</code>.</li><li>Add <code>start_pos=0</code> to RoPE's <code>forward</code> now. Topic 6 needs it.</li></ol><div class="cb"><p class="lab">skeleton: fill the TODOs</p><button class="copy" type="button">Copy</button><pre><code class="language-python"># ---- src/components/positional.py : RotaryPositionalEmbedding --------------------------
+        inv_freq = ...        # TODO (line 131): theta_i = base^(-2i/dim), shape (dim/2,)
+
+    def _set_cos_sin_cache(self, seq_len):
+        self.max_seq_len_cached = seq_len
+        t = ...               # TODO: positions 0..seq_len-1 (same device/dtype as inv_freq)
+        freqs = ...           # TODO: (seq_len, dim/2) angle table  pos * theta_i
+        emb = ...             # TODO: (seq_len, dim)  - which pairing does rotate_half imply?
+        self.register_buffer(&quot;cos_cached&quot;, emb.cos(), persistent=False)
+        self.register_buffer(&quot;sin_cached&quot;, emb.sin(), persistent=False)
+
+    def _rotate_half(self, x):
+        x1, x2 = ...          # TODO
+        return ...            # TODO: (a, b) -&gt; (-b, a)
+
+    def forward(self, q, k, start_pos: int = 0):   # start_pos: you&#x27;ll need it for the KV cache
+        ...                   # TODO: slice cos/sin for positions start_pos .. start_pos+T-1,
+        ...                   #       view as (1, 1, T, dim), apply  x*cos + rotate_half(x)*sin
+        return q_embed, k_embed
+
+# ---- src/model/language_model.py, line 66 ----------------------------------------------
+            self.pos_encoding = ...  # TODO: ONE RoPE module, dim = head_dim (not d_model!)
+
+# ---- the plumbing: model.forward -&gt; layer.forward -&gt; attention.forward ----------------
+# model.forward (lines 190-205):  rope = self.pos_encoding if rope else None;  layer(x, self_attn_mask=mask, rope=rope)
+# TransformerDecoderLayer.forward (line 252): add  rope=None,  pass  rope=rope  to self.self_attention(...)
+# MultiHeadAttention.forward (line 181): add  rope=None, and after _split_heads:
+        if rope is not None:
+            Q, K = ...        # TODO: why Q and K but never V?</code></pre></div><details><summary>Hint</summary><p><code>inv_freq = base ** (-torch.arange(0, dim, 2).float() / dim)</code>; <code>freqs = torch.outer(t, inv_freq)</code>; <code>emb = torch.cat([freqs, freqs], -1)</code>. In <code>forward</code>: <code>self.cos_cached[start_pos:start_pos+T].view(1, 1, T, dim)</code>. Only q and k get rotated: v is content that gets averaged, not compared, so it carries no position. With RoPE, <code>model.forward</code> must skip the additive <code>pos_encoding(x)</code> call (it already does: line 163 only runs for sinusoidal/learned).</p></details><details class="sol"><summary>Full solution (tested against your repo)</summary><div class="cb"><p class="lab">positional.py · RotaryPositionalEmbedding</p><button class="copy" type="button">Copy</button><pre><code class="language-python">class RotaryPositionalEmbedding(nn.Module):
+    &quot;&quot;&quot;RoPE: rotate each (i, i+dim/2) pair of q and k by angle  pos * theta_i.&quot;&quot;&quot;
+
+    def __init__(self, dim: int, max_len: int = 2048, base: float = 10000.0):
+        super().__init__()
+        self.dim = dim
+        self.max_len = max_len
+        self.base = base
+        # theta_i = base^(-2i/dim), i = 0 .. dim/2-1   -&gt; fast angles first, slow angles last
+        inv_freq = base ** (-torch.arange(0, dim, 2).float() / dim)        # (dim/2,)
+        self.register_buffer(&quot;inv_freq&quot;, inv_freq)
+        self._set_cos_sin_cache(max_len)
+
+    def _set_cos_sin_cache(self, seq_len: int):
+        self.max_seq_len_cached = seq_len
+        t = torch.arange(seq_len, device=self.inv_freq.device, dtype=self.inv_freq.dtype)
+        freqs = torch.outer(t, self.inv_freq)          # (seq_len, dim/2): angle = pos * theta_i
+        emb = torch.cat([freqs, freqs], dim=-1)        # (seq_len, dim): dim i and i+dim/2 share an angle
+        self.register_buffer(&quot;cos_cached&quot;, emb.cos(), persistent=False)
+        self.register_buffer(&quot;sin_cached&quot;, emb.sin(), persistent=False)
+
+    def _rotate_half(self, x: torch.Tensor) -&gt; torch.Tensor:
+        x1, x2 = torch.chunk(x, 2, dim=-1)
+        return torch.cat([-x2, x1], dim=-1)            # (a, b) -&gt; (-b, a): a 90-degree turn
+
+    def forward(self, q: torch.Tensor, k: torch.Tensor, start_pos: int = 0):
+        &quot;&quot;&quot;q, k: (B, heads, T, dim). start_pos = how many tokens came before (KV cache).&quot;&quot;&quot;
+        seq_len = q.shape[2]
+        end = start_pos + seq_len
+        if end &gt; self.max_seq_len_cached:
+            self._set_cos_sin_cache(end)
+        cos = self.cos_cached[start_pos:end].view(1, 1, seq_len, self.dim)
+        sin = self.sin_cached[start_pos:end].view(1, 1, seq_len, self.dim)
+        q_embed = q * cos + self._rotate_half(q) * sin
+        k_embed = k * cos + self._rotate_half(k) * sin
+        return q_embed, k_embed</code></pre></div><div class="cb"><p class="lab">language_model.py · line 66</p><button class="copy" type="button">Copy</button><pre><code class="language-python">        elif config.pos_encoding_type == &quot;rope&quot;:
+            # One table shared by every layer; it rotates q/k inside attention (per head)
+            self.pos_encoding = RotaryPositionalEmbedding(dim=config.head_dim, max_len=config.max_seq_len)</code></pre></div><div class="cb"><p class="lab">attention.py · MultiHeadAttention.forward</p><button class="copy" type="button">Copy</button><pre><code class="language-python">    def forward(self, query, key, value, mask=None, rope=None):
+        Q = self._split_heads(self.q_proj(query))     # (B, h, T, d_head)
+        K = self._split_heads(self.k_proj(key))
+        V = self._split_heads(self.v_proj(value))
+        if rope is not None:                          # NEW: rotate q and k (never v) by position
+            Q, K = rope(Q, K)
+        attn_output, attention_weights = self.attention(Q, K, V, mask)
+        output = self.out_proj(self._combine_heads(attn_output))
+        return output, attention_weights</code></pre></div><div class="cb"><p class="lab">transformer.py · TransformerDecoderLayer.forward</p><button class="copy" type="button">Copy</button><pre><code class="language-python">    def forward(self, x, encoder_output=None, self_attn_mask=None, cross_attn_mask=None, rope=None):
+        # (cross-attention stubs removed: this decoder-only model never uses them)
+        if self_attn_mask is None:
+            self_attn_mask = create_causal_mask(x.size(1), x.device)
+
+        if self.norm_position == &quot;pre&quot;:
+            normed = self.norm1(x)
+            attn_output, _ = self.self_attention(normed, normed, normed, self_attn_mask, rope=rope)
+            x = x + self.dropout(attn_output)
+            x = x + self.dropout(self.ffn(self.norm3(x)))
+        else:  # post-norm
+            attn_output, _ = self.self_attention(x, x, x, self_attn_mask, rope=rope)
+            x = self.norm1(x + self.dropout(attn_output))
+            x = self.norm3(x + self.dropout(self.ffn(x)))
+        return x</code></pre></div><div class="cb"><p class="lab">language_model.py · forward</p><button class="copy" type="button">Copy</button><pre><code class="language-python">    def forward(self, input_ids, attention_mask=None, return_hidden_states=False):
+        batch_size, seq_len = input_ids.shape
+        x = self.token_embedding(input_ids)
+
+        if self.config.pos_encoding_type in [&quot;sinusoidal&quot;, &quot;learned&quot;]:
+            x = self.pos_encoding(x)                   # additive: position goes into x
+        rope = self.pos_encoding if self.config.pos_encoding_type == &quot;rope&quot; else None
+
+        causal_mask = create_causal_mask(seq_len, input_ids.device)
+        if attention_mask is not None:
+            mask = causal_mask * create_padding_mask(input_ids, self.config.pad_token_id)
+        else:
+            mask = causal_mask
+
+        hidden_states = [] if return_hidden_states else None
+        for layer in self.layers:
+            if return_hidden_states:
+                hidden_states.append(x)
+            x = layer(x, self_attn_mask=mask, rope=rope)   # rotary: position goes into q.k
+
+        x = self.final_norm(x)
+        logits = self.lm_head(x)
+        return logits, hidden_states</code></pre></div></details><h3>Check it</h3><div class="cb"><p class="lab">save the script below as check_04_rope.py in the repo root, then run</p><button class="copy" type="button">Copy</button><pre><code class="language-bash">python check_04_rope.py</code></pre></div><details><summary>check_04_rope.py</summary><div class="cb nolab"><button class="copy" type="button">Copy</button><pre><code class="language-python">import torch
+from src.components.positional import RotaryPositionalEmbedding
+from src.model.config import ModelConfig
+from src.model.language_model import TransformerLanguageModel
+
+torch.manual_seed(0)
+d = 64
+rope = RotaryPositionalEmbedding(d, max_len=512)
+q, k = torch.randn(d), torch.randn(d)
+
+def score(m, n):
+    &quot;&quot;&quot;q placed at position m, k at position n -&gt; rotated dot product&quot;&quot;&quot;
+    T = max(m, n) + 1
+    Q = q.expand(1, 1, T, d).clone(); K = k.expand(1, 1, T, d).clone()
+    Qr, Kr = rope(Q, K)
+    return (Qr[0, 0, m] @ Kr[0, 0, n]).item()
+
+for m, n in [(5, 2), (105, 102), (300, 297)]:
+    print(f&quot;q@{m:3d} . k@{n:3d} = {score(m, n):+.5f}&quot;)          # same offset 3 -&gt; same number
+assert abs(score(5, 2) - score(105, 102)) &lt; 1e-4 and abs(score(5, 2) - score(300, 297)) &lt; 1e-4
+print(&quot;different offset:&quot;, round(score(5, 1), 5))
+Qr, _ = rope(q.view(1, 1, 1, d), k.view(1, 1, 1, d))
+assert torch.allclose(Qr.flatten(), q), &quot;position 0 = no rotation&quot;
+assert torch.allclose(Qr.norm(), q.norm()), &quot;rotation keeps length&quot;
+
+cfg = ModelConfig(vocab_size=8192, d_model=384, num_layers=6, num_heads=6, d_ff=1536, pos_encoding_type=&quot;rope&quot;)
+logits, _ = TransformerLanguageModel(cfg)(torch.randint(0, 8192, (2, 16)))
+print(&quot;model with RoPE:&quot;, tuple(logits.shape))
+print(&quot;PASS&quot;)</code></pre></div></details><details class="out" open><summary>What it printed on the tested copy</summary><div class="cb nolab"><button class="copy" type="button">Copy</button><pre><code class="language-plaintext">q@  5 . k@  2 = -8.86664
+q@105 . k@102 = -8.86664
+q@300 . k@297 = -8.86664
+different offset: -7.32837
+model with RoPE: (2, 16, 8192)
+PASS</code></pre></div></details><div class="cmp"><div><b>Val loss</b>sinusoidal vs rope, same everything else</div><div><b>Long-context test</b>train at 256, evaluate loss on positions 256–511</div><div><b>Params</b>+0 (RoPE has no weights)</div></div></div></section><section class="band topic" id="t5" style="--c:#13a05a"><div><div class="thead"><div class="num">5</div><div><h2>GQA: share keys and values between heads</h2><div class="chips"><span class="chip t">2–3 h + retrain</span><span class="chip">attention.py · transformer.py · your YAML</span></div></div></div><p class="why">Every query head currently has its own K and V. GQA lets a group of query heads share one K/V head. Quality barely moves, but the KV cache (topic 6) shrinks by the group size. Qwen2.5-0.5B: 14 query heads share just 2 KV heads.</p><div class="g2"><figure class="fig"><div class="sv"><svg viewBox="0 0 540 240"><text x="10" y="52" fill="#d5dae4" font-size="13" font-weight="700">MHA</text><rect x="80" y="30" width="30" height="26" rx="4" fill="#13a05a"/><text x="95" y="48" fill="#0b0d11" font-size="12" text-anchor="middle" font-weight="700">q0</text><rect x="118" y="30" width="30" height="26" rx="4" fill="#13a05a"/><text x="133" y="48" fill="#0b0d11" font-size="12" text-anchor="middle" font-weight="700">q1</text><rect x="156" y="30" width="30" height="26" rx="4" fill="#13a05a"/><text x="171" y="48" fill="#0b0d11" font-size="12" text-anchor="middle" font-weight="700">q2</text><rect x="194" y="30" width="30" height="26" rx="4" fill="#13a05a"/><text x="209" y="48" fill="#0b0d11" font-size="12" text-anchor="middle" font-weight="700">q3</text><rect x="232" y="30" width="30" height="26" rx="4" fill="#13a05a"/><text x="247" y="48" fill="#0b0d11" font-size="12" text-anchor="middle" font-weight="700">q4</text><rect x="270" y="30" width="30" height="26" rx="4" fill="#13a05a"/><text x="285" y="48" fill="#0b0d11" font-size="12" text-anchor="middle" font-weight="700">q5</text><rect x="80.0" y="70" width="30" height="22" rx="4" fill="#6fa8ff"/><text x="95.0" y="85" fill="#0b0d11" font-size="11" text-anchor="middle" font-weight="700">kv0</text><line x1="95" y1="56" x2="95.0" y2="70" stroke="#596273"/><rect x="118.0" y="70" width="30" height="22" rx="4" fill="#6fa8ff"/><text x="133.0" y="85" fill="#0b0d11" font-size="11" text-anchor="middle" font-weight="700">kv1</text><line x1="133" y1="56" x2="133.0" y2="70" stroke="#596273"/><rect x="156.0" y="70" width="30" height="22" rx="4" fill="#6fa8ff"/><text x="171.0" y="85" fill="#0b0d11" font-size="11" text-anchor="middle" font-weight="700">kv2</text><line x1="171" y1="56" x2="171.0" y2="70" stroke="#596273"/><rect x="194.0" y="70" width="30" height="22" rx="4" fill="#6fa8ff"/><text x="209.0" y="85" fill="#0b0d11" font-size="11" text-anchor="middle" font-weight="700">kv3</text><line x1="209" y1="56" x2="209.0" y2="70" stroke="#596273"/><rect x="232.0" y="70" width="30" height="22" rx="4" fill="#6fa8ff"/><text x="247.0" y="85" fill="#0b0d11" font-size="11" text-anchor="middle" font-weight="700">kv4</text><line x1="247" y1="56" x2="247.0" y2="70" stroke="#596273"/><rect x="270.0" y="70" width="30" height="22" rx="4" fill="#6fa8ff"/><text x="285.0" y="85" fill="#0b0d11" font-size="11" text-anchor="middle" font-weight="700">kv5</text><line x1="285" y1="56" x2="285.0" y2="70" stroke="#596273"/><text x="320" y="60" fill="#a0a8b8" font-size="12">K,V cache: 768 numbers / token / layer</text><text x="10" y="124" fill="#d5dae4" font-size="13" font-weight="700">GQA</text><rect x="80" y="102" width="30" height="26" rx="4" fill="#13a05a"/><text x="95" y="120" fill="#0b0d11" font-size="12" text-anchor="middle" font-weight="700">q0</text><rect x="118" y="102" width="30" height="26" rx="4" fill="#13a05a"/><text x="133" y="120" fill="#0b0d11" font-size="12" text-anchor="middle" font-weight="700">q1</text><rect x="156" y="102" width="30" height="26" rx="4" fill="#13a05a"/><text x="171" y="120" fill="#0b0d11" font-size="12" text-anchor="middle" font-weight="700">q2</text><rect x="194" y="102" width="30" height="26" rx="4" fill="#13a05a"/><text x="209" y="120" fill="#0b0d11" font-size="12" text-anchor="middle" font-weight="700">q3</text><rect x="232" y="102" width="30" height="26" rx="4" fill="#13a05a"/><text x="247" y="120" fill="#0b0d11" font-size="12" text-anchor="middle" font-weight="700">q4</text><rect x="270" y="102" width="30" height="26" rx="4" fill="#13a05a"/><text x="285" y="120" fill="#0b0d11" font-size="12" text-anchor="middle" font-weight="700">q5</text><rect x="118.0" y="142" width="30" height="22" rx="4" fill="#6fa8ff"/><text x="133.0" y="157" fill="#0b0d11" font-size="11" text-anchor="middle" font-weight="700">kv0</text><line x1="95" y1="128" x2="133.0" y2="142" stroke="#596273"/><line x1="133" y1="128" x2="133.0" y2="142" stroke="#596273"/><line x1="171" y1="128" x2="133.0" y2="142" stroke="#596273"/><rect x="232.0" y="142" width="30" height="22" rx="4" fill="#6fa8ff"/><text x="247.0" y="157" fill="#0b0d11" font-size="11" text-anchor="middle" font-weight="700">kv1</text><line x1="209" y1="128" x2="247.0" y2="142" stroke="#596273"/><line x1="247" y1="128" x2="247.0" y2="142" stroke="#596273"/><line x1="285" y1="128" x2="247.0" y2="142" stroke="#596273"/><text x="320" y="132" fill="#a0a8b8" font-size="12">K,V cache: 256: 3× smaller</text><text x="10" y="196" fill="#d5dae4" font-size="13" font-weight="700">MQA</text><rect x="80" y="174" width="30" height="26" rx="4" fill="#13a05a"/><text x="95" y="192" fill="#0b0d11" font-size="12" text-anchor="middle" font-weight="700">q0</text><rect x="118" y="174" width="30" height="26" rx="4" fill="#13a05a"/><text x="133" y="192" fill="#0b0d11" font-size="12" text-anchor="middle" font-weight="700">q1</text><rect x="156" y="174" width="30" height="26" rx="4" fill="#13a05a"/><text x="171" y="192" fill="#0b0d11" font-size="12" text-anchor="middle" font-weight="700">q2</text><rect x="194" y="174" width="30" height="26" rx="4" fill="#13a05a"/><text x="209" y="192" fill="#0b0d11" font-size="12" text-anchor="middle" font-weight="700">q3</text><rect x="232" y="174" width="30" height="26" rx="4" fill="#13a05a"/><text x="247" y="192" fill="#0b0d11" font-size="12" text-anchor="middle" font-weight="700">q4</text><rect x="270" y="174" width="30" height="26" rx="4" fill="#13a05a"/><text x="285" y="192" fill="#0b0d11" font-size="12" text-anchor="middle" font-weight="700">q5</text><rect x="175.0" y="214" width="30" height="22" rx="4" fill="#6fa8ff"/><text x="190.0" y="229" fill="#0b0d11" font-size="11" text-anchor="middle" font-weight="700">kv0</text><line x1="95" y1="200" x2="190.0" y2="214" stroke="#596273"/><line x1="133" y1="200" x2="190.0" y2="214" stroke="#596273"/><line x1="171" y1="200" x2="190.0" y2="214" stroke="#596273"/><line x1="209" y1="200" x2="190.0" y2="214" stroke="#596273"/><line x1="247" y1="200" x2="190.0" y2="214" stroke="#596273"/><line x1="285" y1="200" x2="190.0" y2="214" stroke="#596273"/><text x="320" y="204" fill="#a0a8b8" font-size="12">K,V cache: 128: 6× smaller</text><text x="10" y="232" fill="#a0a8b8" font-size="12">6 query heads, d_head 64 (your d_model 384). Queries stay; K/V heads are shared.</text></svg></div><figcaption>Same 6 query heads; only the number of K/V heads changes.</figcaption></figure><div class="math">
+<p>Your config: d = 384, h = 6 query heads, d<sub>head</sub> = 64. With h<sub>kv</sub> K/V heads, group size g = h / h<sub>kv</sub>.</p>
+<p>K/V projections: d × (h<sub>kv</sub>·d<sub>head</sub>) instead of d × d. Measured attention params:</p>
+<table class="nums"><tr><th>h_kv</th><th>6 (MHA)</th><th>3</th><th>2</th><th>1 (MQA)</th></tr>
+<tr><td>params</td><td>591,360</td><td>443,520</td><td>394,240</td><td>344,960</td></tr></table>
+<p>Cache per token per layer: 2 · h<sub>kv</sub> · d<sub>head</sub> numbers = 768 (MHA) → 256 (h<sub>kv</sub> = 2).</p>
+<p>Query head j uses KV head ⌊j / g⌋. With g = 3: heads 0, 1, 2 → kv0 and 3, 4, 5 → kv1. <code>_repeat_kv</code> makes that explicit by copying (or viewing) each KV head g times.</p>
+<p>Sanity anchor: h<sub>kv</sub> = h must be <i>exactly</i> MHA. The check loads MHA's weights into GQA and compares outputs.</p></div></div><h3>Learn from</h3><ul class="links"><li><span class="tag paper">Paper</span><a href="https://arxiv.org/abs/2305.13245">Ainslie et al. 2023: GQA</a> <span class="mut">Figure 2 is the picture above; section 2 also shows how to turn an MHA checkpoint into GQA by mean-pooling heads.</span></li><li><span class="tag paper">Paper</span><a href="https://arxiv.org/abs/1911.02150">Shazeer 2019: Fast Transformer Decoding (MQA)</a> <span class="mut">The h_kv = 1 extreme and the memory-bandwidth argument for it.</span></li><li><span class="tag code">Code</span><a href="https://github.com/rasbt/LLMs-from-scratch/tree/main/ch04/04_gqa">Raschka: GQA bonus</a> <span class="mut">MHA → GQA side by side, plus a KV-memory calculator.</span></li><li><span class="tag code">Code</span><a href="https://github.com/huggingface/transformers/blob/main/src/transformers/models/llama/modeling_llama.py">HF Llama: repeat_kv</a> <span class="mut">The 8-line production version of your <code>_repeat_kv</code>.</span></li></ul><h3>Build it in your repo</h3><ol class="where"><li><code>src/components/attention.py</code>, <code>GroupedQueryAttention</code>: <code>__init__</code> lines 270–282, <code>_repeat_kv</code> line 328, <code>forward</code> lines 359–380. Give <code>forward</code> the same <code>rope=None</code> argument as MHA.</li><li><code>src/components/transformer.py</code> line 221: build it.</li><li>YAML: <code>attention_type: "gqa"</code>, <code>num_kv_heads: 2</code>. <code>config.py</code> already validates divisibility (lines 93–99).</li></ol><div class="cb"><p class="lab">skeleton: fill the TODOs</p><button class="copy" type="button">Copy</button><pre><code class="language-python">        # __init__ (lines 270-282)
+        self.q_proj = ...    # TODO: d_model -&gt; num_heads * head_dim
+        self.k_proj = ...    # TODO: d_model -&gt; num_kv_heads * head_dim
+        self.v_proj = ...    # TODO
+        self.out_proj = ...  # TODO
+
+    def _repeat_kv(self, x):                 # (B, h_kv, T, d) -&gt; (B, h_q, T, d)
+        if self.num_queries_per_kv == 1:
+            return x
+        ...                                  # TODO: KV head j must serve query heads j*g .. j*g+g-1
+                                             #       (unsqueeze + expand + reshape, or repeat_interleave)
+
+    def forward(self, query, key, value, mask=None, rope=None):
+        Q = ...   # TODO: project, split into self.num_heads
+        K = ...   # TODO: project, split into self.num_kv_heads
+        V = ...
+        ...       # TODO: RoPE (same as MHA: it works per head)
+        ...       # TODO: repeat K and V up to num_heads
+        ...       # TODO: self.attention, _combine_heads, out_proj
+        return output, attention_weights
+
+# src/components/transformer.py line 221:
+            self.self_attention = ...  # TODO
+# YAML:  attention_type: &quot;gqa&quot;   num_kv_heads: 2</code></pre></div><details><summary>Hint</summary><p><code>x.unsqueeze(2).expand(b, h_kv, g, t, d).reshape(b, h_kv*g, t, d)</code>. <code>expand</code> is free (a view); <code>reshape</code> then copies. The order of the two middle dims decides which query heads share: (h_kv, g) gives groups of consecutive heads, the convention HF uses. Apply RoPE before repeating: fewer heads to rotate.</p></details><details class="sol"><summary>Full solution (tested against your repo)</summary><div class="cb"><p class="lab">attention.py · GroupedQueryAttention</p><button class="copy" type="button">Copy</button><pre><code class="language-python">class GroupedQueryAttention(nn.Module):
+    &quot;&quot;&quot;GQA: num_heads query heads share num_kv_heads K/V heads (groups of num_heads // num_kv_heads).&quot;&quot;&quot;
+
+    def __init__(self, d_model: int, num_heads: int, num_kv_heads: int, dropout: float = 0.1):
+        super().__init__()
+        assert d_model % num_heads == 0, &quot;d_model must be divisible by num_heads&quot;
+        assert num_heads % num_kv_heads == 0, &quot;num_heads must be divisible by num_kv_heads&quot;
+        self.d_model = d_model
+        self.num_heads = num_heads
+        self.num_kv_heads = num_kv_heads
+        self.head_dim = d_model // num_heads
+        self.num_queries_per_kv = num_heads // num_kv_heads
+
+        self.q_proj = nn.Linear(d_model, d_model)                          # h_q  * d_head
+        self.k_proj = nn.Linear(d_model, num_kv_heads * self.head_dim)     # h_kv * d_head  (smaller)
+        self.v_proj = nn.Linear(d_model, num_kv_heads * self.head_dim)
+        self.out_proj = nn.Linear(d_model, d_model)
+        self.attention = ScaledDotProductAttention(dropout)
+        self.dropout = nn.Dropout(dropout)
+
+    def _split_heads(self, x, num_heads):
+        b, t, _ = x.size()
+        return x.view(b, t, num_heads, self.head_dim).transpose(1, 2)
+
+    def _repeat_kv(self, x):
+        &quot;&quot;&quot;(B, h_kv, T, d) -&gt; (B, h_q, T, d): KV head j serves query heads j*g .. j*g+g-1.&quot;&quot;&quot;
+        if self.num_queries_per_kv == 1:
+            return x
+        b, h_kv, t, d = x.size()
+        x = x.unsqueeze(2).expand(b, h_kv, self.num_queries_per_kv, t, d)   # a view: no copy yet
+        return x.reshape(b, h_kv * self.num_queries_per_kv, t, d)
+
+    def _combine_heads(self, x):
+        b, h, t, d = x.size()
+        return x.transpose(1, 2).contiguous().view(b, t, self.d_model)
+
+    def forward(self, query, key, value, mask=None, rope=None):
+        Q = self._split_heads(self.q_proj(query), self.num_heads)       # (B, h_q,  T, d)
+        K = self._split_heads(self.k_proj(key), self.num_kv_heads)      # (B, h_kv, T, d)
+        V = self._split_heads(self.v_proj(value), self.num_kv_heads)
+        if rope is not None:
+            Q, K = rope(Q, K)            # RoPE works per head, so h_q != h_kv is fine
+        K = self._repeat_kv(K)           # (B, h_q, T, d)
+        V = self._repeat_kv(V)
+        attn_output, attention_weights = self.attention(Q, K, V, mask)
+        output = self.out_proj(self._combine_heads(attn_output))
+        return output, attention_weights</code></pre></div><div class="cb"><p class="lab">transformer.py · line 218–221</p><button class="copy" type="button">Copy</button><pre><code class="language-python">        elif attention_type == &quot;gqa&quot;:
+            if num_kv_heads is None:
+                num_kv_heads = num_heads // 2
+            self.self_attention = GroupedQueryAttention(d_model, num_heads, num_kv_heads, dropout)</code></pre></div></details><h3>Check it</h3><div class="cb"><p class="lab">save the script below as check_05_gqa.py in the repo root, then run</p><button class="copy" type="button">Copy</button><pre><code class="language-bash">python check_05_gqa.py</code></pre></div><details><summary>check_05_gqa.py</summary><div class="cb nolab"><button class="copy" type="button">Copy</button><pre><code class="language-python">import torch
+from src.components.attention import MultiHeadAttention, GroupedQueryAttention, create_causal_mask
+
+torch.manual_seed(0)
+d, h = 384, 6
+count = lambda m: sum(p.numel() for p in m.parameters())
+mha = MultiHeadAttention(d, h, dropout=0.0)
+for kv in (6, 3, 2, 1):
+    print(f&quot;h_kv={kv}: attention params {count(GroupedQueryAttention(d, h, kv, 0.0)):,}  (MHA {count(mha):,})&quot;)
+
+# 1) h_kv == h must be exactly MHA
+gqa = GroupedQueryAttention(d, h, h, dropout=0.0)
+gqa.load_state_dict(mha.state_dict())
+x = torch.randn(2, 10, d); mask = create_causal_mask(10, x.device)
+assert torch.allclose(gqa(x, x, x, mask)[0], mha(x, x, x, mask)[0], atol=1e-6)
+
+# 2) with h_kv=2, query heads 0,1,2 share KV head 0 and heads 3,4,5 share KV head 1
+g = GroupedQueryAttention(d, h, 2, dropout=0.0)
+K = g._repeat_kv(g._split_heads(g.k_proj(x), 2))
+assert torch.equal(K[:, 0], K[:, 1]) and torch.equal(K[:, 1], K[:, 2]) and not torch.equal(K[:, 2], K[:, 3])
+print(&quot;output&quot;, tuple(g(x, x, x, mask)[0].shape))
+print(&quot;PASS&quot;)</code></pre></div></details><details class="out" open><summary>What it printed on the tested copy</summary><div class="cb nolab"><button class="copy" type="button">Copy</button><pre><code class="language-plaintext">h_kv=6: attention params 591,360  (MHA 591,360)
+h_kv=3: attention params 443,520  (MHA 591,360)
+h_kv=2: attention params 394,240  (MHA 591,360)
+h_kv=1: attention params 344,960  (MHA 591,360)
+output (2, 10, 384)
+PASS</code></pre></div></details><div class="cmp"><div><b>Val loss</b>h_kv = 6, 3, 2, 1 at the same steps</div><div><b>KV cache MB</b>after topic 6: should drop 3× at h_kv = 2</div><div><b>Params</b>−197,120 per layer at h_kv = 2</div></div></div></section><section class="band topic" id="t6" style="--c:#f39c34"><div><div class="thead"><div class="num">6</div><div><h2>KV cache: stop recomputing the past</h2><div class="chips"><span class="chip t">4–6 h</span><span class="chip">attention.py · transformer.py · positional.py · language_model.py</span></div></div></div><p class="why"><code>generate</code> (line 251) runs the whole sequence through every layer for every new token. Because of the causal mask, old tokens' K and V never change. Store them, and each step feeds only the newest token. This is the change that makes RL rollouts (topic 8) affordable.</p><div class="g2"><figure class="fig"><div class="sv"><svg viewBox="0 0 540 230"><text x="20" y="20" fill="#d5dae4" font-size="13">no cache: step 6 recomputes all</text><rect x="20" y="34" width="21" height="21" rx="3" fill="#f39c34"/><rect x="44" y="34" width="21" height="21" rx="3" fill="#14171d"/><rect x="68" y="34" width="21" height="21" rx="3" fill="#14171d"/><rect x="92" y="34" width="21" height="21" rx="3" fill="#14171d"/><rect x="116" y="34" width="21" height="21" rx="3" fill="#14171d"/><rect x="140" y="34" width="21" height="21" rx="3" fill="#14171d"/><rect x="20" y="58" width="21" height="21" rx="3" fill="#f39c34"/><rect x="44" y="58" width="21" height="21" rx="3" fill="#f39c34"/><rect x="68" y="58" width="21" height="21" rx="3" fill="#14171d"/><rect x="92" y="58" width="21" height="21" rx="3" fill="#14171d"/><rect x="116" y="58" width="21" height="21" rx="3" fill="#14171d"/><rect x="140" y="58" width="21" height="21" rx="3" fill="#14171d"/><rect x="20" y="82" width="21" height="21" rx="3" fill="#f39c34"/><rect x="44" y="82" width="21" height="21" rx="3" fill="#f39c34"/><rect x="68" y="82" width="21" height="21" rx="3" fill="#f39c34"/><rect x="92" y="82" width="21" height="21" rx="3" fill="#14171d"/><rect x="116" y="82" width="21" height="21" rx="3" fill="#14171d"/><rect x="140" y="82" width="21" height="21" rx="3" fill="#14171d"/><rect x="20" y="106" width="21" height="21" rx="3" fill="#f39c34"/><rect x="44" y="106" width="21" height="21" rx="3" fill="#f39c34"/><rect x="68" y="106" width="21" height="21" rx="3" fill="#f39c34"/><rect x="92" y="106" width="21" height="21" rx="3" fill="#f39c34"/><rect x="116" y="106" width="21" height="21" rx="3" fill="#14171d"/><rect x="140" y="106" width="21" height="21" rx="3" fill="#14171d"/><rect x="20" y="130" width="21" height="21" rx="3" fill="#f39c34"/><rect x="44" y="130" width="21" height="21" rx="3" fill="#f39c34"/><rect x="68" y="130" width="21" height="21" rx="3" fill="#f39c34"/><rect x="92" y="130" width="21" height="21" rx="3" fill="#f39c34"/><rect x="116" y="130" width="21" height="21" rx="3" fill="#f39c34"/><rect x="140" y="130" width="21" height="21" rx="3" fill="#14171d"/><rect x="20" y="154" width="21" height="21" rx="3" fill="#f39c34"/><rect x="44" y="154" width="21" height="21" rx="3" fill="#f39c34"/><rect x="68" y="154" width="21" height="21" rx="3" fill="#f39c34"/><rect x="92" y="154" width="21" height="21" rx="3" fill="#f39c34"/><rect x="116" y="154" width="21" height="21" rx="3" fill="#f39c34"/><rect x="140" y="154" width="21" height="21" rx="3" fill="#f39c34"/><text x="290" y="20" fill="#d5dae4" font-size="13">cache: step 6 computes one row</text><rect x="290" y="34" width="21" height="21" rx="3" fill="#2c323e"/><rect x="314" y="34" width="21" height="21" rx="3" fill="#14171d"/><rect x="338" y="34" width="21" height="21" rx="3" fill="#14171d"/><rect x="362" y="34" width="21" height="21" rx="3" fill="#14171d"/><rect x="386" y="34" width="21" height="21" rx="3" fill="#14171d"/><rect x="410" y="34" width="21" height="21" rx="3" fill="#14171d"/><rect x="290" y="58" width="21" height="21" rx="3" fill="#2c323e"/><rect x="314" y="58" width="21" height="21" rx="3" fill="#2c323e"/><rect x="338" y="58" width="21" height="21" rx="3" fill="#14171d"/><rect x="362" y="58" width="21" height="21" rx="3" fill="#14171d"/><rect x="386" y="58" width="21" height="21" rx="3" fill="#14171d"/><rect x="410" y="58" width="21" height="21" rx="3" fill="#14171d"/><rect x="290" y="82" width="21" height="21" rx="3" fill="#2c323e"/><rect x="314" y="82" width="21" height="21" rx="3" fill="#2c323e"/><rect x="338" y="82" width="21" height="21" rx="3" fill="#2c323e"/><rect x="362" y="82" width="21" height="21" rx="3" fill="#14171d"/><rect x="386" y="82" width="21" height="21" rx="3" fill="#14171d"/><rect x="410" y="82" width="21" height="21" rx="3" fill="#14171d"/><rect x="290" y="106" width="21" height="21" rx="3" fill="#2c323e"/><rect x="314" y="106" width="21" height="21" rx="3" fill="#2c323e"/><rect x="338" y="106" width="21" height="21" rx="3" fill="#2c323e"/><rect x="362" y="106" width="21" height="21" rx="3" fill="#2c323e"/><rect x="386" y="106" width="21" height="21" rx="3" fill="#14171d"/><rect x="410" y="106" width="21" height="21" rx="3" fill="#14171d"/><rect x="290" y="130" width="21" height="21" rx="3" fill="#2c323e"/><rect x="314" y="130" width="21" height="21" rx="3" fill="#2c323e"/><rect x="338" y="130" width="21" height="21" rx="3" fill="#2c323e"/><rect x="362" y="130" width="21" height="21" rx="3" fill="#2c323e"/><rect x="386" y="130" width="21" height="21" rx="3" fill="#2c323e"/><rect x="410" y="130" width="21" height="21" rx="3" fill="#14171d"/><rect x="290" y="154" width="21" height="21" rx="3" fill="#f39c34"/><rect x="314" y="154" width="21" height="21" rx="3" fill="#f39c34"/><rect x="338" y="154" width="21" height="21" rx="3" fill="#f39c34"/><rect x="362" y="154" width="21" height="21" rx="3" fill="#f39c34"/><rect x="386" y="154" width="21" height="21" rx="3" fill="#f39c34"/><rect x="410" y="154" width="21" height="21" rx="3" fill="#f39c34"/><text x="20" y="200" fill="#a0a8b8" font-size="12">rows = queries, columns = keys</text><text x="20" y="218" fill="#a0a8b8" font-size="12">Old rows never change (causal mask), so their K and V can be stored.</text></svg></div><figcaption>Step 6 of generation. Gray = read from the cache, orange = computed now.</figcaption></figure><div class="math">
+<p>Prompt P tokens, N new tokens. Token-positions pushed through the stack:</p>
+$$\text{no cache: } \sum_{t=1}^{N}(P+t) \approx NP + \tfrac{N^2}{2}$$
+$$\text{cache: } P + N$$
+<p>P = 32, N = 200: 26,500 vs 232. On CPU the measured wall-clock gain is 5.6× (small matmuls are overhead-bound); on your GPU, longer outputs gain more.</p>
+<p>Memory: 2 (K, V) · L · h<sub>kv</sub> · d<sub>head</sub> · T · bytes</p>
+<table class="nums"><tr><th>model</th><th>L</th><th>h_kv</th><th>T</th><th>cache</th></tr>
+<tr><td>yours, fp32</td><td>6</td><td>6</td><td>512</td><td>9.4 MB</td></tr>
+<tr><td>Qwen2.5-0.5B, fp16</td><td>24</td><td>2</td><td>4,096</td><td>50 MB</td></tr>
+<tr><td>same, if it were MHA</td><td>24</td><td>14</td><td>4,096</td><td>352 MB</td></tr></table>
+<p>The classic bug: with a cache, the new token is at position P + t, not 0. Sinusoidal must slice <code>pe[start_pos : start_pos+1]</code>; RoPE must rotate by <code>start_pos</code>; the causal mask becomes 1 × (past + 1).</p>
+<p>Your max_seq_len is 512 and positions are absolute, so when the cache is full the simple fix is to re-encode the last 512 tokens (what the no-cache path's crop does).</p></div></div><h3>Learn from</h3><ul class="links"><li><span class="tag blog">Read</span><a href="https://magazine.sebastianraschka.com/p/coding-the-kv-cache-in-llms">Raschka: Understanding and coding the KV cache from scratch</a> <span class="mut">Exactly this exercise on a GPT-style model, with timing and pitfalls.</span></li><li><span class="tag code">Code</span><a href="https://github.com/rasbt/LLMs-from-scratch/tree/main/ch04/03_kv-cache">LLMs-from-scratch: KV cache code</a> <span class="mut">The runnable companion; compare its attention <code>forward</code> to yours.</span></li><li><span class="tag paper">Paper</span><a href="https://arxiv.org/abs/1911.02150">Shazeer 2019, section 2</a> <span class="mut">Why incremental decoding is memory-bandwidth bound, which motivates both the cache and GQA.</span></li></ul><h3>Build it in your repo</h3><ol class="where"><li><code>attention.py</code>: <code>create_causal_mask</code> (lines 386–406) gets <code>past_len</code>; <code>MultiHeadAttention.forward</code> and <code>GroupedQueryAttention.forward</code> get <code>start_pos, past_kv, use_cache</code>.</li><li><code>transformer.py</code>: <code>TransformerDecoderLayer.forward</code> (line 252) passes them through and returns <code>(x, present)</code> when <code>use_cache</code>.</li><li><code>positional.py</code>: <code>SinusoidalPositionalEncoding.forward</code> (lines 78–93) gets <code>start_pos</code>.</li><li><code>language_model.py</code>: <code>forward</code> (135–216) takes <code>past_kvs</code> and returns presents; <code>generate</code> (218–296) uses them. <code>standalone_inference.py</code> calls <code>model.generate</code>, so it speeds up with no change, and it already reports <code>seconds_per_generated_token</code>.</li><li>Contract kept: without <code>use_cache</code> every function returns what it did before, so <code>Trainer</code> and the 37 repo tests are untouched.</li></ol><div class="cb"><p class="lab">skeleton: fill the TODOs</p><button class="copy" type="button">Copy</button><pre><code class="language-python"># 1) attention.py: create_causal_mask(seq_len, device, past_len=0) -&gt; (1, 1, seq_len, past_len+seq_len)
+    mask = ...   # TODO: torch.tril(..., diagonal=?)   new token i may see cache + new tokens &lt;= i
+
+# 2) attention.py: MultiHeadAttention.forward(..., start_pos=0, past_kv=None, use_cache=False)
+        if rope is not None:
+            Q, K = rope(Q, K, start_pos)
+        if past_kv is not None:
+            K = ...   # TODO: glue cached keys in front (which dim is time?)
+            V = ...
+        ...           # TODO: attention as before
+        if use_cache:
+            return output, attention_weights, ...   # TODO: what must the next step receive?
+        return output, attention_weights
+#    (GroupedQueryAttention: same, but cache K, V BEFORE _repeat_kv. Why?)
+
+# 3) transformer.py: TransformerDecoderLayer.forward(..., rope, start_pos, past_kv, use_cache)
+#    pass them through; if use_cache: return x, present
+
+# 4) positional.py: SinusoidalPositionalEncoding.forward(x, start_pos=0)
+        x = x + self.pe[:, ...]   # TODO: the classic bug lives here
+
+# 5) language_model.py: forward(..., past_kvs=None, use_cache=False)
+        past_len = ...            # TODO: read it off past_kvs[0][0]
+        ...                       # TODO: pos-encoding at start_pos=past_len, mask with past_len,
+        ...                       #       give layer i past_kvs[i], collect presents
+        if use_cache:
+            return logits, hidden_states, presents
+
+# 6) language_model.py: generate(..., use_cache=True)
+            for _ in range(max_new_tokens):
+                if past is None:
+                    inp = ...     # TODO: step 1 feeds what?
+                else:
+                    inp = ...     # TODO: later steps feed what?
+                logits, _, past = self(inp, past_kvs=past, use_cache=True)
+                ...               # TODO: what happens when the cache reaches max_seq_len (512)?</code></pre></div><details><summary>Hint</summary><p>Time is dim 2 of (B, h, T, d): <code>torch.cat([past_k, K], dim=2)</code>. Mask: <code>torch.tril(torch.ones(T, past+T), diagonal=past)</code>. <code>past_len = past_kvs[0][0].size(2)</code>. In <code>generate</code>: step 1 feeds the (cropped) prompt, later steps feed <code>generated[:, -1:]</code>. For GQA, cache the h<sub>kv</sub> heads and repeat after reading: caching the repeated tensor throws away the whole saving.</p></details><details class="sol"><summary>Full solution (tested against your repo)</summary><div class="cb"><p class="lab">attention.py · create_causal_mask</p><button class="copy" type="button">Copy</button><pre><code class="language-python">def create_causal_mask(seq_len: int, device: torch.device, past_len: int = 0) -&gt; torch.Tensor:
+    &quot;&quot;&quot;(1, 1, seq_len, past_len + seq_len). New token i sits at absolute position past_len + i,
+    so it may see every cached position plus new positions &lt;= i.&quot;&quot;&quot;
+    mask = torch.tril(torch.ones((seq_len, past_len + seq_len), device=device), diagonal=past_len)
+    return mask.view(1, 1, seq_len, past_len + seq_len)</code></pre></div><div class="cb"><p class="lab">attention.py · MultiHeadAttention.forward</p><button class="copy" type="button">Copy</button><pre><code class="language-python">    def forward(self, query, key, value, mask=None, rope=None, start_pos=0,
+                past_kv=None, use_cache=False):
+        Q = self._split_heads(self.q_proj(query))     # (B, h, T_new, d_head)  T_new = 1 after step 1
+        K = self._split_heads(self.k_proj(key))
+        V = self._split_heads(self.v_proj(value))
+        if rope is not None:
+            Q, K = rope(Q, K, start_pos)              # rotate by ABSOLUTE positions start_pos ..
+        if past_kv is not None:                       # NEW: prepend everything computed before
+            K = torch.cat([past_kv[0], K], dim=2)     # (B, h, T_past + T_new, d_head)
+            V = torch.cat([past_kv[1], V], dim=2)
+        attn_output, attention_weights = self.attention(Q, K, V, mask)
+        output = self.out_proj(self._combine_heads(attn_output))
+        if use_cache:
+            return output, attention_weights, (K, V)  # present = the grown cache for this layer
+        return output, attention_weights</code></pre></div><div class="cb"><p class="lab">attention.py · GroupedQueryAttention.forward</p><button class="copy" type="button">Copy</button><pre><code class="language-python">    def forward(self, query, key, value, mask=None, rope=None, start_pos=0,
+                past_kv=None, use_cache=False):
+        Q = self._split_heads(self.q_proj(query), self.num_heads)
+        K = self._split_heads(self.k_proj(key), self.num_kv_heads)
+        V = self._split_heads(self.v_proj(value), self.num_kv_heads)
+        if rope is not None:
+            Q, K = rope(Q, K, start_pos)
+        if past_kv is not None:
+            K = torch.cat([past_kv[0], K], dim=2)
+            V = torch.cat([past_kv[1], V], dim=2)
+        present = (K, V)                 # cache the h_kv heads, BEFORE repeating: that&#x27;s GQA&#x27;s saving
+        attn_output, attention_weights = self.attention(Q, self._repeat_kv(K), self._repeat_kv(V), mask)
+        output = self.out_proj(self._combine_heads(attn_output))
+        if use_cache:
+            return output, attention_weights, present
+        return output, attention_weights</code></pre></div><div class="cb"><p class="lab">transformer.py · TransformerDecoderLayer.forward</p><button class="copy" type="button">Copy</button><pre><code class="language-python">    def forward(self, x, encoder_output=None, self_attn_mask=None, cross_attn_mask=None,
+                rope=None, start_pos=0, past_kv=None, use_cache=False):
+        if self_attn_mask is None:
+            self_attn_mask = create_causal_mask(x.size(1), x.device)
+        cache_args = dict(rope=rope, start_pos=start_pos, past_kv=past_kv, use_cache=use_cache)
+
+        if self.norm_position == &quot;pre&quot;:
+            normed = self.norm1(x)
+            attn = self.self_attention(normed, normed, normed, self_attn_mask, **cache_args)
+            x = x + self.dropout(attn[0])
+            x = x + self.dropout(self.ffn(self.norm3(x)))
+        else:  # post-norm
+            attn = self.self_attention(x, x, x, self_attn_mask, **cache_args)
+            x = self.norm1(x + self.dropout(attn[0]))
+            x = self.norm3(x + self.dropout(self.ffn(x)))
+
+        if use_cache:
+            return x, attn[2]          # attn = (output, weights, present)
+        return x</code></pre></div><div class="cb"><p class="lab">positional.py · SinusoidalPositionalEncoding.forward</p><button class="copy" type="button">Copy</button><pre><code class="language-python">    def forward(self, x: torch.Tensor, start_pos: int = 0) -&gt; torch.Tensor:
+        # with a KV cache the new token is at position start_pos, not 0
+        x = x + self.pe[:, start_pos:start_pos + x.size(1)]
+        return self.dropout(x)</code></pre></div><div class="cb"><p class="lab">language_model.py · forward</p><button class="copy" type="button">Copy</button><pre><code class="language-python">    def forward(self, input_ids, attention_mask=None, return_hidden_states=False,
+                past_kvs=None, use_cache=False):
+        batch_size, seq_len = input_ids.shape
+        past_len = 0 if past_kvs is None else past_kvs[0][0].size(2)   # tokens already cached
+
+        x = self.token_embedding(input_ids)
+        if self.config.pos_encoding_type == &quot;sinusoidal&quot;:
+            x = self.pos_encoding(x, start_pos=past_len)   # THE classic bug: not position 0
+        elif self.config.pos_encoding_type == &quot;learned&quot;:
+            x = self.pos_encoding(x)
+        rope = self.pos_encoding if self.config.pos_encoding_type == &quot;rope&quot; else None
+
+        mask = create_causal_mask(seq_len, input_ids.device, past_len=past_len)
+        if attention_mask is not None:
+            assert past_len == 0, &quot;padding + KV cache not supported in this simple version&quot;
+            mask = mask * create_padding_mask(input_ids, self.config.pad_token_id)
+
+        hidden_states = [] if return_hidden_states else None
+        presents = [] if use_cache else None
+        for i, layer in enumerate(self.layers):
+            if return_hidden_states:
+                hidden_states.append(x)
+            out = layer(x, self_attn_mask=mask, rope=rope, start_pos=past_len,
+                        past_kv=None if past_kvs is None else past_kvs[i], use_cache=use_cache)
+            if use_cache:
+                x, present = out
+                presents.append(present)
+            else:
+                x = out
+
+        logits = self.lm_head(self.final_norm(x))
+        if use_cache:
+            return logits, hidden_states, presents
+        return logits, hidden_states</code></pre></div><div class="cb"><p class="lab">language_model.py · generate</p><button class="copy" type="button">Copy</button><pre><code class="language-python">    def generate(self, input_ids, max_new_tokens=50, temperature=1.0, top_k=None,
+                 top_p=None, do_sample=True, use_cache=True):
+        self.eval()
+        generated = input_ids
+        past = None
+        max_len = self.config.max_seq_len
+
+        with torch.no_grad():
+            for _ in range(max_new_tokens):
+                if not use_cache:
+                    logits, _ = self(generated[:, -max_len:])        # old way: whole sequence again
+                else:
+                    if past is None:
+                        inp = generated[:, -max_len:]                 # step 1 (&quot;prefill&quot;): whole prompt
+                    else:
+                        inp = generated[:, -1:]                       # later steps: ONLY the new token
+                    logits, _, past = self(inp, past_kvs=past, use_cache=True)
+                    if past[0][0].size(2) &gt;= max_len:                 # positions run out at max_seq_len:
+                        past = None                                   # re-encode the last window next step
+                logits = logits[:, -1, :]
+
+                # ---- unchanged from here: temperature, top-k, sampling, EOS ----
+                logits = logits / temperature
+                if top_k is not None:
+                    top_k_values, _ = torch.topk(logits, top_k, dim=-1)
+                    min_top_k = top_k_values[:, -1].unsqueeze(-1)
+                    logits = torch.where(logits &lt; min_top_k, torch.full_like(logits, float(&quot;-inf&quot;)), logits)
+                # (top-p: still the Phase 0 TODO)
+                if do_sample:
+                    probs = F.softmax(logits, dim=-1)
+                    next_token = torch.multinomial(probs, num_samples=1)
+                else:
+                    next_token = torch.argmax(logits, dim=-1, keepdim=True)
+                generated = torch.cat([generated, next_token], dim=-1)
+                if (next_token == self.config.eos_token_id).all():
+                    break
+        return generated</code></pre></div></details><h3>Check it</h3><div class="cb"><p class="lab">save the script below as check_06_kvcache.py in the repo root, then run</p><button class="copy" type="button">Copy</button><pre><code class="language-bash">python check_06_kvcache.py</code></pre></div><details><summary>check_06_kvcache.py</summary><div class="cb nolab"><button class="copy" type="button">Copy</button><pre><code class="language-python">import time, torch
+from src.model.config import ModelConfig
+from src.model.language_model import TransformerLanguageModel
+
+torch.manual_seed(0)
+for kind in [dict(), dict(pos_encoding_type=&quot;rope&quot;), dict(attention_type=&quot;gqa&quot;, num_kv_heads=2)]:
+    cfg = ModelConfig(vocab_size=8192, d_model=384, num_layers=6, num_heads=6, d_ff=1536, max_seq_len=512, **kind)
+    model = TransformerLanguageModel(cfg).eval()
+    prompt = torch.randint(3, 8192, (1, 32))
+
+    # 1) logits: one cached step == full recompute
+    full, _ = model(prompt)
+    _, _, past = model(prompt[:, :-1], use_cache=True)
+    step, _, _ = model(prompt[:, -1:], past_kvs=past, use_cache=True)
+    assert torch.allclose(step[:, -1], full[:, -1], atol=1e-4), &quot;cached logits differ&quot;
+
+    # 2) greedy text: token-for-token identical, and faster
+    t = time.perf_counter(); a = model.generate(prompt, 200, do_sample=False, use_cache=False); t_no = time.perf_counter() - t
+    t = time.perf_counter(); b = model.generate(prompt, 200, do_sample=False, use_cache=True);  t_kv = time.perf_counter() - t
+    assert torch.equal(a, b), &quot;greedy outputs differ&quot;
+    print(f&quot;{kind or &#x27;baseline&#x27;}: identical 200 tokens   no cache {t_no:.2f}s   cache {t_kv:.2f}s   x{t_no / t_kv:.1f}&quot;)
+
+    # 3) past max_seq_len (window slides) it must still match
+    long = torch.randint(3, 8192, (1, 500))
+    assert torch.equal(model.generate(long, 30, do_sample=False, use_cache=False),
+                       model.generate(long, 30, do_sample=False, use_cache=True))
+print(&quot;PASS&quot;)</code></pre></div></details><details class="out" open><summary>What it printed on the tested copy</summary><div class="cb nolab"><button class="copy" type="button">Copy</button><pre><code class="language-plaintext">baseline: identical 200 tokens   no cache 3.35s   cache 0.60s   x5.6
+{&#x27;pos_encoding_type&#x27;: &#x27;rope&#x27;}: identical 200 tokens   no cache 3.87s   cache 0.71s   x5.5
+{&#x27;attention_type&#x27;: &#x27;gqa&#x27;, &#x27;num_kv_heads&#x27;: 2}: identical 200 tokens   no cache 3.58s   cache 0.79s   x4.5
+PASS</code></pre></div></details><div class="cmp"><div><b>Correctness</b>greedy output token-for-token identical</div><div><b>Speed</b>seconds_per_generated_token in standalone_inference.py</div><div><b>Memory</b>torch.cuda.max_memory_allocated() vs the table</div></div></div></section><section class="band topic" id="t7" style="--c:#b48cf0"><div><div class="thead"><div class="num">7</div><div><h2>Mixture of experts: basic, then DeepSeek-style</h2><div class="chips"><span class="chip t">basic 4–6 h, DeepSeek 3–4 h, + retrains</span><span class="chip">feedforward.py · transformer.py · language_model.py · config.py · trainer.py</span></div></div></div><p class="why">Replace the one FFN with E expert FFNs and a router that picks k per token. Parameters grow E×, compute per token only k×. The <code>MixtureOfExperts</code> class is a stub (the router and experts are <code>None</code>), and <code>config.py</code> already has <code>num_experts</code> and <code>top_k_experts</code>.</p><div class="g2"><figure class="fig"><div class="sv"><svg viewBox="0 0 540 240"><text x="10" y="20" fill="#d5dae4" font-size="13">Basic: router picks top-2 of 4 (softmax weights)</text><rect x="10" y="38" width="54" height="34" rx="6" fill="#1d222c" stroke="#3a4150"/><text x="37" y="60" fill="#d5dae4" font-size="13" text-anchor="middle">token</text><path d="M64 55 L120 55" stroke="#b48cf0" stroke-width="2"/><rect x="120" y="36" width="84" height="38" rx="6" fill="#b48cf0" stroke="#3a4150"/><text x="162" y="59" font-size="13" text-anchor="middle" fill="#0b0d11" font-weight="700">E0 ×0.62</text><rect x="220" y="36" width="84" height="38" rx="6" fill="#1d222c" stroke="#3a4150"/><text x="262" y="59" font-size="13" text-anchor="middle" fill="#6b7383" font-weight="700">E1</text><rect x="320" y="36" width="84" height="38" rx="6" fill="#b48cf0" stroke="#3a4150"/><text x="362" y="59" font-size="13" text-anchor="middle" fill="#0b0d11" font-weight="700">E2 ×0.38</text><rect x="420" y="36" width="84" height="38" rx="6" fill="#1d222c" stroke="#3a4150"/><text x="462" y="59" font-size="13" text-anchor="middle" fill="#6b7383" font-weight="700">E3</text><text x="10" y="112" fill="#d5dae4" font-size="13">DeepSeek-style: 1 shared (always) + 16 small, top-3</text><rect x="10" y="126" width="84" height="56" rx="6" fill="#13a05a"/><text x="52" y="150" fill="#0b0d11" font-size="13" font-weight="700" text-anchor="middle">shared</text><text x="52" y="167" fill="#0b0d11" font-size="11" text-anchor="middle">every token</text><rect x="110" y="126" width="44" height="24" rx="4" fill="#1d222c" stroke="#3a4150"/><text x="132" y="142" font-size="11" text-anchor="middle" fill="#6b7383">0</text><rect x="162" y="126" width="44" height="24" rx="4" fill="#1d222c" stroke="#3a4150"/><text x="184" y="142" font-size="11" text-anchor="middle" fill="#6b7383">1</text><rect x="214" y="126" width="44" height="24" rx="4" fill="#b48cf0" stroke="#3a4150"/><text x="236" y="142" font-size="11" text-anchor="middle" fill="#0b0d11">2</text><rect x="266" y="126" width="44" height="24" rx="4" fill="#1d222c" stroke="#3a4150"/><text x="288" y="142" font-size="11" text-anchor="middle" fill="#6b7383">3</text><rect x="318" y="126" width="44" height="24" rx="4" fill="#1d222c" stroke="#3a4150"/><text x="340" y="142" font-size="11" text-anchor="middle" fill="#6b7383">4</text><rect x="370" y="126" width="44" height="24" rx="4" fill="#1d222c" stroke="#3a4150"/><text x="392" y="142" font-size="11" text-anchor="middle" fill="#6b7383">5</text><rect x="422" y="126" width="44" height="24" rx="4" fill="#1d222c" stroke="#3a4150"/><text x="444" y="142" font-size="11" text-anchor="middle" fill="#6b7383">6</text><rect x="474" y="126" width="44" height="24" rx="4" fill="#1d222c" stroke="#3a4150"/><text x="496" y="142" font-size="11" text-anchor="middle" fill="#6b7383">7</text><rect x="110" y="156" width="44" height="24" rx="4" fill="#1d222c" stroke="#3a4150"/><text x="132" y="172" font-size="11" text-anchor="middle" fill="#6b7383">8</text><rect x="162" y="156" width="44" height="24" rx="4" fill="#b48cf0" stroke="#3a4150"/><text x="184" y="172" font-size="11" text-anchor="middle" fill="#0b0d11">9</text><rect x="214" y="156" width="44" height="24" rx="4" fill="#1d222c" stroke="#3a4150"/><text x="236" y="172" font-size="11" text-anchor="middle" fill="#6b7383">10</text><rect x="266" y="156" width="44" height="24" rx="4" fill="#1d222c" stroke="#3a4150"/><text x="288" y="172" font-size="11" text-anchor="middle" fill="#6b7383">11</text><rect x="318" y="156" width="44" height="24" rx="4" fill="#1d222c" stroke="#3a4150"/><text x="340" y="172" font-size="11" text-anchor="middle" fill="#6b7383">12</text><rect x="370" y="156" width="44" height="24" rx="4" fill="#b48cf0" stroke="#3a4150"/><text x="392" y="172" font-size="11" text-anchor="middle" fill="#0b0d11">13</text><rect x="422" y="156" width="44" height="24" rx="4" fill="#1d222c" stroke="#3a4150"/><text x="444" y="172" font-size="11" text-anchor="middle" fill="#6b7383">14</text><rect x="474" y="156" width="44" height="24" rx="4" fill="#1d222c" stroke="#3a4150"/><text x="496" y="172" font-size="11" text-anchor="middle" fill="#6b7383">15</text><text x="10" y="210" fill="#a0a8b8" font-size="12">Choose with  sigmoid score + bias; weigh with the score alone.</text><text x="10" y="228" fill="#a0a8b8" font-size="12">Busy expert → bias down a notch, idle → up. No extra loss term.</text></svg></div><figcaption>Top: Switch/Mixtral style. Bottom: DeepSeek-V3 style, which you build second.</figcaption></figure><div class="math">
+<p>Router: logits s = xW<sub>r</sub> ∈ ℝ<sup>E</sup>, keep top-k, softmax over those k, output = Σ<sub>k</sub> p<sub>k</sub> · Expert<sub>k</sub>(x).</p>
+<p>Your d = 384, d_ff = 1536, E = 4, k = 2: params 4,727,808 (4× the dense 1,181,568), compute per token 2× one FFN.</p>
+<p>Without pressure the router collapses onto one expert. Switch Transformer's loss, with f<sub>i</sub> = share of picks and P<sub>i</sub> = mean router probability:</p>
+$$\mathcal L_{\text{aux}} = E\sum_{i=1}^{E} f_i P_i \quad\Rightarrow\quad \text{balanced: } 4\cdot 4\cdot\tfrac14\cdot\tfrac14 = 1,\quad \text{collapsed: } 4\cdot1\cdot1 = 4$$
+<p>Total loss = CE + 0.01 · Σ<sub>layers</sub> L<sub>aux</sub>. f has no gradient; P carries it to the router.</p>
+<p><b>DeepSeek-style</b> (V3): 1 shared expert + 16 routed experts of size d_ff/4 = 384, top-3, so active compute = 4 × 384 = 1536 = one dense FFN. Affinity s = σ(xW<sub>r</sub>). Choose by s + b, weigh by s / Σs. After each batch: b<sub>i</sub> ← b<sub>i</sub> + γ·sign(mean load − load<sub>i</sub>). Your check rigs expert 0 to grab all 256 tokens; after 300 updates the loads read 33–55 each.</p></div></div><h3>Learn from</h3><ul class="links"><li><span class="tag blog">Read</span><a href="https://huggingface.co/blog/moe">Hugging Face: Mixture of Experts Explained</a> <span class="mut">Start here: routing, capacity, load balancing, and why fine-tuning MoEs is tricky.</span></li><li><span class="tag paper">Paper</span><a href="https://arxiv.org/abs/2101.03961">Fedus et al. 2021: Switch Transformers</a> <span class="mut">Section 2.2 is the aux loss you implement.</span></li><li><span class="tag paper">Paper</span><a href="https://arxiv.org/abs/2401.06066">DeepSeekMoE</a> <span class="mut">Fine-grained experts plus shared experts, with ablations of each.</span></li><li><span class="tag paper">Paper</span><a href="https://arxiv.org/abs/2412.19437">DeepSeek-V3 technical report</a> <span class="mut">Section 2.1.2: sigmoid gating and the bias-based, aux-loss-free balancing.</span></li></ul><h3>Build it in your repo</h3><ol class="where"><li><code>src/components/feedforward.py</code>: <code>MixtureOfExperts</code> lines 194–301 (router, experts, routing loop, loss). Add <code>DeepSeekMoE</code> below it. <code>create_ffn</code> lines 339–340: the <code>moe</code> branch (and <code>moe_ds</code>).</li><li><code>src/components/transformer.py</code>: <code>TransformerDecoderLayer.__init__</code> takes <code>num_experts, top_k_experts</code> and forwards them to <code>create_ffn</code> (line 233). <code>language_model.py</code> lines 76–88 pass <code>config.num_experts, config.top_k_experts</code>.</li><li><code>src/model/config.py</code> line 118: add <code>"moe_ds"</code> to the valid FFN types.</li><li><code>src/training/trainer.py</code> lines 132–133: add the aux loss after <code>raw_loss</code>, so logged loss stays plain cross-entropy.</li></ol><div class="cb"><p class="lab">skeleton: fill the TODOs</p><button class="copy" type="button">Copy</button><pre><code class="language-python">class MixtureOfExperts(nn.Module):
+    def __init__(self, d_model, d_ff, num_experts=8, top_k=2, dropout=0.1, activation=&quot;relu&quot;):
+        ...
+        self.gate = ...      # TODO: the router, d_model -&gt; num_experts
+        self.experts = ...   # TODO: ModuleList of PositionWiseFeedForward
+
+    def forward(self, x):
+        B, T, D = x.shape
+        flat = x.reshape(-1, D)                      # route tokens, not sequences
+        gate_logits = ...                            # TODO (N, E)
+        gate_scores, expert_indices = ...            # TODO: top-k
+        gate_probs = ...                             # TODO: softmax over the k you kept
+        output = torch.zeros_like(flat)
+        for k in range(self.top_k):
+            for e, expert in enumerate(self.experts):
+                rows = ...                           # TODO: which tokens picked e as k-th choice?
+                ...                                  # TODO: run expert on those rows only, weight,
+                                                     #       scatter back with index_add
+        self.aux_loss = self.load_balancing_loss(gate_logits, expert_indices)
+        return output.view(B, T, D)
+
+    def load_balancing_loss(self, gate_logits, expert_indices):
+        P = ...   # TODO: mean router probability per expert  (carries gradient)
+        f = ...   # TODO: fraction of top-k picks per expert  (bincount, no gradient)
+        return ...  # TODO: E * sum(f * P)
+
+# wiring: create_ffn &quot;moe&quot; branch (line 339-340); TransformerDecoderLayer.__init__ gets
+# num_experts / top_k_experts and passes them to create_ffn (line 233); the model passes
+# config.num_experts / config.top_k_experts (lines 76-88) - those config fields ALREADY exist.
+# trainer.py lines 132-133:
+            raw_loss = loss.detach()
+            aux = ...   # TODO: sum of layer.ffn.aux_loss over self.model.layers (0 if absent)
+            loss = loss + 0.01 * aux
+            loss = loss / self.gradient_accumulation_steps
+
+# ---- step 2: class DeepSeekMoE (new, under MixtureOfExperts) -----------------------
+#   shared experts: run on every token        routed: 16 small experts (d_ff // 4), top-3
+#   s = sigmoid(gate(x));  pick top-k of (s + expert_bias);  weights = s[picked] / sum
+#   in training, no_grad:  expert_bias += gamma * sign(mean_load - load)
+#   register_buffer(&quot;expert_bias&quot;, ...)  -&gt; saved in the checkpoint, never touched by AdamW</code></pre></div><div class="note">Decoder layer signature: add <code>num_experts: int = 8, top_k_experts: int = 2</code> after <code>use_cross_attention</code>. Model, lines 76–88: add <code>num_experts=config.num_experts, top_k_experts=config.top_k_experts</code> to the <code>TransformerDecoderLayer(...)</code> call.</div><details><summary>Hint</summary><p>Flatten to (N, D) tokens first. <code>rows = (expert_indices[:, k] == e).nonzero(as_tuple=True)[0]</code>, then <code>output = output.index_add(0, rows, expert(flat[rows]) * gate_probs[rows, k:k+1])</code> (out-of-place keeps autograd happy). <code>torch.bincount(expert_indices.flatten(), minlength=E)</code> gives loads. For DeepSeek, <code>register_buffer</code> the bias so it's saved but never touched by the optimizer, and update it only under <code>self.training</code>.</p></details><details class="sol"><summary>Full solution (tested against your repo)</summary><div class="cb"><p class="lab">feedforward.py · MixtureOfExperts</p><button class="copy" type="button">Copy</button><pre><code class="language-python">class MixtureOfExperts(nn.Module):
+    &quot;&quot;&quot;Top-k MoE: a router scores E experts per token; only the best k run.&quot;&quot;&quot;
+
+    def __init__(self, d_model: int, d_ff: int, num_experts: int = 8, top_k: int = 2,
+                 dropout: float = 0.1, activation: str = &quot;relu&quot;):
+        super().__init__()
+        self.num_experts = num_experts
+        self.top_k = top_k
+        self.d_model = d_model
+        self.gate = nn.Linear(d_model, num_experts, bias=False)                  # the router
+        self.experts = nn.ModuleList(
+            [PositionWiseFeedForward(d_model, d_ff, dropout, activation) for _ in range(num_experts)])
+        self.dropout = nn.Dropout(dropout)
+        self.aux_loss = torch.zeros(())
+
+    def forward(self, x: torch.Tensor) -&gt; torch.Tensor:
+        B, T, D = x.shape
+        flat = x.reshape(-1, D)                                   # (N, D), N = B*T tokens
+        gate_logits = self.gate(flat)                             # (N, E)
+        gate_scores, expert_indices = torch.topk(gate_logits, self.top_k, dim=-1)   # (N, k)
+        gate_probs = F.softmax(gate_scores, dim=-1)               # renormalise over the k chosen
+
+        output = torch.zeros_like(flat)
+        for k in range(self.top_k):
+            for e, expert in enumerate(self.experts):
+                rows = (expert_indices[:, k] == e).nonzero(as_tuple=True)[0]   # tokens whose k-th pick is e
+                if rows.numel() == 0:
+                    continue
+                y = expert(flat[rows]) * gate_probs[rows, k:k + 1]
+                output = output.index_add(0, rows, y)              # scatter back (autograd-safe)
+
+        self.aux_loss = self.load_balancing_loss(gate_logits, expert_indices)
+        return output.view(B, T, D)
+
+    def load_balancing_loss(self, gate_logits: torch.Tensor, expert_indices: torch.Tensor) -&gt; torch.Tensor:
+        &quot;&quot;&quot;Switch-Transformer loss  E * sum_i f_i * P_i.  = 1.0 when perfectly balanced.&quot;&quot;&quot;
+        probs = F.softmax(gate_logits, dim=-1)                    # (N, E)
+        P = probs.mean(dim=0)                                     # mean router prob per expert (has grad)
+        counts = torch.bincount(expert_indices.flatten(), minlength=self.num_experts).float()
+        f = counts / counts.sum()                                 # fraction of picks per expert (no grad)
+        return self.num_experts * torch.sum(f * P)</code></pre></div><div class="cb"><p class="lab">feedforward.py · DeepSeekMoE (new)</p><button class="copy" type="button">Copy</button><pre><code class="language-python">class DeepSeekMoE(nn.Module):
+    &quot;&quot;&quot;DeepSeek-V3 style: always-on shared expert(s) + many small routed experts,
+    sigmoid affinities, and a per-expert BIAS (not an aux loss) for load balance.&quot;&quot;&quot;
+
+    def __init__(self, d_model: int, d_ff: int, num_experts: int = 16, top_k: int = 3,
+                 num_shared: int = 1, dropout: float = 0.1, activation: str = &quot;silu&quot;,
+                 bias_update_speed: float = 1e-3):
+        super().__init__()
+        d_expert = d_ff // (top_k + num_shared)     # fine-grained: active compute ~= one dense FFN
+        self.num_experts, self.top_k, self.gamma = num_experts, top_k, bias_update_speed
+        self.shared = nn.ModuleList(
+            [PositionWiseFeedForward(d_model, d_expert, dropout, activation) for _ in range(num_shared)])
+        self.experts = nn.ModuleList(
+            [PositionWiseFeedForward(d_model, d_expert, dropout, activation) for _ in range(num_experts)])
+        self.gate = nn.Linear(d_model, num_experts, bias=False)
+        self.register_buffer(&quot;expert_bias&quot;, torch.zeros(num_experts))   # not trained by the optimizer
+        self.aux_loss = torch.zeros(())
+
+    def forward(self, x: torch.Tensor) -&gt; torch.Tensor:
+        B, T, D = x.shape
+        flat = x.reshape(-1, D)
+        s = torch.sigmoid(self.gate(flat))                             # (N, E) affinities in (0, 1)
+        _, idx = torch.topk(s + self.expert_bias, self.top_k, dim=-1)  # bias decides WHO is picked ...
+        w = s.gather(-1, idx)
+        w = w / w.sum(dim=-1, keepdim=True)                            # ... but not HOW MUCH they count
+
+        out = sum(expert(flat) for expert in self.shared)              # every token, every time
+        for k in range(self.top_k):
+            for e, expert in enumerate(self.experts):
+                rows = (idx[:, k] == e).nonzero(as_tuple=True)[0]
+                if rows.numel():
+                    out = out.index_add(0, rows, expert(flat[rows]) * w[rows, k:k + 1])
+
+        if self.training:                                              # balance without a loss term
+            with torch.no_grad():
+                load = torch.bincount(idx.flatten(), minlength=self.num_experts).float()
+                self.expert_bias += self.gamma * torch.sign(load.mean() - load)   # busy -&gt; down, idle -&gt; up
+        return out.view(B, T, D)</code></pre></div><div class="cb"><p class="lab">feedforward.py · create_ffn (final)</p><button class="copy" type="button">Copy</button><pre><code class="language-python">    if ffn_type == &quot;standard&quot;:
+        return PositionWiseFeedForward(d_model, d_ff, dropout, activation)
+    elif ffn_type == &quot;glu&quot;:
+        return GLUFeedForward(d_model, d_ff, dropout, activation=&quot;sigmoid&quot;)
+    elif ffn_type == &quot;swiglu&quot;:
+        return GLUFeedForward(d_model, d_ff, dropout, activation=&quot;silu&quot;)
+    elif ffn_type == &quot;geglu&quot;:
+        return GLUFeedForward(d_model, d_ff, dropout, activation=&quot;gelu&quot;)
+    elif ffn_type == &quot;moe&quot;:
+        return MixtureOfExperts(d_model, d_ff, num_experts=kwargs.get(&quot;num_experts&quot;, 8),
+                                top_k=kwargs.get(&quot;top_k&quot;, 2), dropout=dropout, activation=activation)
+    elif ffn_type == &quot;moe_ds&quot;:
+        return DeepSeekMoE(d_model, d_ff, num_experts=kwargs.get(&quot;num_experts&quot;, 16),
+                           top_k=kwargs.get(&quot;top_k&quot;, 3), num_shared=kwargs.get(&quot;num_shared&quot;, 1),
+                           dropout=dropout, activation=activation)
+    else:
+        raise ValueError(f&quot;Unknown FFN type: {ffn_type}&quot;)</code></pre></div><div class="cb"><p class="lab">transformer.py · line 233</p><button class="copy" type="button">Copy</button><pre><code class="language-python">        self.ffn = create_ffn(ffn_type=ffn_type, d_model=d_model, d_ff=d_ff, dropout=dropout,
+                              activation=activation, num_experts=num_experts, top_k=top_k_experts)</code></pre></div><div class="cb"><p class="lab">trainer.py · lines 132–133</p><button class="copy" type="button">Copy</button><pre><code class="language-python">            raw_loss = loss.detach()                       # metrics stay pure cross-entropy
+            aux = sum(getattr(layer.ffn, &quot;aux_loss&quot;, 0.0) for layer in self.model.layers)
+            loss = loss + self.config.get(&quot;moe_aux_coef&quot;, 0.01) * aux
+            loss = loss / self.gradient_accumulation_steps</code></pre></div></details><h3>Check it</h3><div class="cb"><p class="lab">save the script below as check_07_moe.py in the repo root, then run</p><button class="copy" type="button">Copy</button><pre><code class="language-bash">python check_07_moe.py</code></pre></div><details><summary>check_07_moe.py</summary><div class="cb nolab"><button class="copy" type="button">Copy</button><pre><code class="language-python">import torch
+from src.components.feedforward import MixtureOfExperts, DeepSeekMoE, create_ffn
+from src.model.config import ModelConfig
+from src.model.language_model import TransformerLanguageModel
+
+torch.manual_seed(0)
+d, d_ff = 384, 1536
+count = lambda m: sum(p.numel() for p in m.parameters())
+moe = MixtureOfExperts(d, d_ff, num_experts=4, top_k=2, dropout=0.0)
+x = torch.randn(4, 64, d)
+y = moe(x)
+print(&quot;basic MoE: out&quot;, tuple(y.shape), &quot; aux loss at init&quot;, round(moe.aux_loss.item(), 3), &quot;(1.0 = balanced)&quot;)
+print(f&quot;params: dense FFN {count(create_ffn(&#x27;standard&#x27;, d, d_ff)):,}  MoE(4, top-2) {count(moe):,}&quot;)
+y.sum().backward()
+assert moe.gate.weight.grad is not None and moe.gate.weight.grad.abs().sum() &gt; 0, &quot;router must get gradient&quot;
+
+# DeepSeek-style: rig the router so expert 0 grabs every token, then watch the bias fix it (no gradients)
+ds = DeepSeekMoE(d, d_ff, num_experts=16, top_k=3, num_shared=1, dropout=0.0, bias_update_speed=0.01)
+xs = x + 1.0                                   # inputs share a direction ...
+with torch.no_grad():
+    ds.gate.weight[0] += 0.05                  # ... that expert 0&#x27;s router row loves
+ds.train()
+def load():
+    s = torch.sigmoid(ds.gate(xs.reshape(-1, d)))
+    idx = torch.topk(s + ds.expert_bias, 3, dim=-1)[1]
+    return torch.bincount(idx.flatten(), minlength=16).float()
+print(&quot;DeepSeek load before:&quot;, load().int().tolist())
+for _ in range(300):
+    with torch.no_grad():
+        ds(xs)
+print(&quot;DeepSeek load after: &quot;, load().int().tolist())
+assert load().max() &lt; 2 * load().mean(), &quot;bias should have spread the load&quot;
+
+cfg = ModelConfig(vocab_size=8192, d_model=d, num_layers=2, num_heads=6, d_ff=d_ff, ffn_type=&quot;moe&quot;, num_experts=4, top_k_experts=2)
+m = TransformerLanguageModel(cfg)
+m(torch.randint(0, 8192, (2, 16)))
+print(&quot;aux losses per layer:&quot;, [round(l.ffn.aux_loss.item(), 3) for l in m.layers])
+print(&quot;PASS&quot;)</code></pre></div></details><details class="out" open><summary>What it printed on the tested copy</summary><div class="cb nolab"><button class="copy" type="button">Copy</button><pre><code class="language-plaintext">basic MoE: out (4, 64, 384)  aux loss at init 1.0 (1.0 = balanced)
+params: dense FFN 1,181,568  MoE(4, top-2) 4,727,808
+DeepSeek load before: [256, 65, 9, 2, 41, 56, 24, 10, 19, 0, 109, 4, 80, 67, 10, 16]
+DeepSeek load after:  [33, 55, 53, 44, 51, 50, 44, 47, 43, 50, 45, 46, 54, 48, 51, 54]
+aux losses per layer: [1.125, 1.079]
+PASS</code></pre></div></details><div class="cmp"><div><b>Val loss</b>dense vs MoE(4, top-2) vs DeepSeek(1+16, top-3)</div><div><b>Expert load</b>bincount per layer at the end of training</div><div><b>Tokens / sec</b>the Python loop over experts costs; that's expected here</div></div></div></section><section class="band topic" id="t8" style="--c:#ef6f7a"><div><div class="thead"><div class="num">8</div><div><h2>Reasoning: SFT with &lt;think&gt;, then GRPO</h2><div class="chips"><span class="chip t">SFT ≈ 1 day, GRPO 2–3 days</span><span class="chip">new: scripts/, src/training/rl/ · edit: sft_dataset.py</span></div></div></div><p class="why">No new model code. A data generator makes checkable questions from your own Shakespeare, SFT teaches the <code>&lt;think&gt; … &lt;/think&gt; Answer: N</code> format, and GRPO then rewards whatever reasoning reaches the right answer. The checker replaces a human grader.</p><div class="g2"><figure class="fig"><div class="sv"><svg viewBox="0 0 540 230"><text x="10" y="20" fill="#d5dae4" font-size="13">one question, G = 8 sampled answers, graded by a checker</text><rect x="14" y="36" width="54" height="40" rx="6" fill="#1d222c" stroke="#13a05a"/><text x="41" y="61" font-size="13" text-anchor="middle" fill="#d5dae4">r=1</text><rect x="26" y="99.2" width="30" height="50.8" rx="3" fill="#13a05a"/><text x="41" y="93.2" font-size="12" text-anchor="middle" fill="#d5dae4">+1.21</text><rect x="78" y="36" width="54" height="40" rx="6" fill="#1d222c" stroke="#ef6f7a"/><text x="105" y="61" font-size="13" text-anchor="middle" fill="#d5dae4">r=0</text><rect x="90" y="150.0" width="30" height="30.2" rx="3" fill="#ef6f7a"/><text x="105" y="195.2" font-size="12" text-anchor="middle" fill="#d5dae4">-0.72</text><rect x="142" y="36" width="54" height="40" rx="6" fill="#1d222c" stroke="#ef6f7a"/><text x="169" y="61" font-size="13" text-anchor="middle" fill="#d5dae4">r=0</text><rect x="154" y="150.0" width="30" height="30.2" rx="3" fill="#ef6f7a"/><text x="169" y="195.2" font-size="12" text-anchor="middle" fill="#d5dae4">-0.72</text><rect x="206" y="36" width="54" height="40" rx="6" fill="#1d222c" stroke="#13a05a"/><text x="233" y="61" font-size="13" text-anchor="middle" fill="#d5dae4">r=1</text><rect x="218" y="99.2" width="30" height="50.8" rx="3" fill="#13a05a"/><text x="233" y="93.2" font-size="12" text-anchor="middle" fill="#d5dae4">+1.21</text><rect x="270" y="36" width="54" height="40" rx="6" fill="#1d222c" stroke="#ef6f7a"/><text x="297" y="61" font-size="13" text-anchor="middle" fill="#d5dae4">r=0</text><rect x="282" y="150.0" width="30" height="30.2" rx="3" fill="#ef6f7a"/><text x="297" y="195.2" font-size="12" text-anchor="middle" fill="#d5dae4">-0.72</text><rect x="334" y="36" width="54" height="40" rx="6" fill="#1d222c" stroke="#ef6f7a"/><text x="361" y="61" font-size="13" text-anchor="middle" fill="#d5dae4">r=0</text><rect x="346" y="150.0" width="30" height="30.2" rx="3" fill="#ef6f7a"/><text x="361" y="195.2" font-size="12" text-anchor="middle" fill="#d5dae4">-0.72</text><rect x="398" y="36" width="54" height="40" rx="6" fill="#1d222c" stroke="#ef6f7a"/><text x="425" y="61" font-size="13" text-anchor="middle" fill="#d5dae4">r=0</text><rect x="410" y="150.0" width="30" height="30.2" rx="3" fill="#ef6f7a"/><text x="425" y="195.2" font-size="12" text-anchor="middle" fill="#d5dae4">-0.72</text><rect x="462" y="36" width="54" height="40" rx="6" fill="#1d222c" stroke="#13a05a"/><text x="489" y="61" font-size="13" text-anchor="middle" fill="#d5dae4">r=1</text><rect x="474" y="99.2" width="30" height="50.8" rx="3" fill="#13a05a"/><text x="489" y="93.2" font-size="12" text-anchor="middle" fill="#d5dae4">+1.21</text><line x1="10" x2="530" y1="150" y2="150" stroke="#4a5263"/><text x="10" y="218" fill="#a0a8b8" font-size="12">Advantage = (r − mean) / std inside the group. Every token of a +1.21 answer is pushed up.</text></svg></div><figcaption>Rewards [1,0,0,1,0,0,0,1] → advantages: mean 0.375, std 0.518.</figcaption></figure><div class="math">
+<p><b>SFT.</b> Same cross-entropy, but only on the answer tokens. The Trainer's loss already ignores target = 0 (<code>ignore_index=pad_token_id</code>, <code>loss.py</code> line 65), so write 0 into every target that belongs to the prompt.</p>
+<p><b>GRPO</b> (DeepSeekMath). Sample G answers o<sub>1..G</sub> to one question, score them r<sub>i</sub>, and normalise inside the group:</p>
+$$A_i = \frac{r_i - \operatorname{mean}(r)}{\operatorname{std}(r)} \qquad \tfrac{1-0.375}{0.518} = +1.21,\quad \tfrac{0-0.375}{0.518} = -0.72$$
+<p>No value network: the group is the baseline. Per-token loss, averaged over each answer's tokens, then over the group:</p>
+$$\mathcal L = -A_i \log\pi_\theta(o_{i,t}) + \beta\,\Big(\tfrac{\pi_{\text{ref}}}{\pi_\theta} - \log\tfrac{\pi_{\text{ref}}}{\pi_\theta} - 1\Big)$$
+<p>The KL term (DeepSeek's estimator, always ≥ 0) keeps the policy near the frozen SFT model. With one update per batch, the paper's clipped ratio equals 1, so its gradient is exactly this one. If all G rewards are equal, A = 0 and nothing is learned from that question: that's why your task needs a model that is <i>sometimes</i> right.</p>
+<p>Bar to beat: always answering 0 scores about 38% on the generated test set (the script prints the answer histogram, so check yours).</p></div></div><h3>Learn from</h3><ul class="links"><li><span class="tag paper">Paper</span><a href="https://arxiv.org/abs/2402.03300">DeepSeekMath (introduces GRPO)</a> <span class="mut">Section 4.1: the objective and algorithm 1. Read this before R1.</span></li><li><span class="tag paper">Paper</span><a href="https://arxiv.org/abs/2501.12948">DeepSeek-R1</a> <span class="mut">R1-Zero (pure RL) vs R1 (SFT cold start, then RL): the pipeline you're copying at tiny scale.</span></li><li><span class="tag code">Code</span><a href="https://huggingface.co/docs/trl/en/grpo_trainer">TRL GRPOTrainer docs</a> <span class="mut">A production implementation to check your loss against, with the same advantage formula.</span></li><li><span class="tag paper">Paper</span><a href="https://arxiv.org/abs/2501.19393">s1: Simple test-time scaling</a> <span class="mut">How far SFT alone on 1,000 good reasoning traces gets you. A useful baseline mindset.</span></li></ul><h3>Build it in your repo</h3><ol class="where"><li><b>Data</b>: new <code>scripts/make_reasoning_data.py</code> (full code below; not a TODO, it's plumbing). Counting task, answers balanced 0/1/2/3+, test passages from the last 10% of the text.</li><li><b>SFT</b>: <code>src/data/sft_dataset.py</code> gets <code>ReasoningSFTDataset</code> (skeleton below). <code>scripts/train_reasoning_sft.py</code> reuses <code>create_trainer</code> unchanged.</li><li><b>RL</b>: new <code>src/training/rl/</code> with <code>rewards.py</code>, <code>rollout.py</code>, <code>logprobs.py</code>, <code>grpo.py</code> (skeletons below), and <code>scripts/train_rl.py</code>.</li><li>Order: KV cache first (rollouts generate thousands of tokens), then data → SFT from your Phase 1 checkpoint → RL from the SFT checkpoint. The prompt has no BOS/EOS, matching how your model was trained; the completion ends with EOS so the model learns to stop.</li></ol><div class="cb"><p class="lab">skeleton: fill the TODOs</p><button class="copy" type="button">Copy</button><pre><code class="language-python"># src/data/sft_dataset.py  (add under format_sft_prompt)
+class ReasoningSFTDataset(Dataset):
+    def __init__(self, jsonl_path, tokenizer, max_len=512, pad_token_id=0):
+        self.items = []
+        for line in open(jsonl_path, encoding=&quot;utf-8&quot;):
+            ex = json.loads(line)
+            p = ...                    # TODO: prompt ids (no BOS/EOS: your model never saw them)
+            c = ...                    # TODO: completion ids + [EOS]  (so the model learns to STOP)
+            ids = (p + c)[:max_len + 1]
+            inp, tgt = ...             # TODO: the usual one-token shift
+            ...                        # TODO: hide the prompt from the loss. Hint: what does
+                                       #       LanguageModelingLoss already ignore?
+            self.items.append((inp, tgt))</code></pre></div><div class="cb"><p class="lab">skeleton: fill the TODOs</p><button class="copy" type="button">Copy</button><pre><code class="language-python"># src/training/rl/rollout.py
+@torch.no_grad()
+def rollout(model, prompt_ids, G=8, max_new_tokens=96, temperature=1.0, eos_id=2):
+    inp = ...            # TODO: the same prompt G times, one batch
+    seqs = ...           # TODO: model.generate(..., do_sample=True)
+    comp = seqs[:, len(prompt_ids):]
+    mask = ...           # TODO: 1 up to and including the first EOS, 0 after it
+    return seqs, mask
+
+# src/training/rl/logprobs.py
+def completion_logprobs(model, seqs, prompt_len):
+    logits, _ = model(seqs)
+    ...                  # TODO: which logit positions predict the completion tokens?
+    ...                  # TODO: log_softmax, then gather the tokens that were actually sampled
+    return lp            # (G, N)
+
+# src/training/rl/grpo.py
+def grpo_loss(lp, lp_ref, rewards, mask, beta=0.04):
+    A = ...              # TODO: group-normalised advantage, shape (G,)
+    kl = ...             # TODO: exp(lp_ref - lp) - (lp_ref - lp) - 1
+    per_token = ...      # TODO: -(A * lp) + beta * kl
+    ...                  # TODO: average over each answer&#x27;s real tokens (mask), then over G</code></pre></div><details><summary>Hint</summary><p>Targets: <code>tgt[:len(p) - 1] = 0</code> (the logit at position t predicts token t+1, so the last prompt position already predicts the first answer token and must stay). Log-probs: <code>logits[:, P-1:-1]</code> predict <code>seqs[:, P:]</code>; then <code>log_softmax(...).gather(-1, target.unsqueeze(-1))</code>. Rollout mask: <code>is_eos.cumsum(1) - is_eos &gt; 0</code> marks tokens strictly after the first EOS. Compute log-probs with <code>model.eval()</code>: dropout off, gradients still on.</p></details><details class="sol"><summary>Full solution (tested against your repo)</summary><div class="cb"><p class="lab">scripts/make_reasoning_data.py (complete)</p><button class="copy" type="button">Copy</button><pre><code class="language-python">#!/usr/bin/env python3
+&quot;&quot;&quot;scripts/make_reasoning_data.py -- checkable questions from your own Shakespeare text.
+
+Task: &quot;How many times does WORD appear?&quot;  The answer is computed, so it is always right,
+and the &lt;think&gt; trace is written by the program, line by line, so SFT can learn the format.
+usage: python scripts/make_reasoning_data.py --text output/tinyshakespeare/input.txt --out output/reasoning
+&quot;&quot;&quot;
+import argparse, json, random, re
+from collections import Counter
+from pathlib import Path
+
+WORDS = [&quot;love&quot;, &quot;lord&quot;, &quot;king&quot;, &quot;good&quot;, &quot;heart&quot;, &quot;death&quot;, &quot;night&quot;, &quot;man&quot;, &quot;sweet&quot;, &quot;thou&quot;]
+
+def count(word, line):
+    return len(re.findall(rf&quot;\b{word}\b&quot;, line.lower()))
+
+def make_example(lines, rng):
+    counts = Counter(re.findall(r&quot;[a-z]+&quot;, &quot; &quot;.join(lines).lower()))
+    want = rng.choice([0, 1, 2, 3])                     # balance the answers, or &quot;always 1&quot; wins
+    pool = [w for w, c in counts.items() if (c &gt;= 3 if want == 3 else c == want)] if want else []
+    if want == 0 or not pool:
+        pool = [w for w in WORDS if counts[w] == 0] or WORDS
+    word = rng.choice(pool)
+    per_line = [count(word, l) for l in lines]
+    prompt = &quot;Passage:\n&quot; + &quot;\n&quot;.join(lines) + f&#x27;\nQuestion: How many times does &quot;{word}&quot; appear?\n&#x27;
+    steps = &quot; &quot;.join(f&quot;line {i + 1}: {c}.&quot; for i, c in enumerate(per_line))
+    completion = f&quot;&lt;think&gt; {steps} total {sum(per_line)} &lt;/think&gt; Answer: {sum(per_line)}&quot;
+    return {&quot;prompt&quot;: prompt, &quot;completion&quot;: completion, &quot;answer&quot;: sum(per_line)}
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument(&quot;--text&quot;, required=True)
+    ap.add_argument(&quot;--out&quot;, default=&quot;output/reasoning&quot;)
+    ap.add_argument(&quot;--n&quot;, type=int, default=20000)
+    ap.add_argument(&quot;--seed&quot;, type=int, default=0)
+    a = ap.parse_args()
+    rng = random.Random(a.seed)
+    lines = [l.strip() for l in Path(a.text).read_text(encoding=&quot;utf-8&quot;).splitlines()
+             if l.strip() and not l.strip().endswith(&quot;:&quot;)]          # drop &quot;ROMEO:&quot; speaker tags
+    cut = int(len(lines) * 0.9)                                     # test passages never seen in training
+    out = Path(a.out); out.mkdir(parents=True, exist_ok=True)
+    hist = {}
+    for split, pool, n in [(&quot;train&quot;, lines[:cut], a.n), (&quot;test&quot;, lines[cut:], 500)]:
+        with open(out / f&quot;{split}.jsonl&quot;, &quot;w&quot;, encoding=&quot;utf-8&quot;) as f:
+            for _ in range(n):
+                start = rng.randrange(len(pool) - 6)
+                ex = make_example(pool[start:start + rng.randint(3, 6)], rng)
+                f.write(json.dumps(ex) + &quot;\n&quot;)
+                hist[ex[&quot;answer&quot;]] = hist.get(ex[&quot;answer&quot;], 0) + 1
+        print(split, &quot;answer histogram:&quot;, dict(sorted(hist.items())))
+        hist.clear()
+    print(&quot;wrote&quot;, out)
+
+if __name__ == &quot;__main__&quot;:
+    main()</code></pre></div><div class="cb"><p class="lab">src/data/sft_dataset.py · ReasoningSFTDataset (add imports json, torch, Dataset)</p><button class="copy" type="button">Copy</button><pre><code class="language-python">class ReasoningSFTDataset(Dataset):
+    &quot;&quot;&quot;(prompt, completion) pairs -&gt; (input_ids, target_ids) for the EXISTING Trainer.
+
+    Loss masking trick: the Trainer&#x27;s loss already ignores target == pad_token_id (0),
+    so we write 0 into every target that belongs to the prompt. The model is graded
+    only on the tokens it must produce: &lt;think&gt; ... &lt;/think&gt; Answer: N &lt;EOS&gt;.
+    &quot;&quot;&quot;
+
+    def __init__(self, jsonl_path, tokenizer, max_len=512, pad_token_id=0):
+        self.items = []
+        for line in open(jsonl_path, encoding=&quot;utf-8&quot;):
+            ex = json.loads(line)
+            p = tokenizer.encode(ex[&quot;prompt&quot;], add_special_tokens=False)
+            c = tokenizer.encode(ex[&quot;completion&quot;], add_special_tokens=False) + [tokenizer.eos_token_id]
+            ids = (p + c)[:max_len + 1]
+            inp = torch.tensor(ids[:-1])
+            tgt = torch.tensor(ids[1:])
+            tgt[: len(p) - 1] = pad_token_id        # positions that predict prompt tokens: no loss
+            self.items.append((inp, tgt))
+
+    def __len__(self):
+        return len(self.items)
+
+    def __getitem__(self, i):
+        return self.items[i]</code></pre></div><div class="cb"><p class="lab">scripts/train_reasoning_sft.py</p><button class="copy" type="button">Copy</button><pre><code class="language-python">#!/usr/bin/env python3
+&quot;&quot;&quot;scripts/train_reasoning_sft.py -- teach the &lt;think&gt; format, starting from your Phase 1 checkpoint.
+Reuses the repo&#x27;s Trainer unchanged; only the dataset is new.&quot;&quot;&quot;
+import argparse, json, sys, torch
+sys.path.insert(0, &quot;.&quot;)
+from src.model.config import ModelConfig
+from src.model.language_model import TransformerLanguageModel
+from src.tokenizer.loading import load_tokenizer
+from src.data.sft_dataset import ReasoningSFTDataset
+from src.data.dataloader import create_dataloader
+from src.training.trainer import create_trainer
+
+ap = argparse.ArgumentParser()
+ap.add_argument(&quot;--ckpt&quot;, required=True); ap.add_argument(&quot;--config&quot;, required=True)
+ap.add_argument(&quot;--tokenizer&quot;, required=True); ap.add_argument(&quot;--data&quot;, default=&quot;output/reasoning&quot;)
+ap.add_argument(&quot;--epochs&quot;, type=int, default=2); ap.add_argument(&quot;--lr&quot;, type=float, default=1e-4)
+a = ap.parse_args()
+dev = torch.device(&quot;cuda&quot; if torch.cuda.is_available() else &quot;cpu&quot;)
+
+tok = load_tokenizer(a.tokenizer)
+model = TransformerLanguageModel(ModelConfig(**json.load(open(a.config)))).to(dev)
+model.load_state_dict(torch.load(a.ckpt, map_location=dev)[&quot;model_state_dict&quot;])
+train = create_dataloader(ReasoningSFTDataset(f&quot;{a.data}/train.jsonl&quot;, tok), batch_size=16)
+val = create_dataloader(ReasoningSFTDataset(f&quot;{a.data}/test.jsonl&quot;, tok), batch_size=16, shuffle=False)
+cfg = {&quot;learning_rate&quot;: a.lr, &quot;weight_decay&quot;: 0.0, &quot;scheduler_type&quot;: &quot;warmup_cosine&quot;,
+       &quot;warmup_steps&quot;: 100, &quot;total_steps&quot;: a.epochs * len(train), &quot;checkpoint_dir&quot;: &quot;checkpoints/sft_reasoning&quot;}
+create_trainer(model, train, val, cfg, dev).train(a.epochs)</code></pre></div><div class="cb"><p class="lab">src/training/rl/rewards.py</p><button class="copy" type="button">Copy</button><pre><code class="language-python">&quot;&quot;&quot;src/training/rl/rewards.py -- the checker replaces a human grader.&quot;&quot;&quot;
+import re
+
+ANSWER = re.compile(r&quot;&lt;/think&gt;\s*Answer:\s*(-?\d+)&quot;)
+
+def reward(text: str, truth: int) -&gt; float:
+    m = ANSWER.search(text)
+    correct = 1.0 if (m and int(m.group(1)) == int(truth)) else 0.0
+    well_formed = 0.1 if (text.lstrip().startswith(&quot;&lt;think&gt;&quot;) and m) else 0.0
+    return correct + well_formed</code></pre></div><div class="cb"><p class="lab">src/training/rl/rollout.py</p><button class="copy" type="button">Copy</button><pre><code class="language-python">&quot;&quot;&quot;src/training/rl/rollout.py -- G attempts at one question.&quot;&quot;&quot;
+import torch
+
+@torch.no_grad()
+def rollout(model, prompt_ids, G=8, max_new_tokens=96, temperature=1.0, eos_id=2):
+    &quot;&quot;&quot;Returns seqs (G, P+N) and mask (G, N): 1 for completion tokens up to and incl. the first EOS.&quot;&quot;&quot;
+    device = next(model.parameters()).device
+    inp = torch.tensor([prompt_ids] * G, device=device)       # same prompt G times = one batch
+    seqs = model.generate(inp, max_new_tokens=max_new_tokens, temperature=temperature,
+                          do_sample=True)                     # uses your KV cache
+    comp = seqs[:, len(prompt_ids):]
+    is_eos = (comp == eos_id).long()
+    after_first_eos = (is_eos.cumsum(dim=1) - is_eos) &gt; 0
+    return seqs, (~after_first_eos).float()</code></pre></div><div class="cb"><p class="lab">src/training/rl/logprobs.py</p><button class="copy" type="button">Copy</button><pre><code class="language-python">&quot;&quot;&quot;src/training/rl/logprobs.py -- how likely did the model find its own tokens?&quot;&quot;&quot;
+import torch.nn.functional as F
+
+def completion_logprobs(model, seqs, prompt_len):
+    &quot;&quot;&quot;seqs (G, L). Returns (G, N): log p(token_t | tokens &lt; t) for every completion token.&quot;&quot;&quot;
+    logits, _ = model(seqs)                                           # (G, L, V)
+    logits = logits[:, prompt_len - 1:-1].float()                     # logit at t predicts token t+1
+    logp = F.log_softmax(logits, dim=-1)
+    target = seqs[:, prompt_len:]                                     # (G, N)
+    return logp.gather(-1, target.unsqueeze(-1)).squeeze(-1)</code></pre></div><div class="cb"><p class="lab">src/training/rl/grpo.py</p><button class="copy" type="button">Copy</button><pre><code class="language-python">&quot;&quot;&quot;src/training/rl/grpo.py -- the loss (DeepSeekMath, one on-policy update per batch).&quot;&quot;&quot;
+import torch
+
+def grpo_loss(lp, lp_ref, rewards, mask, beta=0.04):
+    &quot;&quot;&quot;lp, lp_ref, mask: (G, N).  rewards: (G,).  Returns scalar loss and mean KL.&quot;&quot;&quot;
+    A = (rewards - rewards.mean()) / (rewards.std() + 1e-4)          # better than my siblings? (G,)
+    d = lp_ref - lp
+    kl = torch.exp(d) - d - 1                                         # k3 estimator: &gt;= 0, 0 when equal
+    per_token = -(A.unsqueeze(1) * lp) + beta * kl                    # push up good paths, stay near ref
+    per_seq = (per_token * mask).sum(1) / mask.sum(1).clamp(min=1)    # average over each answer&#x27;s tokens
+    mean_kl = ((kl * mask).sum() / mask.sum().clamp(min=1)).detach()
+    return per_seq.mean(), mean_kl</code></pre></div><div class="cb"><p class="lab">scripts/train_rl.py</p><button class="copy" type="button">Copy</button><pre><code class="language-python">#!/usr/bin/env python3
+&quot;&quot;&quot;scripts/train_rl.py -- GRPO on the counting task, starting from your SFT checkpoint.&quot;&quot;&quot;
+import argparse, copy, json, random, sys, torch
+sys.path.insert(0, &quot;.&quot;)
+from src.model.config import ModelConfig
+from src.model.language_model import TransformerLanguageModel
+from src.tokenizer.loading import load_tokenizer
+from src.training.rl.rewards import reward
+from src.training.rl.rollout import rollout
+from src.training.rl.logprobs import completion_logprobs
+from src.training.rl.grpo import grpo_loss
+
+def evaluate(model, tok, data, n=200):
+    hits = 0
+    for ex in data[:n]:
+        p = tok.encode(ex[&quot;prompt&quot;], add_special_tokens=False)
+        out = model.generate(torch.tensor([p], device=DEV), 96, do_sample=False)
+        hits += reward(tok.decode(out[0, len(p):].tolist()), ex[&quot;answer&quot;]) &gt;= 1.0
+    return hits / min(n, len(data))
+
+ap = argparse.ArgumentParser()
+ap.add_argument(&quot;--ckpt&quot;, required=True); ap.add_argument(&quot;--config&quot;, required=True)
+ap.add_argument(&quot;--tokenizer&quot;, required=True); ap.add_argument(&quot;--data&quot;, default=&quot;output/reasoning&quot;)
+ap.add_argument(&quot;--steps&quot;, type=int, default=300); ap.add_argument(&quot;--G&quot;, type=int, default=8)
+ap.add_argument(&quot;--batch&quot;, type=int, default=4); ap.add_argument(&quot;--lr&quot;, type=float, default=1e-5)
+ap.add_argument(&quot;--beta&quot;, type=float, default=0.04)
+a = ap.parse_args()
+DEV = torch.device(&quot;cuda&quot; if torch.cuda.is_available() else &quot;cpu&quot;)
+
+tok = load_tokenizer(a.tokenizer)
+model = TransformerLanguageModel(ModelConfig(**json.load(open(a.config)))).to(DEV)
+model.load_state_dict(torch.load(a.ckpt, map_location=DEV)[&quot;model_state_dict&quot;])
+ref = copy.deepcopy(model).eval().requires_grad_(False)       # frozen anchor
+opt = torch.optim.AdamW(model.parameters(), lr=a.lr, weight_decay=0.0)
+train = [json.loads(l) for l in open(f&quot;{a.data}/train.jsonl&quot;)]
+test = [json.loads(l) for l in open(f&quot;{a.data}/test.jsonl&quot;)]
+print(f&quot;held-out accuracy before RL: {evaluate(model, tok, test):.3f}&quot;)
+
+for step in range(a.steps):
+    stats = []
+    for ex in random.sample(train, a.batch):
+        p = tok.encode(ex[&quot;prompt&quot;], add_special_tokens=False)
+        seqs, mask = rollout(model, p, G=a.G, eos_id=tok.eos_token_id)              # 1. try
+        texts = [tok.decode(s[len(p):][m.bool()].tolist()) for s, m in zip(seqs, mask)]
+        r = torch.tensor([reward(t, ex[&quot;answer&quot;]) for t in texts], device=DEV)      # 2. grade
+        model.eval()                                       # dropout off; gradients still flow
+        lp = completion_logprobs(model, seqs, len(p))                               # 3. score
+        with torch.no_grad():
+            lp_ref = completion_logprobs(ref, seqs, len(p))
+        loss, kl = grpo_loss(lp, lp_ref, r, mask, beta=a.beta)                      # 4. compare
+        (loss / a.batch).backward()
+        stats.append((r.mean().item(), kl.item(), mask.sum(1).mean().item()))
+    torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+    opt.step(); opt.zero_grad(set_to_none=True)
+    if step % 10 == 0:
+        R, KL, L = (sum(s[i] for s in stats) / len(stats) for i in range(3))
+        print(f&quot;step {step:4d}  reward {R:.3f}  kl {KL:.4f}  answer length {L:.1f}&quot;)
+print(f&quot;held-out accuracy after RL:  {evaluate(model, tok, test):.3f}&quot;)
+torch.save({&quot;model_state_dict&quot;: model.state_dict()}, &quot;checkpoints/rl_model.pt&quot;)</code></pre></div></details><h3>Check it</h3><div class="cb"><p class="lab">save the script below as check_08_reasoning.py in the repo root, then run</p><button class="copy" type="button">Copy</button><pre><code class="language-bash">python scripts/make_reasoning_data.py --text output/tinyshakespeare/input.txt
+python check_08_reasoning.py</code></pre></div><details><summary>check_08_reasoning.py</summary><div class="cb nolab"><button class="copy" type="button">Copy</button><pre><code class="language-python">import torch
+from src.tokenizer.loading import load_tokenizer
+from src.data.sft_dataset import ReasoningSFTDataset
+from src.data.dataloader import collate_fn
+from src.training.rl.rewards import reward
+from src.training.rl.rollout import rollout
+from src.training.rl.logprobs import completion_logprobs
+from src.training.rl.grpo import grpo_loss
+from src.model.config import ModelConfig
+from src.model.language_model import TransformerLanguageModel
+
+# --- SFT: only the answer is graded -------------------------------------------------
+tok = load_tokenizer(&quot;submission/tokenizer.json&quot;)
+ds = ReasoningSFTDataset(&quot;output/reasoning/train.jsonl&quot;, tok)
+inp, tgt = ds[0]
+graded = tgt[tgt != 0].tolist()
+print(&quot;graded tokens:&quot;, repr(tok.decode(graded, skip_special_tokens=False)))
+assert tok.decode(graded, skip_special_tokens=True).strip().startswith(&quot;&lt;think&gt;&quot;)
+assert graded[-1] == tok.eos_token_id, &quot;model must learn to stop&quot;
+batch = collate_fn([ds[0], ds[1], ds[2]])
+print(&quot;collated batch shapes:&quot;, [tuple(t.shape) for t in batch])
+
+# --- reward --------------------------------------------------------------------------
+assert reward(&quot;&lt;think&gt; line 1: 2. total 2 &lt;/think&gt; Answer: 2&quot;, 2) == 1.1
+assert reward(&quot;&lt;think&gt; ... &lt;/think&gt; Answer: 3&quot;, 2) == 0.1
+assert reward(&quot;Answer: 2&quot;, 2) == 0.0
+
+# --- GRPO on a toy: learn to start the answer with token 7 (no labels, only rewards) ----
+torch.manual_seed(0)
+cfg = ModelConfig(vocab_size=16, d_model=64, num_layers=2, num_heads=4, d_ff=128, dropout=0.0, max_seq_len=32)
+model = TransformerLanguageModel(cfg)
+ref = TransformerLanguageModel(cfg); ref.load_state_dict(model.state_dict()); ref.requires_grad_(False)
+opt = torch.optim.AdamW(model.parameters(), lr=3e-3, weight_decay=0.0)
+prompt = [3, 4, 5]
+
+def p7():
+    with torch.no_grad():
+        return torch.softmax(model(torch.tensor([prompt]))[0][0, -1], -1)[7].item()
+
+print(f&quot;p(first token = 7) before: {p7():.3f}&quot;)
+seqs, mask = rollout(model, prompt, G=16, max_new_tokens=4, eos_id=2)
+r = torch.zeros(16)                        # all rewards equal -&gt; advantage 0 and KL 0 -&gt; loss 0
+loss, kl = grpo_loss(completion_logprobs(model, seqs, 3), completion_logprobs(ref, seqs, 3), r, mask)
+assert abs(loss.item()) &lt; 1e-6 and kl.item() &lt; 1e-6
+for step in range(40):
+    seqs, mask = rollout(model, prompt, G=16, max_new_tokens=4, eos_id=2)
+    r = (seqs[:, 3] == 7).float()          # the &quot;checker&quot;
+    model.eval()
+    loss, kl = grpo_loss(completion_logprobs(model, seqs, 3),
+                         completion_logprobs(ref, seqs, 3).detach(), r, mask)
+    loss.backward(); opt.step(); opt.zero_grad()
+    if step % 10 == 0:
+        print(f&quot;step {step:2d}  mean reward {r.mean():.2f}  kl {kl:.3f}&quot;)
+print(f&quot;p(first token = 7) after:  {p7():.3f}&quot;)
+assert p7() &gt; 0.5
+print(&quot;PASS&quot;)</code></pre></div></details><details class="out" open><summary>What it printed on the tested copy</summary><div class="cb nolab"><button class="copy" type="button">Copy</button><pre><code class="language-plaintext">graded tokens: &#x27;&lt;think&gt; line 1: 0. line 2: 0. line 3: 0. line 4: 0. line 5: 0. line 6: 0. total 0 &lt;/think&gt; Answer: 0&lt;EOS&gt;&#x27;
+collated batch shapes: [(3, 162), (3, 162), (3, 162)]
+p(first token = 7) before: 0.054
+step  0  mean reward 0.06  kl 0.000
+step 10  mean reward 0.38  kl 0.589
+step 20  mean reward 0.88  kl 2.111
+step 30  mean reward 0.94  kl 2.486
+p(first token = 7) after:  0.958
+PASS</code></pre></div></details><div class="cmp"><div><b>Held-out accuracy</b>base → SFT → SFT + GRPO (and the ≈ 38% 'always 0' bar)</div><div><b>During RL</b>mean reward ↑, KL small, answer length</div><div><b>Sanity</b>accuracy on train passages vs test passages</div></div></div></section><section class="band topic" id="t9" style="--c:#6fa8ff"><div><div class="thead"><div class="num">9</div><div><h2>RAG: retrieve, then read</h2><div class="chips"><span class="chip t">≈ 1 day</span><span class="chip">new: src/rag/, scripts/make_rag_data.py · edit: standalone_inference.py</span></div></div></div><p class="why">Instead of memorising every line, the model gets the relevant passage in its prompt. BM25 is keyword search with two tweaks; it needs no GPU and no embeddings, and on 'who says this line' questions it finds the right chunk 95% of the time. It plugs in before <code>tokenizer.encode</code>.</p><div class="g2"><figure class="fig"><div class="sv"><svg viewBox="0 0 540 230"><rect x="10" y="20" width="150" height="56" rx="6" fill="#1d222c" stroke="#3a4150"/><text x="85" y="44" fill="#d5dae4" font-size="13" text-anchor="middle">Who says "O, pardon</text><text x="85" y="62" fill="#d5dae4" font-size="13" text-anchor="middle">me, Signior Gremio"?</text><path d="M160 48 L200 48" stroke="#596273" stroke-width="2"/><rect x="200" y="20" width="110" height="56" rx="6" fill="#6fa8ff"/><text x="255" y="44" fill="#0b0d11" font-size="13" font-weight="700" text-anchor="middle">BM25</text><text x="255" y="62" fill="#0b0d11" font-size="11" text-anchor="middle">1,919 chunks</text><path d="M310 48 L350 48" stroke="#596273" stroke-width="2"/><rect x="350" y="20" width="160" height="44" rx="6" fill="#1d222c" stroke="#6fa8ff"/><rect x="358" y="28" width="160" height="44" rx="6" fill="#1d222c" stroke="#3a4150"/><rect x="366" y="36" width="160" height="44" rx="6" fill="#1d222c" stroke="#3a4150"/><text x="440" y="60" fill="#d5dae4" font-size="13" text-anchor="middle">PETRUCHIO: O, pardon…</text><path d="M430 92 L430 120" stroke="#596273" stroke-width="2"/><rect x="120" y="120" width="400" height="56" rx="6" fill="#1d222c" stroke="#3a4150"/><text x="320" y="143" fill="#d5dae4" font-size="13" text-anchor="middle">Passage: (top-3, ≤ 448 tokens)  Question: …</text><text x="320" y="163" fill="#a0a8b8" font-size="12" text-anchor="middle">prompt + 64 new tokens ≤ max_seq_len 512</text><path d="M120 148 L90 148 L90 190" stroke="#596273" stroke-width="2"/><rect x="10" y="190" width="200" height="34" rx="6" fill="#13a05a"/><text x="110" y="212" fill="#0b0d11" font-size="13" font-weight="700" text-anchor="middle">model → Answer: PETRUCHIO</text><text x="230" y="212" fill="#a0a8b8" font-size="12">The model reads the answer, it doesn't have to remember it.</text></svg></div><figcaption>Retrieval picks the passage; the model only has to read the speaker tag.</figcaption></figure><div class="math">
+$$\text{score}(q,D)=\sum_{w\in q}\text{IDF}(w)\cdot\frac{f(w,D)\,(k_1+1)}{f(w,D)+k_1\big(1-b+b\,\frac{|D|}{\text{avgdl}}\big)}$$
+$$\text{IDF}(w)=\ln\Big(\frac{N-n_w+0.5}{n_w+0.5}+1\Big),\qquad k_1=1.5,\ b=0.75$$
+<p>By hand: docs "the crown the crown the crown", "a crown of gold", "a cup of wine". After stopwords, "crown" is in 2 of 3 docs: IDF = ln(1.5/2.5 + 1) = 0.470. Scores: <b>0.731, 0.502, 0</b>. Three hits beat one, but not 3×: f saturates through k<sub>1</sub>, and b charges long chunks for their length.</p>
+<p>Window budget: 512 − 64 new tokens = 448 for passages + question. Add passages best-first until the next one won't fit.</p>
+<p>Your numbers: 1,919 chunks (whole speeches, ≤ 120 words), recall@1 0.90, recall@3 0.95 on 300 held-out quotes.</p></div></div><h3>Learn from</h3><ul class="links"><li><span class="tag paper">Paper</span><a href="https://arxiv.org/abs/2005.11401">Lewis et al. 2020: Retrieval-Augmented Generation</a> <span class="mut">The paper that named it. Skim section 2; you're building the simplest retriever it compares against.</span></li><li><span class="tag blog">Read</span><a href="https://en.wikipedia.org/wiki/Okapi_BM25">Okapi BM25 (Wikipedia)</a> <span class="mut">The formula, IDF variants and what k₁ and b do, in one page.</span></li><li><span class="tag code">Code</span><a href="https://github.com/dorianbrown/rank_bm25">rank_bm25</a> <span class="mut">A 200-line reference to diff against. Its Okapi IDF has no +1 and floors negatives, so scores differ slightly.</span></li></ul><h3>Build it in your repo</h3><ol class="where"><li>New <code>src/rag/bm25.py</code>, <code>src/rag/chunk.py</code>, <code>src/rag/prompt.py</code> (skeleton below), plus an empty <code>src/rag/__init__.py</code>. Copy the folder into <code>submission/src/</code> too.</li><li>New <code>scripts/make_rag_data.py</code>: 'Who says &lt;line&gt;?' questions whose answer is the speaker tag inside the retrieved chunk, split by chunk.</li><li><code>submission/standalone_inference.py</code>: build <code>runtime["rag"] = BM25(chunk_speeches(text))</code> when a <code>--rag_corpus</code> path is given, and call <code>build_rag_prompt</code> just before line 114.</li><li>Then SFT the reading skill with the topic-8 dataset class: prompt = <code>build_rag_prompt(q)</code>, completion = <code>Answer: SPEAKER</code>. Compare closed-book vs with retrieval.</li></ol><div class="cb"><p class="lab">skeleton: fill the TODOs</p><button class="copy" type="button">Copy</button><pre><code class="language-python"># src/rag/bm25.py
+class BM25:
+    def __init__(self, docs, k1=1.5, b=0.75):
+        self.tf = ...        # TODO: Counter of tokens per doc
+        self.len = ...       # TODO: doc lengths;  self.avgdl = mean length
+        df = ...             # TODO: in how many docs does each word appear?
+        self.idf = ...       # TODO: log((N - n + 0.5) / (n + 0.5) + 1)
+
+    def score(self, query, i):
+        ...                  # TODO: sum over query words of
+                             #       idf * f*(k1+1) / (f + k1*(1 - b + b*len_i/avgdl))
+
+    def top_k(self, query, k=3):
+        ...                  # TODO: [(doc_index, score)] best first
+
+# src/rag/prompt.py
+def build_rag_prompt(question, bm25, tokenizer, max_seq_len=512, max_new_tokens=64, k=3):
+    budget = ...             # TODO: tokens the prompt may use
+    ...                      # TODO: add top passages while they fit
+    return &quot;Passage:\n&quot; + ... + f&quot;\nQuestion: {question}\n&quot;   # same format as your reasoning data
+
+# submission/standalone_inference.py line 114, just BEFORE tokenizer.encode(prompt, ...):
+    if runtime.get(&quot;rag&quot;) is not None:
+        prompt = build_rag_prompt(prompt, runtime[&quot;rag&quot;], tokenizer, max_new_tokens=max_new_tokens)</code></pre></div><details><summary>Hint</summary><p><code>df = Counter(w for c in self.tf for w in c)</code> works because iterating a Counter yields each word once. Lower-case and drop a few stopwords, or 'the' dominates. Chunk on blank lines: tinyshakespeare already separates speeches that way, so a chunk keeps its <code>SPEAKER:</code> tag.</p></details><details class="sol"><summary>Full solution (tested against your repo)</summary><div class="cb"><p class="lab">src/rag/bm25.py</p><button class="copy" type="button">Copy</button><pre><code class="language-python">&quot;&quot;&quot;src/rag/bm25.py -- keyword search, from scratch (no embeddings, no GPU).&quot;&quot;&quot;
+import math, re
+from collections import Counter
+
+STOP = set(&quot;the a an and or of to in is it i you he she we they my thy thou me him her his that this &quot;
+           &quot;with for be not but so as on at by what all your our are was will have do shall&quot;.split())
+
+def tokenize(text):
+    return [w for w in re.findall(r&quot;[a-z&#x27;]+&quot;, text.lower()) if w not in STOP]
+
+class BM25:
+    def __init__(self, docs, k1=1.5, b=0.75):
+        self.docs, self.k1, self.b = docs, k1, b
+        self.tf = [Counter(tokenize(d)) for d in docs]            # term counts per chunk
+        self.len = [sum(c.values()) for c in self.tf]
+        self.avgdl = sum(self.len) / len(docs)
+        df = Counter(w for c in self.tf for w in c)                # how many chunks contain w
+        N = len(docs)
+        self.idf = {w: math.log((N - n + 0.5) / (n + 0.5) + 1) for w, n in df.items()}
+
+    def score(self, query, i):
+        tf, s = self.tf[i], 0.0
+        norm = self.k1 * (1 - self.b + self.b * self.len[i] / self.avgdl)   # long chunks pay a penalty
+        for w in tokenize(query):
+            f = tf.get(w, 0)
+            if f:
+                s += self.idf[w] * f * (self.k1 + 1) / (f + norm)            # saturates: 10 hits != 10x
+        return s
+
+    def top_k(self, query, k=3):
+        scores = [self.score(query, i) for i in range(len(self.docs))]
+        best = sorted(range(len(scores)), key=scores.__getitem__, reverse=True)[:k]
+        return [(i, scores[i]) for i in best]</code></pre></div><div class="cb"><p class="lab">src/rag/chunk.py</p><button class="copy" type="button">Copy</button><pre><code class="language-python">&quot;&quot;&quot;src/rag/chunk.py -- cut the corpus into retrievable pieces.&quot;&quot;&quot;
+
+def chunk_speeches(text, max_words=120):
+    &quot;&quot;&quot;Shakespeare is already chunked by blank lines: one speech = &#x27;SPEAKER:&#x27; + its lines.
+    Pack whole speeches together until a chunk reaches ~max_words.&quot;&quot;&quot;
+    speeches = [s.strip() for s in text.split(&quot;\n\n&quot;) if s.strip()]
+    chunks, cur = [], []
+    for sp in speeches:
+        if cur and sum(len(s.split()) for s in cur) + len(sp.split()) &gt; max_words:
+            chunks.append(&quot;\n\n&quot;.join(cur)); cur = []
+        cur.append(sp)
+    if cur:
+        chunks.append(&quot;\n\n&quot;.join(cur))
+    return chunks</code></pre></div><div class="cb"><p class="lab">src/rag/prompt.py</p><button class="copy" type="button">Copy</button><pre><code class="language-python">&quot;&quot;&quot;src/rag/prompt.py -- glue: retrieve, then fit passages into the 512-token window.&quot;&quot;&quot;
+
+def build_rag_prompt(question, bm25, tokenizer, max_seq_len=512, max_new_tokens=64, k=3):
+    budget = max_seq_len - max_new_tokens                     # room left for the prompt
+    tail = f&quot;Question: {question}\n&quot;
+    used = len(tokenizer.encode(tail, add_special_tokens=False)) + 4
+    passages = []
+    for i, _ in bm25.top_k(question, k):
+        n = len(tokenizer.encode(bm25.docs[i] + &quot;\n&quot;, add_special_tokens=False))
+        if used + n &gt; budget:
+            break                                             # best passage first, so we drop the worst
+        passages.append(bm25.docs[i]); used += n
+    return &quot;Passage:\n&quot; + &quot;\n\n&quot;.join(passages) + &quot;\n&quot; + tail</code></pre></div><div class="cb"><p class="lab">scripts/make_rag_data.py</p><button class="copy" type="button">Copy</button><pre><code class="language-python">#!/usr/bin/env python3
+&quot;&quot;&quot;scripts/make_rag_data.py -- &#x27;Who says &lt;line&gt;?&#x27; : the answer is the speaker tag in the passage.
+The question does NOT contain the passage, so the model can only answer if retrieval finds it.&quot;&quot;&quot;
+import json, random, re, sys
+from pathlib import Path
+sys.path.insert(0, &quot;.&quot;)
+from src.rag.chunk import chunk_speeches
+
+text = Path(sys.argv[1]).read_text(encoding=&quot;utf-8&quot;)
+out = Path(sys.argv[2] if len(sys.argv) &gt; 2 else &quot;output/rag&quot;); out.mkdir(parents=True, exist_ok=True)
+rng = random.Random(0)
+chunks = chunk_speeches(text)
+cut = int(len(chunks) * 0.9)
+for split, ids in [(&quot;train&quot;, range(cut)), (&quot;test&quot;, range(cut, len(chunks)))]:
+    with open(out / f&quot;{split}.jsonl&quot;, &quot;w&quot;, encoding=&quot;utf-8&quot;) as f:
+        for ci in ids:
+            for sp in chunks[ci].split(&quot;\n\n&quot;):
+                head, *lines = sp.split(&quot;\n&quot;)
+                lines = [l for l in lines if len(l.split()) &gt;= 5]
+                if re.fullmatch(r&quot;[A-Z][A-Za-z .&#x27;]+:&quot;, head) and lines:
+                    f.write(json.dumps({&quot;question&quot;: f&#x27;Who says &quot;{rng.choice(lines)}&quot;?&#x27;,
+                                        &quot;answer&quot;: head[:-1], &quot;chunk&quot;: ci}) + &quot;\n&quot;)
+print(&quot;chunks:&quot;, len(chunks), &quot;-&gt;&quot;, out)</code></pre></div></details><h3>Check it</h3><div class="cb"><p class="lab">save the script below as check_09_rag.py in the repo root, then run</p><button class="copy" type="button">Copy</button><pre><code class="language-bash">python scripts/make_rag_data.py output/tinyshakespeare/input.txt
+python check_09_rag.py</code></pre></div><details><summary>check_09_rag.py</summary><div class="cb nolab"><button class="copy" type="button">Copy</button><pre><code class="language-python">import json, math, random
+from pathlib import Path
+from src.rag.bm25 import BM25
+from src.rag.chunk import chunk_speeches
+from src.rag.prompt import build_rag_prompt
+from src.tokenizer.loading import load_tokenizer
+
+# 1) BM25 by hand: 3 tiny docs, query &quot;crown&quot;
+docs = [&quot;the crown the crown the crown&quot;, &quot;a crown of gold&quot;, &quot;a cup of wine&quot;]
+bm = BM25(docs)
+idf = math.log((3 - 2 + 0.5) / (2 + 0.5) + 1)          # &quot;crown&quot; is in 2 of 3 docs
+print(f&quot;idf(crown) = {idf:.4f}  scores: {[round(bm.score(&#x27;crown&#x27;, i), 4) for i in range(3)]}&quot;)
+assert abs(bm.idf[&quot;crown&quot;] - idf) &lt; 1e-9 and bm.score(&quot;crown&quot;, 2) == 0
+# &#x27;crown&#x27; x3 in doc0 scores MORE than doc1, but far less than 3x: term frequency saturates
+assert bm.score(&quot;crown&quot;, 1) &lt; bm.score(&quot;crown&quot;, 0) &lt; 3 * bm.score(&quot;crown&quot;, 1)
+
+# 2) retrieval quality on held-out &quot;Who says ...?&quot; questions
+chunks = chunk_speeches(Path(&quot;output/tinyshakespeare/input.txt&quot;).read_text(encoding=&quot;utf-8&quot;))
+bm = BM25(chunks)
+qs = [json.loads(l) for l in open(&quot;output/rag/test.jsonl&quot;)]
+qs = random.Random(0).sample(qs, 300)
+hit1 = hit3 = 0
+for q in qs:
+    top = [i for i, _ in bm.top_k(q[&quot;question&quot;], 3)]
+    hit1 += top[0] == q[&quot;chunk&quot;]; hit3 += q[&quot;chunk&quot;] in top
+print(f&quot;{len(chunks)} chunks   recall@1 {hit1 / len(qs):.2f}   recall@3 {hit3 / len(qs):.2f}&quot;)
+assert hit3 / len(qs) &gt; 0.8
+
+# 3) the prompt always fits the 512 window with room for the answer
+tok = load_tokenizer(&quot;submission/tokenizer.json&quot;)
+p = build_rag_prompt(qs[0][&quot;question&quot;], bm, tok, max_seq_len=512, max_new_tokens=64)
+n = len(tok.encode(p, add_special_tokens=False))
+print(f&quot;prompt tokens {n} &lt;= {512 - 64}\n&quot; + p[-300:])
+assert n &lt;= 512 - 64
+print(&quot;PASS&quot;)</code></pre></div></details><details class="out" open><summary>What it printed on the tested copy</summary><div class="cb nolab"><button class="copy" type="button">Copy</button><pre><code class="language-plaintext">idf(crown) = 0.4700  scores: [0.7311, 0.5023, 0.0]
+1919 chunks   recall@1 0.90   recall@3 0.95
+prompt tokens 283 &lt;= 448
+
+Pedant:
+He&#x27;s within, sir, but not to be spoken withal.
+
+VINCENTIO:
+What if a man bring him a hundred pound or two, to
+make merry withal?
+
+Pedant:
+Keep your hundred pounds to yourself: he shall
+need none, so long as I live.
+Question: Who says &quot;What&#x27;s he that knocks as he would beat down the gate?&quot;?
+
+PASS</code></pre></div></details><div class="cmp"><div><b>Retrieval</b>recall@1 and recall@3 (no model needed)</div><div><b>Answer accuracy</b>closed-book vs RAG prompt, same model</div><div><b>Budget</b>prompt tokens ≤ 448, every time</div></div></div></section><footer class="band"><div><p>Companion pages: <a href="../01_understand_math/1_llm_math_guide.html">Guide 1: the math of the model</a> · <a href="../02_understand_code/2_code_highway.html">Guide 2: the code highway</a> · <a href="../03_roadmap/llm_roadmap.html">Roadmap</a>. Timings in the outputs are from a CPU; yours will differ, the PASS lines won't.</p></div></footer><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script>
+{
+  try { hljs.highlightAll(); } catch (e) {}
+  try { renderMathInElement(document.body, {delimiters: [{left: "$$", right: "$$", display: true}], throwOnError: false}); } catch (e) {}
+  document.querySelectorAll(".copy").forEach(b => b.addEventListener("click", async () => {
+    const t = b.parentElement.querySelector("code").innerText;
+    try { await navigator.clipboard.writeText(t); b.textContent = "Copied"; }
+    catch (e) { b.textContent = "Select and copy"; }
+    setTimeout(() => (b.textContent = "Copy"), 1500);
+  }));
+}
+</script></body></html>

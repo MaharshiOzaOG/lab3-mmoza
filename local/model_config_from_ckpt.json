@@ -1,0 +1,22 @@
+{
+  "vocab_size": 8192,
+  "d_model": 256,
+  "max_seq_len": 512,
+  "num_layers": 4,
+  "num_heads": 4,
+  "d_ff": 1024,
+  "dropout": 0.1,
+  "attention_type": "mha",
+  "num_kv_heads": null,
+  "pos_encoding_type": "sinusoidal",
+  "norm_type": "layernorm",
+  "norm_position": "post",
+  "ffn_type": "standard",
+  "activation": "gelu",
+  "num_experts": 8,
+  "top_k_experts": 2,
+  "pad_token_id": 0,
+  "bos_token_id": 1,
+  "eos_token_id": 2,
+  "tie_word_embeddings": true
+}
