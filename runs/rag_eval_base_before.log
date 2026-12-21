@@ -1,0 +1,28 @@
+﻿.venv\Scripts\python.exe : Traceback (most recent call last):
+At line:5 char:1
++ .venv\Scripts\python.exe -u scripts\eval_rag.py --checkpoint checkpoi ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Traceback (most recent call last)::String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+  File "M:\College\Study\lab3-mmoza_backup_completed_optionals\scripts\eval_rag.py", line 124, in <module>
+    main()
+  File "M:\College\Study\lab3-mmoza_backup_completed_optionals\scripts\eval_rag.py", line 63, in main
+    model, _ = load_model(args.checkpoint, device)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "M:\College\Study\lab3-mmoza_backup_completed_optionals\src\rag\load.py", line 11, in load_model
+    ck = torch.load(checkpoint_path, map_location=device, weights_only=False)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "M:\College\Study\lab3-mmoza_backup_completed_optionals\.venv\Lib\site-packages\torch\serialization.py", line 
+1565, in load
+    with _open_file_like(f, "rb") as opened_file:
+         ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "M:\College\Study\lab3-mmoza_backup_completed_optionals\.venv\Lib\site-packages\torch\serialization.py", line 
+795, in _open_file_like
+    return _open_file(name_or_buffer, mode)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "M:\College\Study\lab3-mmoza_backup_completed_optionals\.venv\Lib\site-packages\torch\serialization.py", line 
+776, in __init__
+    super().__init__(open(name, mode))  # noqa: SIM115
+                     ^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'checkpoints\\base_quick\\best_model.pt'

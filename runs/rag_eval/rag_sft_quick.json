@@ -1,0 +1,147 @@
+{
+  "checkpoint": "checkpoints\\rag_sft_quick\\best_model.pt",
+  "questions": 720,
+  "retrieval_recall@3": 1.0,
+  "accuracy": {
+    "closed_book": 0.056,
+    "rag": 1.0,
+    "oracle": 0.999
+  },
+  "rag_accuracy_by_type": {
+    "pet name": 1.0,
+    "town": 1.0,
+    "food": 1.0,
+    "friend": 1.0,
+    "color": 1.0,
+    "pet animal": 1.0
+  },
+  "examples": [
+    {
+      "question": "What is the name of Sue Birch's pet?",
+      "answer": "Muffin",
+      "closed_book": "Lucky",
+      "rag": "Muffin",
+      "oracle": "Muffin"
+    },
+    {
+      "question": "Where does Sara Hart live?",
+      "answer": "Button Bay",
+      "closed_book": "a big, red barn. She was so excited to explore it that she ran",
+      "rag": "Button Bay",
+      "oracle": "Button Bay"
+    },
+    {
+      "question": "What does Eli Snow like to eat?",
+      "answer": "soup",
+      "closed_book": "ice cream",
+      "rag": "soup",
+      "oracle": "soup"
+    },
+    {
+      "question": "Where does Zoe Ash live?",
+      "answer": "Acorn Village",
+      "closed_book": "a big, red balloon. She was so excited that she ran to the balloon",
+      "rag": "Acorn Village",
+      "oracle": "Acorn Village"
+    },
+    {
+      "question": "Where does Bob Ash live?",
+      "answer": "Maple Town",
+      "closed_book": "a big, red balloon. He was so excited to get it!",
+      "rag": "Maple Town",
+      "oracle": "Maple Town"
+    },
+    {
+      "question": "What is the name of Max Cole's pet?",
+      "answer": "Spot",
+      "closed_book": "Luckyle",
+      "rag": "Spot",
+      "oracle": "Spot"
+    },
+    {
+      "question": "Who is Ben Lake's best friend?",
+      "answer": "Eli Fox",
+      "closed_book": "Jack. Jack was three years old and he was very excited.",
+      "rag": "Eli Fox",
+      "oracle": "Eli Fox"
+    },
+    {
+      "question": "What is the name of Owen Wood's pet?",
+      "answer": "Muffin",
+      "closed_book": "Burtle",
+      "rag": "Muffin",
+      "oracle": "Muffin"
+    },
+    {
+      "question": "What is Owen Reed's favorite color?",
+      "answer": "red",
+      "closed_book": "red",
+      "rag": "red",
+      "oracle": "red"
+    },
+    {
+      "question": "What is the name of Finn Dale's pet?",
+      "answer": "Buddy",
+      "closed_book": "Bingle",
+      "rag": "Buddy",
+      "oracle": "Buddy"
+    },
+    {
+      "question": "Where does Emma Fox live?",
+      "answer": "Honey Farm",
+      "closed_book": "a big, red balloon. She was so excited that she ran to the balloon",
+      "rag": "Honey Farm",
+      "oracle": "Honey Farm"
+    },
+    {
+      "question": "Where does Dan Hill live?",
+      "answer": "Tulip Park",
+      "closed_book": "a big, green field. He was so excited to explore it that he ran",
+      "rag": "Tulip Park",
+      "oracle": "Tulip Park"
+    }
+  ],
+  "new_document_test": {
+    "questions": 240,
+    "rag_accuracy": 0.942,
+    "closed_book_accuracy": 0.05,
+    "examples": [
+      {
+        "question": "What is the name of Zara Quill's pet?",
+        "answer": "Buddy",
+        "rag": "Buddy",
+        "closed_book": "Bing"
+      },
+      {
+        "question": "What kind of pet does Zara Quill have?",
+        "answer": "bunny",
+        "rag": "bunny",
+        "closed_book": "mouse"
+      },
+      {
+        "question": "What is Zara Quill's favorite color?",
+        "answer": "orange",
+        "rag": "orange",
+        "closed_book": "red"
+      },
+      {
+        "question": "What does Zara Quill like to eat?",
+        "answer": "pizza",
+        "rag": "pizza",
+        "closed_book": "ice cream"
+      },
+      {
+        "question": "Where does Zara Quill live?",
+        "answer": "Maple Town",
+        "rag": "Maple Town",
+        "closed_book": "a big, green field. She was so excited to explore it that she ran"
+      },
+      {
+        "question": "Who is Zara Quill's best friend?",
+        "answer": "Hugo Plum",
+        "rag": "Hugo Plum",
+        "closed_book": "Jack. Jack: \"I'm here!\""
+      }
+    ]
+  }
+}

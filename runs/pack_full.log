@@ -1,0 +1,236 @@
+================================================================================
+Preparing Packed Dataset
+================================================================================
+Input path: output/english_data/tinystories_train_full.jsonl
+Tokenizer: assets/tokenizers/english_bytebpe_8k.json
+Output dir: output\packed\tinystories_full
+Max seq len: 512
+Max examples: None
+================================================================================
+Kept 10,000 examples | tokens=2,037,837 | skipped_long=231
+Kept 20,000 examples | tokens=4,156,808 | skipped_long=642
+Kept 30,000 examples | tokens=6,196,820 | skipped_long=943
+Kept 40,000 examples | tokens=8,302,946 | skipped_long=1,316
+Kept 50,000 examples | tokens=10,319,888 | skipped_long=1,516
+Kept 60,000 examples | tokens=12,450,523 | skipped_long=1,918
+Kept 70,000 examples | tokens=14,472,595 | skipped_long=2,130
+Kept 80,000 examples | tokens=16,490,549 | skipped_long=2,357
+Kept 90,000 examples | tokens=18,479,612 | skipped_long=2,556
+Kept 100,000 examples | tokens=20,498,798 | skipped_long=2,827
+Kept 110,000 examples | tokens=22,715,516 | skipped_long=3,330
+Kept 120,000 examples | tokens=24,799,473 | skipped_long=3,630
+Kept 130,000 examples | tokens=26,932,618 | skipped_long=3,994
+Kept 140,000 examples | tokens=29,013,602 | skipped_long=4,291
+Kept 150,000 examples | tokens=31,111,875 | skipped_long=4,650
+Kept 160,000 examples | tokens=33,315,741 | skipped_long=5,143
+Kept 170,000 examples | tokens=35,517,875 | skipped_long=5,618
+Kept 180,000 examples | tokens=37,597,179 | skipped_long=5,898
+Kept 190,000 examples | tokens=39,741,698 | skipped_long=6,317
+Kept 200,000 examples | tokens=41,823,515 | skipped_long=6,679
+Kept 210,000 examples | tokens=43,910,804 | skipped_long=7,019
+Kept 220,000 examples | tokens=45,947,813 | skipped_long=7,254
+Kept 230,000 examples | tokens=48,165,879 | skipped_long=7,775
+Kept 240,000 examples | tokens=50,296,958 | skipped_long=8,122
+Kept 250,000 examples | tokens=52,377,287 | skipped_long=8,438
+Kept 260,000 examples | tokens=54,446,625 | skipped_long=8,777
+Kept 270,000 examples | tokens=56,605,252 | skipped_long=9,195
+Kept 280,000 examples | tokens=58,619,099 | skipped_long=9,434
+Kept 290,000 examples | tokens=60,746,793 | skipped_long=9,819
+Kept 300,000 examples | tokens=62,819,008 | skipped_long=10,150
+Kept 310,000 examples | tokens=64,861,947 | skipped_long=10,383
+Kept 320,000 examples | tokens=66,914,911 | skipped_long=10,636
+Kept 330,000 examples | tokens=69,070,294 | skipped_long=11,060
+Kept 340,000 examples | tokens=71,088,228 | skipped_long=11,307
+Kept 350,000 examples | tokens=73,227,686 | skipped_long=11,621
+Kept 360,000 examples | tokens=75,246,224 | skipped_long=11,890
+Kept 370,000 examples | tokens=77,245,945 | skipped_long=12,109
+Kept 380,000 examples | tokens=79,433,483 | skipped_long=12,541
+Kept 390,000 examples | tokens=81,477,156 | skipped_long=12,784
+Kept 400,000 examples | tokens=83,621,927 | skipped_long=13,163
+Kept 410,000 examples | tokens=85,617,996 | skipped_long=13,348
+Kept 420,000 examples | tokens=87,657,118 | skipped_long=13,606
+Kept 430,000 examples | tokens=89,777,593 | skipped_long=13,959
+Kept 440,000 examples | tokens=91,857,167 | skipped_long=14,311
+Kept 450,000 examples | tokens=93,955,442 | skipped_long=14,594
+Kept 460,000 examples | tokens=96,151,383 | skipped_long=15,105
+Kept 470,000 examples | tokens=98,227,127 | skipped_long=15,426
+Kept 480,000 examples | tokens=100,267,979 | skipped_long=15,695
+Kept 490,000 examples | tokens=102,355,016 | skipped_long=15,975
+Kept 500,000 examples | tokens=104,408,090 | skipped_long=16,275
+Kept 510,000 examples | tokens=106,469,300 | skipped_long=16,607
+Kept 520,000 examples | tokens=108,621,727 | skipped_long=17,046
+Kept 530,000 examples | tokens=110,695,844 | skipped_long=17,377
+Kept 540,000 examples | tokens=112,843,202 | skipped_long=17,746
+Kept 550,000 examples | tokens=114,904,257 | skipped_long=18,035
+Kept 560,000 examples | tokens=117,004,961 | skipped_long=18,398
+Kept 570,000 examples | tokens=119,049,665 | skipped_long=18,631
+Kept 580,000 examples | tokens=121,111,262 | skipped_long=18,940
+Kept 590,000 examples | tokens=123,124,518 | skipped_long=19,198
+Kept 600,000 examples | tokens=125,195,153 | skipped_long=19,481
+Kept 610,000 examples | tokens=127,353,416 | skipped_long=19,847
+Kept 620,000 examples | tokens=129,472,844 | skipped_long=20,209
+Kept 630,000 examples | tokens=131,577,449 | skipped_long=20,546
+Kept 640,000 examples | tokens=133,689,947 | skipped_long=20,885
+Kept 650,000 examples | tokens=135,760,776 | skipped_long=21,185
+Kept 660,000 examples | tokens=137,928,714 | skipped_long=21,664
+Kept 670,000 examples | tokens=140,117,645 | skipped_long=22,096
+Kept 680,000 examples | tokens=142,229,600 | skipped_long=22,508
+Kept 690,000 examples | tokens=144,296,691 | skipped_long=22,801
+Kept 700,000 examples | tokens=146,406,675 | skipped_long=23,141
+Kept 710,000 examples | tokens=148,627,913 | skipped_long=23,659
+Kept 720,000 examples | tokens=150,709,453 | skipped_long=23,938
+Kept 730,000 examples | tokens=152,847,866 | skipped_long=24,325
+Kept 740,000 examples | tokens=154,935,229 | skipped_long=24,719
+Kept 750,000 examples | tokens=157,018,693 | skipped_long=25,055
+Kept 760,000 examples | tokens=159,076,861 | skipped_long=25,395
+Kept 770,000 examples | tokens=161,138,914 | skipped_long=25,727
+Kept 780,000 examples | tokens=163,202,471 | skipped_long=26,000
+Kept 790,000 examples | tokens=165,217,585 | skipped_long=26,230
+Kept 800,000 examples | tokens=167,219,627 | skipped_long=26,417
+Kept 810,000 examples | tokens=169,236,196 | skipped_long=26,645
+Kept 820,000 examples | tokens=171,348,903 | skipped_long=27,013
+Kept 830,000 examples | tokens=173,324,867 | skipped_long=27,130
+Kept 840,000 examples | tokens=175,322,326 | skipped_long=27,337
+Kept 850,000 examples | tokens=177,382,734 | skipped_long=27,594
+Kept 860,000 examples | tokens=179,537,576 | skipped_long=27,951
+Kept 870,000 examples | tokens=181,671,143 | skipped_long=28,388
+Kept 880,000 examples | tokens=183,745,356 | skipped_long=28,741
+Kept 890,000 examples | tokens=185,838,806 | skipped_long=29,100
+Kept 900,000 examples | tokens=188,000,506 | skipped_long=29,538
+Kept 910,000 examples | tokens=190,067,901 | skipped_long=29,795
+Kept 920,000 examples | tokens=192,079,355 | skipped_long=30,004
+Kept 930,000 examples | tokens=194,130,319 | skipped_long=30,268
+Kept 940,000 examples | tokens=196,144,105 | skipped_long=30,510
+Kept 950,000 examples | tokens=198,351,368 | skipped_long=31,005
+Kept 960,000 examples | tokens=200,458,819 | skipped_long=31,342
+Kept 970,000 examples | tokens=202,547,194 | skipped_long=31,646
+Kept 980,000 examples | tokens=204,646,477 | skipped_long=31,934
+Kept 990,000 examples | tokens=206,726,286 | skipped_long=32,278
+Kept 1,000,000 examples | tokens=208,763,019 | skipped_long=32,523
+Kept 1,010,000 examples | tokens=210,891,144 | skipped_long=32,870
+Kept 1,020,000 examples | tokens=212,909,420 | skipped_long=33,109
+Kept 1,030,000 examples | tokens=215,041,279 | skipped_long=33,480
+Kept 1,040,000 examples | tokens=217,167,823 | skipped_long=33,865
+Kept 1,050,000 examples | tokens=219,126,763 | skipped_long=34,030
+Kept 1,060,000 examples | tokens=221,243,035 | skipped_long=34,488
+Kept 1,070,000 examples | tokens=223,241,664 | skipped_long=34,729
+Kept 1,080,000 examples | tokens=225,186,725 | skipped_long=34,895
+Kept 1,090,000 examples | tokens=227,325,393 | skipped_long=35,237
+Kept 1,100,000 examples | tokens=229,361,877 | skipped_long=35,489
+Kept 1,110,000 examples | tokens=231,363,284 | skipped_long=35,727
+Kept 1,120,000 examples | tokens=233,535,249 | skipped_long=36,156
+Kept 1,130,000 examples | tokens=235,574,205 | skipped_long=36,366
+Kept 1,140,000 examples | tokens=237,619,830 | skipped_long=36,707
+Kept 1,150,000 examples | tokens=239,601,732 | skipped_long=36,912
+Kept 1,160,000 examples | tokens=241,754,907 | skipped_long=37,320
+Kept 1,170,000 examples | tokens=243,834,190 | skipped_long=37,628
+Kept 1,180,000 examples | tokens=245,821,844 | skipped_long=37,788
+Kept 1,190,000 examples | tokens=248,034,231 | skipped_long=38,207
+Kept 1,200,000 examples | tokens=250,098,014 | skipped_long=38,479
+Kept 1,210,000 examples | tokens=252,178,617 | skipped_long=38,748
+Kept 1,220,000 examples | tokens=254,275,488 | skipped_long=39,153
+Kept 1,230,000 examples | tokens=256,419,428 | skipped_long=39,564
+Kept 1,240,000 examples | tokens=258,611,819 | skipped_long=39,977
+Kept 1,250,000 examples | tokens=260,746,268 | skipped_long=40,383
+Kept 1,260,000 examples | tokens=262,842,503 | skipped_long=40,772
+Kept 1,270,000 examples | tokens=264,899,907 | skipped_long=41,065
+Kept 1,280,000 examples | tokens=266,916,243 | skipped_long=41,309
+Kept 1,290,000 examples | tokens=269,071,598 | skipped_long=41,744
+Kept 1,300,000 examples | tokens=271,025,553 | skipped_long=41,882
+Kept 1,310,000 examples | tokens=273,130,517 | skipped_long=42,273
+Kept 1,320,000 examples | tokens=275,204,097 | skipped_long=42,564
+Kept 1,330,000 examples | tokens=277,296,709 | skipped_long=42,930
+Kept 1,340,000 examples | tokens=279,397,889 | skipped_long=43,246
+Kept 1,350,000 examples | tokens=281,537,757 | skipped_long=43,654
+Kept 1,360,000 examples | tokens=283,631,549 | skipped_long=44,000
+Kept 1,370,000 examples | tokens=285,695,046 | skipped_long=44,281
+Kept 1,380,000 examples | tokens=287,702,514 | skipped_long=44,499
+Kept 1,390,000 examples | tokens=289,737,031 | skipped_long=44,781
+Kept 1,400,000 examples | tokens=291,787,448 | skipped_long=45,091
+Kept 1,410,000 examples | tokens=293,824,709 | skipped_long=45,351
+Kept 1,420,000 examples | tokens=295,892,342 | skipped_long=45,644
+Kept 1,430,000 examples | tokens=297,866,422 | skipped_long=45,830
+Kept 1,440,000 examples | tokens=299,931,821 | skipped_long=46,130
+Kept 1,450,000 examples | tokens=302,026,259 | skipped_long=46,404
+Kept 1,460,000 examples | tokens=304,097,281 | skipped_long=46,717
+Kept 1,470,000 examples | tokens=306,195,994 | skipped_long=47,072
+Kept 1,480,000 examples | tokens=308,222,023 | skipped_long=47,308
+Kept 1,490,000 examples | tokens=310,331,740 | skipped_long=47,635
+Kept 1,500,000 examples | tokens=312,337,718 | skipped_long=47,839
+Kept 1,510,000 examples | tokens=314,443,207 | skipped_long=48,230
+Kept 1,520,000 examples | tokens=316,500,965 | skipped_long=48,518
+Kept 1,530,000 examples | tokens=318,564,666 | skipped_long=48,795
+Kept 1,540,000 examples | tokens=320,651,024 | skipped_long=49,150
+Kept 1,550,000 examples | tokens=322,732,164 | skipped_long=49,434
+Kept 1,560,000 examples | tokens=324,948,142 | skipped_long=49,885
+Kept 1,570,000 examples | tokens=327,006,546 | skipped_long=50,202
+Kept 1,580,000 examples | tokens=329,071,695 | skipped_long=50,493
+Kept 1,590,000 examples | tokens=331,176,987 | skipped_long=50,801
+Kept 1,600,000 examples | tokens=333,292,695 | skipped_long=51,174
+Kept 1,610,000 examples | tokens=335,393,807 | skipped_long=51,526
+Kept 1,620,000 examples | tokens=337,468,318 | skipped_long=51,816
+Kept 1,630,000 examples | tokens=339,483,708 | skipped_long=52,024
+Kept 1,640,000 examples | tokens=341,589,622 | skipped_long=52,322
+Kept 1,650,000 examples | tokens=343,659,458 | skipped_long=52,628
+Kept 1,660,000 examples | tokens=345,821,194 | skipped_long=53,047
+Kept 1,670,000 examples | tokens=347,841,543 | skipped_long=53,286
+Kept 1,680,000 examples | tokens=349,924,030 | skipped_long=53,555
+Kept 1,690,000 examples | tokens=352,009,284 | skipped_long=53,874
+Kept 1,700,000 examples | tokens=354,070,199 | skipped_long=54,146
+Kept 1,710,000 examples | tokens=356,176,035 | skipped_long=54,498
+Kept 1,720,000 examples | tokens=358,283,067 | skipped_long=54,830
+Kept 1,730,000 examples | tokens=360,353,287 | skipped_long=55,085
+Kept 1,740,000 examples | tokens=362,383,072 | skipped_long=55,347
+Kept 1,750,000 examples | tokens=364,361,908 | skipped_long=55,566
+Kept 1,760,000 examples | tokens=366,428,045 | skipped_long=55,841
+Kept 1,770,000 examples | tokens=368,393,579 | skipped_long=55,974
+Kept 1,780,000 examples | tokens=370,445,093 | skipped_long=56,278
+Kept 1,790,000 examples | tokens=372,590,626 | skipped_long=56,655
+Kept 1,800,000 examples | tokens=374,636,453 | skipped_long=56,900
+Kept 1,810,000 examples | tokens=376,740,043 | skipped_long=57,285
+Kept 1,820,000 examples | tokens=378,915,370 | skipped_long=57,712
+Kept 1,830,000 examples | tokens=381,007,815 | skipped_long=58,009
+Kept 1,840,000 examples | tokens=383,078,428 | skipped_long=58,285
+Kept 1,850,000 examples | tokens=385,087,353 | skipped_long=58,519
+Kept 1,860,000 examples | tokens=387,124,440 | skipped_long=58,743
+Kept 1,870,000 examples | tokens=389,250,221 | skipped_long=59,163
+Kept 1,880,000 examples | tokens=391,377,933 | skipped_long=59,525
+Kept 1,890,000 examples | tokens=393,395,552 | skipped_long=59,801
+Kept 1,900,000 examples | tokens=395,532,647 | skipped_long=60,210
+Kept 1,910,000 examples | tokens=397,568,231 | skipped_long=60,490
+Kept 1,920,000 examples | tokens=399,695,153 | skipped_long=60,876
+Kept 1,930,000 examples | tokens=401,749,701 | skipped_long=61,147
+Kept 1,940,000 examples | tokens=403,826,398 | skipped_long=61,429
+Kept 1,950,000 examples | tokens=405,905,660 | skipped_long=61,758
+Kept 1,960,000 examples | tokens=407,920,106 | skipped_long=62,012
+Kept 1,970,000 examples | tokens=409,983,970 | skipped_long=62,364
+Kept 1,980,000 examples | tokens=412,052,000 | skipped_long=62,665
+Kept 1,990,000 examples | tokens=414,049,716 | skipped_long=62,887
+Kept 2,000,000 examples | tokens=416,090,398 | skipped_long=63,171
+Kept 2,010,000 examples | tokens=418,221,325 | skipped_long=63,536
+Kept 2,020,000 examples | tokens=420,252,462 | skipped_long=63,796
+Kept 2,030,000 examples | tokens=422,479,054 | skipped_long=64,292
+Kept 2,040,000 examples | tokens=424,644,001 | skipped_long=64,741
+Kept 2,050,000 examples | tokens=426,830,244 | skipped_long=65,195
+
+Done.
+{
+  "format": "packed_lm_v1",
+  "input_path": "output/english_data/tinystories_train_full.jsonl",
+  "tokenizer_path": "assets/tokenizers/english_bytebpe_8k.json",
+  "text_field": "text",
+  "vocab_size": 8192,
+  "token_dtype": "uint16",
+  "max_seq_len": 512,
+  "add_special_tokens": true,
+  "num_examples": 2054120,
+  "total_tokens": 427729605,
+  "split_ratio": [
+    0.995,
+    0.005,
+    0.0
+  ],
+  "split_seed": 42,
+  "skipped_too_short": 0,
+  "skipped_too_long": 65369
+}
