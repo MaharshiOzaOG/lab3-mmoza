@@ -1,0 +1,4 @@
+What: Qwen3-1.7B weights run in MY transformer code (src), checked against Hugging Face's Qwen3.
+Why: prove the added pieces (QK-norm, RoPE base 1e6, up/gate mapping, Qwen tokenizer) are right and needed.
+Result: max score difference 6e-05, same top-1 everywhere True, answer '19' vs reference '19'. Breaks that changed the answer: ['no_qk_norm', 'swap_up_gate', 'my_tokenizer']
+Verdict: valid: my code reproduces Qwen3

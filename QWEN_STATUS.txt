@@ -1,0 +1,24 @@
+QWEN COPY  (lab3-mmoza_qwen)  -  22 Dec 2026
+=================================================
+
+Copied from lab3-mmoza_backup_completed_optionals (without checkpoints, output, runs, .git).
+The originals are never edited. Model: Qwen3-1.7B in models\Qwen3-1.7B (downloaded from Hugging Face).
+
+WHAT WAS ADDED TO MY CODE (src)
+- components\attention.py   QK-norm in GroupedQueryAttention (RMSNorm(128) on q and k, before RoPE)   marked QWEN
+- model\config.py           rope_base, qk_norm settings (defaults keep old models unchanged)
+- model\language_model.py   RoPE built with config.rope_base; qk_norm passed to the layers
+- components\transformer.py qk_norm passed to GQA
+- src\qwen.py (new)         weight loader (name mapping, up+gate joined), Qwen tokenizer + chat format,
+                            4-bit version on the GPU (load_my_qwen_4bit), Hugging Face 4-bit for comparison
+
+TRY IT
+- Chat page:   tools\chat_ui\START.cmd   (port 8766, so the old page on 8765 can run too)
+               Model "Qwen3-1.7B / MY code, 4-bit, graphics card", prompt type "Qwen3 chat, thinking on".
+               At start it loads "MY code, 4-bit" onto the graphics card (about 3 minutes) and KEEPS it there
+               for every prompt (START.cmd --preload "qwen/..." to choose another). The page shows what is loaded
+               and the card's memory; buttons "Load this model now" and "Unload all".
+- Script:      .venv\Scripts\python.exe scripts\qwen_generate.py --backend mine4bit
+Cap: prompt + thinking + answer <= 4096 tokens (src\qwen.py MAX_LEN). GPU peak 2.33 GB, ~1 GB spare.
+
+RESULTS: see runs\*\RUN_LABEL.txt and lab3-mmoza\docs_local\qwen3_vs_my_code.html

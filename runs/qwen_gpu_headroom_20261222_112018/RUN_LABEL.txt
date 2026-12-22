@@ -1,0 +1,5 @@
+﻿What: GPU memory of MY 4-bit Qwen3-1.7B at the full 4096-token cap (RTX 3050 4 GB), first try.
+Why: Maharshi wants to know the room left for future additions.
+Result: weights 1.35 GB, but the 3,596-token prompt peaked at 5.05 GB (6.09 GB held) while the card had 3.47 GB free. Windows spilled the rest into system RAM, so it did not crash. Cause: my forward computes scores for all 3,596 positions x 151,936 words at once (1.1 GB bf16, plus a 2.2 GB float32 copy on the GPU).
+Verdict: invalid as a 'fits on 4 GB' proof. Fixed in src\qwen.py (OnGPU): long prompts go in 256-token pieces through the KV cache, and logits go to the CPU before float32. Re-run in the next folder.
+

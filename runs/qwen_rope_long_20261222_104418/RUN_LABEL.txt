@@ -1,0 +1,5 @@
+﻿What: my code running Qwen3-1.7B on ~600-token stories, RoPE base 1e6 (correct) vs 10000 (wrong).
+Why: the short-prompt break-it test showed base 10000 still answers short prompts right; check longer text.
+Result: right answers 5/5 vs 5/5; per-position agreement with the correct model 97%.
+Verdict: valid, honest negative: at ~550 tokens base 10000 does NOT break the model (5/5 right, 97% same predictions, only the answer wording drifts). The wrong base is a slow-growing error, not instant garbage like QK-norm or up/gate.
+

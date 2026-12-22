@@ -1,0 +1,16 @@
+== Part 1: Hugging Face float32 on the CPU (the truth)
+   top 5: [[' Paris', 0.5272], [' a', 0.0363], ['...', 0.0312], [' located', 0.0263], [' ______', 0.0262]]   12+7 answer: '19'
+
+== MY code, 4-bit, GPU
+   top 5: [[' Paris', 0.6612], [' in', 0.0479], [' the', 0.0373], [' a', 0.0329], ['...', 0.0176]]
+   12+7 answer: '19'   same top-1 as truth: 84%   biggest score diff: 11.419
+   GPU memory: weights 1.35 GB, peak 1.4 GB   speed 6.1 tokens/s
+   sky text: "The sky appears blue because of how sunlight interacts with the Earth's atmosphere. Sunlight contains different colors, and the blue light is scattered by the atmosphere, especially by molecules like nitrogen and oxygen. This scattering makes the sky appear blue to our eyes."
+
+== Hugging Face, 4-bit, GPU
+   top 5: [[' Paris', 0.6676], [' in', 0.0484], [' the', 0.0427], [' a', 0.0293], ['...', 0.0178]]
+   12+7 answer: '19'   same top-1 as truth: 84%   biggest score diff: 11.315
+   GPU memory: weights 1.42 GB, peak 2.36 GB   speed 4.8 tokens/s
+   sky text: "The sky appears blue because of how sunlight interacts with the Earth's atmosphere. Sunlight contains different colors, and the blue light is scattered by the atmosphere, especially by molecules like nitrogen and oxygen. This scattering makes the sky appear blue to our eyes."
+
+== Verdict: PASS (right answer, same top word as the truth, fits under 3.5 GB)

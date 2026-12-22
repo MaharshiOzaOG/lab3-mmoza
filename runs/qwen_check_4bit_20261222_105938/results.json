@@ -1,0 +1,66 @@
+{
+  "MY code, 4-bit, GPU": {
+    "top5": [
+      [
+        " Paris",
+        0.6612
+      ],
+      [
+        " in",
+        0.0479
+      ],
+      [
+        " the",
+        0.0373
+      ],
+      [
+        " a",
+        0.0329
+      ],
+      [
+        "...",
+        0.0176
+      ]
+    ],
+    "answer_12_plus_7": "19",
+    "same_top1_as_truth": 0.844,
+    "max_score_diff_vs_truth": 11.419,
+    "gpu_gb_weights": 1.35,
+    "gpu_gb_peak": 1.4,
+    "tokens_per_s": 6.1,
+    "load_s": 182,
+    "sky_text": "The sky appears blue because of how sunlight interacts with the Earth's atmosphere. Sunlight contains different colors, and the blue light is scattered by the atmosphere, especially by molecules like nitrogen and oxygen. This scattering makes the sky appear blue to our eyes."
+  },
+  "Hugging Face, 4-bit, GPU": {
+    "top5": [
+      [
+        " Paris",
+        0.6676
+      ],
+      [
+        " in",
+        0.0484
+      ],
+      [
+        " the",
+        0.0427
+      ],
+      [
+        " a",
+        0.0293
+      ],
+      [
+        "...",
+        0.0178
+      ]
+    ],
+    "answer_12_plus_7": "19",
+    "same_top1_as_truth": 0.844,
+    "max_score_diff_vs_truth": 11.315,
+    "gpu_gb_weights": 1.42,
+    "gpu_gb_peak": 2.36,
+    "tokens_per_s": 4.8,
+    "load_s": 6,
+    "sky_text": "The sky appears blue because of how sunlight interacts with the Earth's atmosphere. Sunlight contains different colors, and the blue light is scattered by the atmosphere, especially by molecules like nitrogen and oxygen. This scattering makes the sky appear blue to our eyes."
+  }
+}

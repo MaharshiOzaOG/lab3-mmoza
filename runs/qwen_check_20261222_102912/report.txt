@@ -1,0 +1,31 @@
+== Part 1: Hugging Face reference (float32, CPU)
+   'The capital of France is' -> top 5: [[' Paris', 0.5272], [' a', 0.0363], ['...', 0.0312], [' located', 0.0263], [' ______', 0.0262]]
+   chat answer: '19'
+
+== My code: all fixes
+   'The capital of France is' -> top 5: [[' Paris', 0.5272], [' a', 0.0363], ['...', 0.0312], [' located', 0.0263], [' ______', 0.0262]]
+   chat answer: '19'
+   biggest score difference vs reference: 6e-05   same top-1 everywhere: True
+
+== My code: no_qk_norm
+   'The capital of France is' -> top 5: [[':', 0.0227], ['#', 0.005], ['__', 0.0043], ['ab', 0.004], ['.', 0.0038]]
+   chat answer: 'ș � � –\n \n\n  称,ryan'
+   biggest score difference vs reference: 44.66341   same top-1 everywhere: False
+
+== My code: rope_10000
+   'The capital of France is' -> top 5: [[' Paris', 0.618], [' a', 0.0412], [' located', 0.024], [' in', 0.0216], ['...', 0.021]]
+   chat answer: '19'
+   biggest score difference vs reference: 8.66509   same top-1 everywhere: False
+
+== My code: swap_up_gate
+   'The capital of France is' -> top 5: [['在', 0.0437], ['A', 0.0386], ['ed', 0.0369], ['In', 0.027], ['es', 0.0245]]
+   chat answer: '在在在在在在在在在在在在'
+   biggest score difference vs reference: 44.55103   same top-1 everywhere: False
+
+== My code: my_tokenizer
+   my tokenizer gives [375, 2849, 2609, 347, 3665, 1544, 418]..., Qwen's gives [785, 6722, 315, 9625, 374]...
+   'The capital of France is' -> top 5: [['\n\n', 0.1151], [' ', 0.044], [',', 0.016], ['1', 0.0145], [' \n', 0.012]]
+   chat answer: '\x07\x07\x07\x07\x07\x07\x07\x07\x07\x07\x07\x07'
+
+== Verdict: my code matches Hugging Face: True. Removing a fix changed the answer for: ['no_qk_norm', 'swap_up_gate', 'my_tokenizer']
+   time: 874 s

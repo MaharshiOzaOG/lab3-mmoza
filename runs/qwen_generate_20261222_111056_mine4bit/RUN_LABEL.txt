@@ -1,0 +1,5 @@
+﻿What: one Qwen3-1.7B thinking answer from MY code, 4-bit weights, RTX 3050 GPU. Question 'What is 17 * 23?', seed 0.
+Why: proof that my code runs the thinking model on 4 GB.
+Result: thinking checked 17*23 five ways, all 391, ended with \boxed{391} and </think>. Then the 1,500-token cap cut the final answer after 'To find'. 6.4 tokens/s, load 172 s.
+Verdict: reasoning correct; answer cut by MY cap, not a model error. Cap raised to 4,096 for the next run.
+

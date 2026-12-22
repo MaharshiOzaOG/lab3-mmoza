@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Qwen3-1.7B vs my transformer code</title>
+<style>
+body{background:#0f1115;color:#e6e6e6;font:15px/1.5 system-ui,Segoe UI,sans-serif;max-width:980px;margin:30px auto;padding:0 20px}
+h1{font-size:24px;margin:0 0 4px}h2{font-size:18px;margin:28px 0 10px;color:#9cc3ff}
+.sub{color:#9aa0a6}
+table{border-collapse:collapse;width:100%;margin:8px 0}
+td,th{border:1px solid #2a2f3a;padding:7px 9px;vertical-align:top;text-align:left}
+th{background:#1a1e27;color:#c9d1d9}
+.ok{background:#12301f}.fix{background:#332a10}.miss{background:#3a1717}
+.tag{display:inline-block;padding:1px 8px;border-radius:9px;font-size:12px;font-weight:600}
+.tok{background:#1f6f43}.tfix{background:#8a6d12}.tmiss{background:#9b2c2c}
+code{background:#1a1e27;padding:1px 5px;border-radius:4px;color:#ffd58a}
+pre{background:#161a22;padding:10px;border-radius:6px;overflow:auto;color:#d6e2ff}
+details{background:#161a22;border:1px solid #2a2f3a;border-radius:6px;padding:8px 12px;margin:8px 0}
+summary{cursor:pointer;color:#9cc3ff}
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0}
+.box{padding:6px 10px;border-radius:6px;font-size:13px}
+.arrow{color:#666}
+</style></head><body>
+
+<h1>Qwen3-1.7B vs my transformer code</h1>
+<div class="sub">Code checked: <code>lab3-mmoza_backup_completed_optionals\src</code> (the copy with RoPE, GQA, SwiGLU, RMSNorm and KV cache filled in). Model: Qwen3-1.7B.</div>
+
+<h2>1. One Qwen3 layer, colored by who has it</h2>
+<div class="flow">
+<span class="box ok">RMSNorm</span><span class="arrow">→</span>
+<span class="box ok">q / k / v proj (GQA 16 q, 8 kv)</span><span class="arrow">→</span>
+<span class="box miss">QK-norm (RMSNorm on q, k)</span><span class="arrow">→</span>
+<span class="box fix">RoPE (base 1,000,000)</span><span class="arrow">→</span>
+<span class="box ok">causal attention + KV cache</span><span class="arrow">→</span>
+<span class="box ok">out proj + residual</span><span class="arrow">→</span>
+<span class="box ok">RMSNorm</span><span class="arrow">→</span>
+<span class="box fix">SwiGLU (weights joined)</span><span class="arrow">→</span>
+<span class="box ok">residual</span>
+</div>
+<div class="sub"><span class="tag tok">green</span> have it &nbsp; <span class="tag tfix">yellow</span> have it, needs a small change &nbsp; <span class="tag tmiss">red</span> missing</div>
+
+<h2>2. Real sizes (Qwen3-1.7B config)</h2>
+<table>
+<tr><th>Setting</th><th>Qwen3-1.7B</th><th>Your trained model</th></tr>
+<tr><td>d_model (hidden)</td><td>2048</td><td>384</td></tr>
+<tr><td>layers</td><td>28</td><td>6</td></tr>
+<tr><td>q heads / kv heads</td><td>16 / 8 (GQA)</td><td>6 / 6 (MHA)</td></tr>
+<tr><td>head_dim</td><td>128 (= 2048 / 16, so your <code>d_model / num_heads</code> works)</td><td>64</td></tr>
+<tr><td>d_ff</td><td>6144</td><td>1536</td></tr>
+<tr><td>vocab</td><td>151,936</td><td>8,192</td></tr>
+<tr><td>norm eps</td><td>1e-6</td><td>1e-6 in your RMSNorm (same)</td></tr>
+<tr><td>tied embeddings</td><td>yes</td><td>yes (same)</td></tr>
+<tr><td>biases in Linear layers</td><td>none</td><td>yes (<code>nn.Linear</code> default)</td></tr>
+</table>
+
+<h2>3. Piece by piece</h2>
+<table>
+<tr><th>Piece</th><th>Status</th><th>What to do</th></tr>
+<tr class="ok"><td>GQA (<code>GroupedQueryAttention</code>)</td><td><span class="tag tok">works</span></td><td>16 q heads, 8 kv heads: each kv head serves 2 q heads. Your repeat step does this.</td></tr>
+<tr class="ok"><td>RMSNorm</td><td><span class="tag tok">works</span></td><td>Same formula and eps. Load Qwen's weight into <code>.weight</code>.</td></tr>
+<tr class="ok"><td>Pre-norm + final norm</td><td><span class="tag tok">works</span></td><td><code>norm_position="pre"</code>, <code>final_norm</code> = RMSNorm.</td></tr>
+<tr class="ok"><td>KV cache</td><td><span class="tag tok">works</span></td><td>Needed: thinking answers are 500 to 3000 tokens long. Without the cache that would be very slow.</td></tr>
+<tr class="ok"><td>Tied output head</td><td><span class="tag tok">works</span></td><td><code>tie_word_embeddings=True</code>.</td></tr>
+<tr class="fix"><td>RoPE</td><td><span class="tag tfix">small change</span></td><td>Your rotate-half style matches Qwen. But <code>language_model.py:68</code> builds it with the default base 10000. Qwen uses <b>1,000,000</b>. Wrong base = wrong positions = nonsense.</td></tr>
+<tr class="fix"><td>SwiGLU (<code>GLUFeedForward</code>)</td><td><span class="tag tfix">small change</span></td><td>Qwen has 2 separate matrices, <code>up_proj</code> and <code>gate_proj</code>. Yours is one <code>linear1</code> (2048 → 2×6144) split into x1 · silu(x2). Load as <code>cat([up, gate])</code>: x1 = up, x2 = gate.</td></tr>
+<tr class="fix"><td>Biases</td><td><span class="tag tfix">small change</span></td><td>Qwen has none. Set yours to zero (works), or add <code>bias=False</code>.</td></tr>
+<tr class="miss"><td>QK-norm</td><td><span class="tag tmiss">missing</span></td><td>Qwen3 runs an RMSNorm (size 128, per head) on q and on k, <b>after</b> the projection and <b>before</b> RoPE. 2 extra weights per layer. Skip it and the output is garbage. About 5 lines in your attention.</td></tr>
+<tr class="miss"><td>Tokenizer</td><td><span class="tag tmiss">missing</span></td><td>Your BPE (8,192 tokens) can't be used. Load Qwen's <code>tokenizer.json</code> with the <code>tokenizers</code> library (already in your venv).</td></tr>
+<tr class="miss"><td>Chat format</td><td><span class="tag tmiss">missing</span></td><td>The prompt must be wrapped exactly as trained (below). Stop at token <code>&lt;|im_end|&gt;</code>.</td></tr>
+<tr class="miss"><td>Weight-name mapping</td><td><span class="tag tmiss">missing</span></td><td>A loader that renames Qwen's 310 tensors to your names (table below).</td></tr>
+<tr class="miss"><td>Memory</td><td><span class="tag tmiss">problem</span></td><td>1.7B weights: float32 = 6.8 GB, float16 = 3.4 GB. Your 4 GB card can't hold it in your code. Your code runs it on the CPU (16 GB RAM, slow: about 1 to 3 tokens/s). 4-bit on the GPU needs bitsandbytes or your own quantizer.</td></tr>
+<tr><td>Sinusoidal, cross-attention, MoE, LayerNorm, GELU</td><td>not used</td><td>Qwen3 doesn't use them. The sqrt(d_model) scaling is only on the sinusoidal path, so it stays off. Good.</td></tr>
+</table>
+
+<details><summary>Chat format (what the model expects)</summary>
+<pre>&lt;|im_start|&gt;user
+What is 17 * 23?&lt;|im_end|&gt;
+&lt;|im_start|&gt;assistant
+</pre>
+The model then writes <code>&lt;think&gt; ... reasoning ... &lt;/think&gt;</code>, then the answer, then <code>&lt;|im_end|&gt;</code>.<br>
+Thinking off: add <code>/no_think</code> to the user line.<br>
+Qwen's suggested sampling with thinking: temperature 0.6, top-p 0.95, top-k 20. Don't use greedy: it gets stuck repeating.
+</details>
+
+<details><summary>QK-norm: the missing lines, with shapes</summary>
+<pre>q = q_proj(x)            # (B, T, 2048)
+q = q.view(B, T, 16, 128)
+q = q_norm(q)            # NEW: RMSNorm(128) on the last dim, weight shape (128,)
+q = q.transpose(1, 2)    # (B, 16, T, 128)
+
+k = k_proj(x)            # (B, T, 1024)
+k = k.view(B, T, 8, 128)
+k = k_norm(k)            # NEW: RMSNorm(128)
+k = k.transpose(1, 2)    # (B, 8, T, 128)
+
+q, k = rope(q, k, start_pos)   # RoPE after the norm</pre>
+</details>
+
+<details><summary>Weight-name mapping (one layer, i = 0..27)</summary>
+<table>
+<tr><th>Qwen name</th><th>Shape</th><th>Your module</th></tr>
+<tr><td>model.embed_tokens.weight</td><td>151936 × 2048</td><td>token_embedding.weight (and lm_head, tied)</td></tr>
+<tr><td>layers.i.input_layernorm.weight</td><td>2048</td><td>layers[i].norm1.weight</td></tr>
+<tr><td>layers.i.self_attn.q_proj.weight</td><td>2048 × 2048</td><td>self_attn.q_proj.weight</td></tr>
+<tr><td>layers.i.self_attn.k_proj.weight</td><td>1024 × 2048</td><td>self_attn.k_proj.weight</td></tr>
+<tr><td>layers.i.self_attn.v_proj.weight</td><td>1024 × 2048</td><td>self_attn.v_proj.weight</td></tr>
+<tr><td>layers.i.self_attn.o_proj.weight</td><td>2048 × 2048</td><td>self_attn.out_proj.weight</td></tr>
+<tr><td>layers.i.self_attn.q_norm.weight</td><td>128</td><td><b>new</b> q_norm</td></tr>
+<tr><td>layers.i.self_attn.k_norm.weight</td><td>128</td><td><b>new</b> k_norm</td></tr>
+<tr><td>layers.i.post_attention_layernorm.weight</td><td>2048</td><td>layers[i].norm2.weight</td></tr>
+<tr><td>layers.i.mlp.up_proj + gate_proj</td><td>6144 × 2048 each</td><td>ffn.linear1.weight = cat([up, gate]) → 12288 × 2048</td></tr>
+<tr><td>layers.i.mlp.down_proj.weight</td><td>2048 × 6144</td><td>ffn.linear2.weight</td></tr>
+<tr><td>model.norm.weight</td><td>2048</td><td>final_norm.weight</td></tr>
+</table>
+Exact attribute names in your layer (self_attn / ffn) are checked when the loader is written.
+</details>
+
+<h2>4. Results (22 Dec 2026, folder lab3-mmoza_qwen)</h2>
+<table>
+<tr><th>Test</th><th>Result</th><th>Run folder (runs\)</th></tr>
+<tr class="ok"><td>My code, float32, CPU vs Hugging Face</td><td>Biggest score difference <b>0.00006</b>, same top word at every position. "The capital of France is" → Paris 52.7% in both. 12 + 7 → 19.</td><td>qwen_check_20261222_102912</td></tr>
+<tr class="miss"><td>Break-it: no QK-norm</td><td>Garbage. Top word ":" at 2%. Answer = random symbols.</td><td>same</td></tr>
+<tr class="miss"><td>Break-it: up / gate swapped</td><td>Garbage. Same Chinese character repeated 12 times.</td><td>same</td></tr>
+<tr class="miss"><td>Break-it: my 8k tokenizer</td><td>Garbage. Answer = control characters. My token numbers mean other words to Qwen.</td><td>same</td></tr>
+<tr class="fix"><td>Break-it: RoPE base 10000</td><td>Short and ~550-token prompts still right (5 of 5), 97% same predictions, only the wording drifts. A slow error that grows with length, not instant garbage.</td><td>qwen_rope_long_20261222_104418</td></tr>
+<tr class="ok"><td>My code, <b>4-bit, GPU</b></td><td>1.35 GB weights, 1.4 GB peak. 6.1 tokens/s. Same as Hugging Face 4-bit (84% same top word as float32 for both, same answers). Hugging Face 4-bit: 2.36 GB peak, 4.8 tokens/s.</td><td>qwen_check_4bit_20261222_105938</td></tr>
+<tr class="ok"><td>Thinking answer, my 4-bit code</td><td>17 × 23: checked several ways, all 391, closed <code>&lt;/think&gt;</code>, full answer <code>\boxed{391}</code>. 1,465 tokens, 5.8 tokens/s.</td><td>qwen_generate_20261222_111925_mine4bit</td></tr>
+<tr class="miss"><td>GPU memory at 4,096 tokens, try 1</td><td>Peak 5.05 GB on a card with 3.47 GB free (spilled into system RAM). Cause: scores for all 3,596 prompt positions × 151,936 words at once.</td><td>qwen_gpu_headroom_20261222_112018</td></tr>
+<tr class="ok"><td>GPU memory at 4,096 tokens, fixed</td><td>Prompt fed in 256-token pieces through the KV cache: peak <b>2.33 GB</b>, about <b>1 GB spare</b>.</td><td>qwen_gpu_headroom_20261222_112528</td></tr>
+</table>
+
+<h2>Room for later (RTX 3050: 3.47 GB free for us)</h2>
+<div class="flow">
+<span class="box" style="background:#1f3a5f;width:155px">weights 1.35 GB</span><span class="box" style="background:#2d4f2d;width:60px">cache 0.46</span><span class="box" style="background:#4a3d1a;width:55px">work 0.5</span><span class="box" style="background:#222;border:1px dashed #555;width:110px">free ~1 GB</span>
+</div>
+<table>
+<tr><th>Idea</th><th>Fits?</th></tr>
+<tr class="ok"><td>Qwen3-1.7B, cap 2,048 instead of 4,096</td><td>Yes, about 1.5 GB spare.</td></tr>
+<tr class="fix"><td>LoRA fine-tuning of the 4-bit 1.7B (QLoRA)</td><td>Likely, with short examples (≤ 512 tokens). Estimate, not tested.</td></tr>
+<tr class="fix"><td>Qwen3-4B in 4-bit</td><td>Tight: about 2.6 GB of weights, so only short chats (~1,000 to 2,000 tokens). My code also needs <code>head_dim</code> as its own setting (4B: 2560 / 32 = 80, but Qwen uses 128). Estimate, not tested.</td></tr>
+<tr class="miss"><td>Qwen3-8B</td><td>No (about 5 GB of weights in 4-bit).</td></tr>
+</table>
+<details><summary>How 4-bit works in my code</summary>
+Only the 6 big Linear layers in each of the 28 blocks (q, k, v, out, linear1, linear2) are swapped for bitsandbytes <code>Linear4bit</code> (NF4).
+Each weight = 4 bits + one scale per 64 weights. For every matmul the weights are turned back into bfloat16.
+Everything else stays bfloat16 and is my code: embedding / output head, RMSNorm, QK-norm, RoPE, GQA, SwiGLU, KV cache.
+bfloat16 and not float16: Qwen has a few very large hidden values, and x² in RMSNorm would overflow float16.
+</details>
+
+<h2>5. Bottom line</h2>
+<table>
+<tr><td class="ok">Your parts cover most of Qwen3: GQA, RoPE, RMSNorm, SwiGLU, pre-norm, KV cache, tied head.</td></tr>
+<tr><td class="miss">To run Qwen3 in your code you add: QK-norm, RoPE base 1e6, Qwen's tokenizer + chat format, a weight loader. Done in lab3-mmoza_qwen. Runs on the 4 GB card with 4-bit Linear layers (1.4 GB).</td></tr>
+<tr><td class="fix">To check your version is right: feed the same prompt to your code and to Hugging Face's Qwen3, and compare the logits (they should match to about 3 decimals).</td></tr>
+</table>
+</body></html>

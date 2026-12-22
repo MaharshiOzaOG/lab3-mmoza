@@ -1,0 +1,15 @@
+== correct (base 1,000,000)
+   541 tokens | truth 'Biscuit'        | said 'Biscuit'
+   543 tokens | truth '4817'           | said '4817'
+   541 tokens | truth 'mango'          | said 'mango'
+   540 tokens | truth 'Captain Ruiz'   | said 'Captain Ruiz'
+   547 tokens | truth '1873'           | said '1873'
+== wrong (base 10000)
+   541 tokens | truth 'Biscuit'        | said 'Biscuit'
+   543 tokens | truth '4817'           | said '4817'
+   541 tokens | truth 'mango'          | said 'the mango'
+   540 tokens | truth 'Captain Ruiz'   | said 'The red boat belongs to Captain Ruiz.'
+   547 tokens | truth '1873'           | said '1873'
+
+== Right answers: correct base 5/5, wrong base 5/5
+   next-word predictions that agree with the correct model, over all positions: 97%
