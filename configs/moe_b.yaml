@@ -1,0 +1,47 @@
+# MOE STEP 1 (2026-12-22): plan option B from docs_local\12_moe_plan\moe_plan.html.
+# Same shape as base_quick, but the FFN is 1 shared expert + 8 routed experts, top-2, SwiGLU experts.
+# d_ff 1024 is split over the 3 experts a token uses (1024 // 3 = 341 each), so per token it costs the same as dense.
+# NOT for a long run yet: only the speed test uses this. Stage 1 data (90% stories + 10% task text) is not built yet.
+model:
+  d_model: 384
+  num_layers: 6
+  num_heads: 6
+  d_ff: 1024              # split over the 3 experts a token uses: each expert is SwiGLU 384 -> 341 -> 384
+  max_seq_len: 512
+  dropout: 0.0            # 1 pass over 61M tokens: no overfitting risk, so no dropout
+  attention_type: "gqa"
+  num_kv_heads: 2
+  pos_encoding_type: "rope"
+  norm_type: "rmsnorm"
+  norm_position: "pre"
+  ffn_type: "moe_ds"
+  num_experts: 8
+  top_k_experts: 2
+  num_shared_experts: 1
+  expert_type: "swiglu"
+  activation: "silu"
+
+data:
+  data_path: "output/packed/tinystories_300k"
+  tokenizer_path: "assets/tokenizers/english_bytebpe_8k.json"
+  split_ratio: [0.99, 0.01, 0.0]
+  split_seed: 42
+  add_special_tokens: true
+
+training:
+  batch_size: 8           # mixed task prompts reach ~500 tokens; 8 is the safe size on 4 GB
+  learning_rate: 8.0e-4
+  weight_decay: 0.1
+  num_epochs: 1
+  seed: 42
+  max_grad_norm: 1.0
+  gradient_accumulation_steps: 3   # 8 x 3 = 24 stories per update, same as before
+  scheduler_type: "warmup_cosine"
+  warmup_steps: 500
+  use_amp: true
+  use_wandb: false
+  use_bucketed_dataloader: true
+  log_interval: 50
+  eval_every_steps: 1000
+  checkpoint_dir: "checkpoints/moe_b_stage1"
+  num_workers: 0
