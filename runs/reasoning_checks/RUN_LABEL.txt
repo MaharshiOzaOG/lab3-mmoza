@@ -1,0 +1,11 @@
+RUN LABEL  (added 2026-12-22 by Claude. Nothing here was renamed, moved or edited; only this label file was added.)
+All runs in time order: M:\College\Study\lab3-mmoza\docs_local\08_run_labels\run_labels.html
+Times are US Eastern (laptop time).
+==================================================================================================================
+Run:      reasoning check scripts
+Verdict:  SCRATCH - scripts only; their results are in the logs that ran them
+When:     2026-12-21 12:45 onwards
+What:     check_reasoning.py (v1), check_reasoning_v2/v3/v4.py, check_real_counting.py, check_word_guess.py,
+          can_it_learn_to_count.py, diagnose_grpo.py.
+Note:     The reasoning thread is still adding scripts here.
+Files:    runs\reasoning_checks\

@@ -1,0 +1,32 @@
+{
+  "checkpoint": "checkpoints/rag_sft_quick/best_model.pt",
+  "A1_bm25_rank_of_right_card": {
+    "test_rank_counts": {
+      "1": 720
+    },
+    "train_rank_counts": {
+      "1": 6480
+    },
+    "test_right_card_is_passage_1": 1.0,
+    "train_right_card_is_passage_1": 1.0
+  },
+  "A2_passages_2_3": {
+    "share_first_name": 0.696,
+    "share_last_name": 0.279
+  },
+  "A3_dumb_rule_accuracy_test": 1.0,
+  "A4_guess_without_passage": {
+    "most_common_training_answer": 0.0597,
+    "uniform_chance": 0.0694
+  },
+  "A5_leakage": {
+    "train_questions_with_a_test_card_in_context": 1057,
+    "train_questions": 6480,
+    "test_answers_also_train_answers_excluding_friend": "600/600",
+    "train_cards_naming_a_test_person_as_friend": 87
+  },
+  "A6_new_document": {
+    "cards_parsed_with_training_template": 40,
+    "values_seen_as_training_answers": "200/200"
+  }
+}

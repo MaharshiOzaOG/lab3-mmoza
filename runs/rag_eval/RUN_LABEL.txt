@@ -1,0 +1,33 @@
+RUN LABEL  (added 2026-12-22 by Claude. Nothing here was renamed, moved or edited; only this label file was added.)
+All runs in time order: M:\College\Study\lab3-mmoza\docs_local\08_run_labels\run_labels.html
+Times are US Eastern (laptop time).
+==================================================================================================================
+Run:      rag_sft_quick (RAG model)
+Verdict:  SHORTCUT - the 100% is not real reading: the model copies from passage 1 and never checks the name
+When:     2026-12-21 14:12 to 14:33 (training about 10 min, then the evals)
+What:     Fine-tuned (SFT) base_quick to answer a question from 3 BM25 passages in its prompt, loss only on the
+          answer (2 epochs, batch 16, lr 1e-4, 774 steps). Then tested on 720 held-out questions, on a 'brand-new
+          document' with 40 new names, and the base model before training.
+Why:      Teach the model to answer from retrieved text (RAG).
+Code:     scripts\train_rag_sft.py, scripts\eval_rag.py, src\rag\ (chunk, bm25, prompt, load), started by
+          runs\run_rag_quick.ps1. These script files show a later date (2026-12-21 23:52), so today's files may
+          differ from what ran.
+Data:     output\rag (right card always first, see output\rag\DATA_LABEL.txt)
+From:     checkpoints\base_quick\best_model.pt
+Result:   Claimed: RAG 100% on 720 held-out questions, closed book 5.6%, search recall@3 100%, brand-new document
+          94.2%, base model before training 0%.
+Because:  In every training and test question the right card was passage 1, so 'copy the asked kind of word from
+          passage 1' always worked. Audit: right card moved to 2nd or 3rd place -> 5-9% right; only another
+          person's card -> gives that person's fact 94% of the time; two cards in one passage -> first person's
+          fact 95%. A 10-line rule with no model ('passage 1, first word of the asked kind') scores the same to
+          the decimal. The 'brand-new document' used the same sentence template and word lists; only the names
+          were new.
+Real:     The chunking, BM25 and prompt code are correct. It copies answer words it never saw in training 65% of
+          the time, so it does read the passage, just not the right one.
+Evidence: runs\rag_audit\cloud_cpu\audit_rag_sft_quick.txt; runs\rag_audit\cloud_cpu\answering_rag_sft_quick.txt;
+          M:\College\Study\lab3-mmoza\docs_local\07_mistakes\backup_project_mistakes.html (RAG-1 to RAG-6)
+Note:     Part 2 of the audit: even with only the right passage, it answers 2 of 16 simple hand-written story
+          questions, and 76.7% when the question uses other words. It learned to copy one sentence pattern, not to
+          answer questions.
+Files:    checkpoints\rag_sft_quick\; runs\rag_eval\rag_sft_quick.json; runs\rag_eval\new_document.txt;
+          runs\rag_eval\base_quick_before_sft.json; runs\rag_quick_done.txt; runs\run_rag_quick.ps1

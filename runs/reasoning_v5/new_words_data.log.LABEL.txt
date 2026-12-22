@@ -1,0 +1,6 @@
+Run:      reasoning_fair_new_words (test only)
+Verdict:  DATA - 4,640 fair questions about 200 words never asked in any earlier training
+When:     2026-12-22 00:12
+Why:      To see if the model learned to count, or only learned the 199 trained words.
+Code:     scripts\make_fair_questions.py --only_test --not_these runs\reasoning_v5\words_asked_in_training.json
+Files:    output\reasoning_fair_new_words\test.jsonl

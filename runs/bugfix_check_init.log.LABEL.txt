@@ -1,0 +1,14 @@
+RUN LABEL  (added 2026-12-22 by Claude. Nothing here was renamed, moved or edited; only this label file was added.)
+All runs in time order: M:\College\Study\lab3-mmoza\docs_local\08_run_labels\run_labels.html
+Times are US Eastern (laptop time).
+==================================================================================================================
+Run:      bugfix_check_init (init fix, checked in the backup code)
+Verdict:  OK - the backup fix gives exactly the same result as the earlier patched test
+When:     2026-12-21 12:25 (finished; 68 s)
+What:     Same tiny model, data and settings as local_smoke_amp_init, using the backup's fixed src\.
+Why:      Check BACKUP FIX 1 (weight init in src\model\language_model.py).
+Code:     backup src\ with BACKUP FIX 1. Settings: runs\bugfix_check_init.yaml
+Data:     output\packed\tinystories_smoke_3k
+Result:   Val loss 5.6673, the same to 4 decimals as local_smoke_amp_init.
+Because:  Same number as the earlier proof run, so the fix is right.
+Files:    runs\bugfix_check_init.log; runs\bugfix_check_init.yaml; checkpoints\bugfix_check_init\

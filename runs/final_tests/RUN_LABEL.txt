@@ -1,0 +1,27 @@
+RUN LABEL  (added 2026-12-22 by Claude. Nothing here was renamed, moved or edited; only this label file was added.)
+All runs in time order: M:\College\Study\lab3-mmoza\docs_local\08_run_labels\run_labels.html
+Times are US Eastern (laptop time).
+==================================================================================================================
+Run:      final tests (code tests)
+Verdict:  OK - the code tests are real (they test the code, not whether the model reasons)
+When:     2026-12-21 16:03 to 16:35
+What:     pytest, the optional-feature checks, the RAG and reasoning code checks, and a text sample from
+          base_quick.
+Code:     runs\final_tests\run_final_tests.ps1
+Result:   pytest 37 of 37 passed. Feature checks: in checks.txt they all failed with "No module named 'src'"
+          (started without PYTHONPATH); the re-run with PYTHONPATH=. passed all 6 (feature_checks.txt). RAG and
+          reasoning code checks PASS (checks.txt). Text sample: readable stories, and the KV cache gives the same
+          text (generation.txt).
+Files:    runs\final_tests\pytest.txt; runs\final_tests\checks.txt; runs\final_tests\feature_checks.txt;
+          runs\final_tests\generation.txt; runs\final_tests\generation.json; runs\final_tests\done.txt
+------------------------------------------------------------------------------------------------------------------
+Run:      final tests (RAG questions + reasoning re-check)
+Verdict:  SHORTCUT - these repeat the RAG and reasoning results, with the same problems
+When:     2026-12-21 16:06 and 16:32
+What:     rag_asks.txt: the RAG model answering questions about my_document.txt. reasoning.txt: the SFT (66.0%)
+          and GRPO v1 (63.4%) models tested again.
+Because:  RAG: the Ella/Max mix-up in rag_asks.txt was blamed on the chunker, but it is the passage-1 shortcut
+          (with two cards in one passage it takes the first person's facts 95% of the time). Reasoning: the same
+          guessing models as reasoning_quick_sft and reasoning_quick_rl.
+Evidence: M:\College\Study\lab3-mmoza\docs_local\07_mistakes\backup_project_mistakes.html (RAG-6, RSN-1)
+Files:    runs\final_tests\rag_asks.txt; runs\final_tests\my_document.txt; runs\final_tests\reasoning.txt

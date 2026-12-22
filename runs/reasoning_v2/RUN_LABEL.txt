@@ -1,0 +1,86 @@
+RUN LABEL  (added 2026-12-22 by Claude. Nothing here was renamed, moved or edited; only this label file was added.)
+All runs in time order: M:\College\Study\lab3-mmoza\docs_local\08_run_labels\run_labels.html
+Times are US Eastern (laptop time).
+==================================================================================================================
+Run:      GRPO v2 prep (checks + data)
+Verdict:  BUGGY CODE - the v2 checks passed, but they missed the v2 reward bugs
+When:     2026-12-21 20:50
+What:     Unit checks for the new v2 reward (per-line step scores), then a fresh dev set (300) and GRPO question
+          set (30,000).
+Code:     runs\reasoning_checks\check_reasoning_v2.py; scripts\make_reasoning_rl_data.py (started by
+          runs\reasoning_v2\prep.ps1)
+Result:   Checks PASS. Wrote output\reasoning\dev.jsonl and rl_train.jsonl.
+Because:  The checks only used clean, well-written answers, so the bugs found later
+          (runs\reasoning_v2\review_findings.txt) did not show.
+Files:    runs\reasoning_v2\prep.log; runs\reasoning_v2\prep.ps1
+------------------------------------------------------------------------------------------------------------------
+Run:      reasoning_quick_rl_v2_short1 (GRPO v2, first short run)
+Verdict:  BUGGY CODE - ran with the v2 reward bugs; no gain
+When:     2026-12-21 21:07 (finished; about 12 min)
+What:     GRPO v2 (final-answer + per-line step reward), 100 steps, dev check every 50.
+Code:     scripts\train_reasoning_rl_v2.py (exact copy as it ran: runs\reasoning_v2\code_snapshot_v2\)
+Data:     output\reasoning\rl_train.jsonl; dev set output\reasoning\dev.jsonl (300)
+From:     checkpoints\reasoning_quick_sft\best_model.pt (the guessing SFT model)
+Result:   Dev 65.3% -> 63.0% (step 50) -> 62.0% (step 100). Test: final model 66.2%, best-on-dev model 66.0% (SFT
+          was 66.0%).
+Because:  The v2 reward had bugs: steps matched by their order, not their line number; the whole step penalised
+          after one wrong count; NaN with one attempt per question; dividing by the spread; wrong probabilities
+          when temperature is not 1. And the start model was guessing.
+Evidence: runs\reasoning_v2\review_findings.txt;
+          M:\College\Study\lab3-mmoza\docs_local\07_mistakes\backup_project_mistakes.html (RSN-5)
+Files:    runs\reasoning_v2\short1.log; checkpoints\reasoning_quick_rl_v2_short1\
+------------------------------------------------------------------------------------------------------------------
+Run:      reasoning_quick_rl_v2_tuneA (GRPO v2, answer + step reward)
+Verdict:  BUGGY CODE - dev went down 65.0% -> 60.3%
+When:     2026-12-21 21:27 (finished; about 15 min)
+What:     GRPO v2, 200 steps, lr 1e-4, reward weights: final answer 1.0, steps 1.0.
+Code:     scripts\train_reasoning_rl_v2.py (copy as it ran: runs\reasoning_v2\code_snapshot_v2\), started by
+          runs\reasoning_v2\tune.ps1
+Data:     output\reasoning\rl_train.jsonl; dev set output\reasoning\dev1000.jsonl (1,000). Dev only, no test.
+From:     checkpoints\reasoning_quick_sft\best_model.pt (the guessing SFT model)
+Result:   Dev 65.0% -> 57.6% (step 100) -> 60.3% (step 200). All steps right in only 11.3% of its right answers
+          (runs\reasoning_v3\real_counting.log).
+Because:  The v2 reward had bugs: steps matched by their order, not their line number; the whole step penalised
+          after one wrong count; NaN with one attempt per question; dividing by the spread; wrong probabilities
+          when temperature is not 1. And the start model was guessing.
+Evidence: runs\reasoning_v2\review_findings.txt
+Files:    runs\reasoning_v2\tune.log (RUN A); checkpoints\reasoning_quick_rl_v2_tuneA\
+------------------------------------------------------------------------------------------------------------------
+Run:      reasoning_quick_rl_v2_tuneB (GRPO v2, stronger step reward)
+Verdict:  BUGGY CODE - collapsed: dev 65.0% -> 33.5%, answers 0 most of the time
+When:     2026-12-21 21:44 (finished; about 15 min)
+What:     GRPO v2, 200 steps, lr 1e-4, reward weights: final answer 0.25, steps 1.0.
+Code:     scripts\train_reasoning_rl_v2.py (copy as it ran: runs\reasoning_v2\code_snapshot_v2\), started by
+          runs\reasoning_v2\tune.ps1
+Data:     output\reasoning\rl_train.jsonl; dev set output\reasoning\dev1000.jsonl (1,000). Dev only, no test.
+From:     checkpoints\reasoning_quick_sft\best_model.pt (the guessing SFT model)
+Result:   Dev 40.5% (step 100) -> 33.5% (step 200). Says 0 in 82.8% of its answers (true share 29.4%,
+          runs\reasoning_v3\real_counting.log).
+Because:  The buggy step reward was made stronger, so the bugs pushed harder. The v2 reward had bugs: steps
+          matched by their order, not their line number; the whole step penalised after one wrong count; NaN with
+          one attempt per question; dividing by the spread; wrong probabilities when temperature is not 1.
+Evidence: runs\reasoning_v2\review_findings.txt
+Files:    runs\reasoning_v2\tune.log (RUN B); checkpoints\reasoning_quick_rl_v2_tuneB\
+------------------------------------------------------------------------------------------------------------------
+Run:      reasoning_quick_rl_v2_tuneC (GRPO v2, final-answer reward only)
+Verdict:  NO GAIN - dev 65.0% -> 62.6%
+When:     2026-12-21 22:03 (finished; about 15 min)
+What:     GRPO v2, 200 steps, lr 1e-4, reward weights: final answer 1.0, steps 0 (like v1).
+Code:     scripts\train_reasoning_rl_v2.py (copy as it ran: runs\reasoning_v2\code_snapshot_v2\), started by
+          runs\reasoning_v2\tune.ps1
+Data:     output\reasoning\rl_train.jsonl; dev set output\reasoning\dev1000.jsonl (1,000). Dev only, no test.
+From:     checkpoints\reasoning_quick_sft\best_model.pt (the guessing SFT model)
+Result:   Dev 64.9% (step 100) -> 62.6% (step 200).
+Because:  With no step reward most v2 bugs did not apply, and it still did not beat SFT. The start model was
+          guessing.
+Files:    runs\reasoning_v2\tune.log (RUN C); checkpoints\reasoning_quick_rl_v2_tuneC\
+------------------------------------------------------------------------------------------------------------------
+Run:      GRPO v2 code review
+Verdict:  AUDIT - found the v2 reward bugs; v3 fixes them
+When:     2026-12-21 21:47
+What:     Independent read-only review of the v2 code (3 reviewers + 1 checker), with a copy of the code exactly
+          as it ran.
+Result:   The v2 reward had bugs: steps matched by their order, not their line number; the whole step penalised
+          after one wrong count; NaN with one attempt per question; dividing by the spread; wrong probabilities
+          when temperature is not 1. Also: resume and logging problems.
+Files:    runs\reasoning_v2\review_findings.txt; runs\reasoning_v2\code_snapshot_v2\

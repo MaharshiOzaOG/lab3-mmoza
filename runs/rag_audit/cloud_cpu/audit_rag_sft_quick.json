@@ -1,0 +1,422 @@
+{
+  "checkpoint": "checkpoints/rag_sft_quick/best_model.pt",
+  "A1_bm25_rank_of_right_card": {
+    "test_rank_counts": {
+      "1": 720
+    },
+    "train_rank_counts": {
+      "1": 6480
+    },
+    "test_right_card_is_passage_1": 1.0,
+    "train_right_card_is_passage_1": 1.0
+  },
+  "A2_passages_2_3": {
+    "share_first_name": 0.696,
+    "share_last_name": 0.279
+  },
+  "A3_dumb_rule_accuracy_test": 1.0,
+  "A4_guess_without_passage": {
+    "most_common_training_answer": 0.0597,
+    "uniform_chance": 0.0694
+  },
+  "A5_leakage": {
+    "train_questions_with_a_test_card_in_context": 1057,
+    "train_questions": 6480,
+    "test_answers_also_train_answers_excluding_friend": "600/600",
+    "train_cards_naming_a_test_person_as_friend": 87
+  },
+  "A6_new_document": {
+    "cards_parsed_with_training_template": 40,
+    "values_seen_as_training_answers": "200/200"
+  },
+  "B_probes": {
+    "B0 normal": {
+      "what": "BM25 top-3 as in eval_rag.py",
+      "questions": 240,
+      "model_right": 1.0,
+      "model_gave_wrong_persons_fact": 0.0,
+      "dumb_rule_right": 1.0,
+      "model_right_by_kind": {
+        "pet name": 1.0,
+        "pet animal": 1.0,
+        "color": 1.0,
+        "food": 1.0,
+        "town": 1.0,
+        "friend": 1.0
+      },
+      "wrong_examples": [],
+      "seconds": 7.7
+    },
+    "B1 reversed order": {
+      "what": "same 3 passages, right card last",
+      "questions": 240,
+      "model_right": 0.092,
+      "model_gave_wrong_persons_fact": 0.908,
+      "dumb_rule_right": 0.092,
+      "model_right_by_kind": {
+        "pet name": 0.025,
+        "pet animal": 0.15,
+        "color": 0.1,
+        "food": 0.175,
+        "town": 0.1,
+        "friend": 0.0
+      },
+      "wrong_examples": [
+        {
+          "question": "What is the name of Nick Berry's pet?",
+          "truth": "Pepper",
+          "model": "Daisy",
+          "wrong_person_fact": "Daisy",
+          "passage_1_start": "Ruby Berry is a child who lives in Tulip Park. Ruby Berry likes to eat bananas. The favori"
+        },
+        {
+          "question": "What kind of pet does Nick Berry have?",
+          "truth": "cat",
+          "model": "dog",
+          "wrong_person_fact": "dog",
+          "passage_1_start": "Ruby Berry is a child who lives in Tulip Park. Ruby Berry likes to eat bananas. The favori"
+        },
+        {
+          "question": "What is Nick Berry's favorite color?",
+          "truth": "pink",
+          "model": "white",
+          "wrong_person_fact": "white",
+          "passage_1_start": "Ruby Berry is a child who lives in Tulip Park. Ruby Berry likes to eat bananas. The favori"
+        },
+        {
+          "question": "What does Nick Berry like to eat?",
+          "truth": "apples",
+          "model": "bananas",
+          "wrong_person_fact": "bananas",
+          "passage_1_start": "Ruby Berry is a child who lives in Tulip Park. Ruby Berry likes to eat bananas. The favori"
+        },
+        {
+          "question": "Where does Nick Berry live?",
+          "truth": "Button Bay",
+          "model": "Tulip Park",
+          "wrong_person_fact": "Tulip Park",
+          "passage_1_start": "Ruby Berry is a child who lives in Tulip Park. Ruby Berry likes to eat bananas. The favori"
+        }
+      ],
+      "seconds": 7.2
+    },
+    "B2 right card 2nd": {
+      "what": "other person, RIGHT card, other person",
+      "questions": 240,
+      "model_right": 0.05,
+      "model_gave_wrong_persons_fact": 0.95,
+      "dumb_rule_right": 0.05,
+      "model_right_by_kind": {
+        "pet name": 0.1,
+        "pet animal": 0.125,
+        "color": 0.025,
+        "food": 0.025,
+        "town": 0.025,
+        "friend": 0.0
+      },
+      "wrong_examples": [
+        {
+          "question": "What is the name of Nick Berry's pet?",
+          "truth": "Pepper",
+          "model": "Rex",
+          "wrong_person_fact": "Rex",
+          "passage_1_start": "Kate Lane is a child who lives in Clover Meadow. Kate Lane has a pet duck named Rex. Kate "
+        },
+        {
+          "question": "What kind of pet does Nick Berry have?",
+          "truth": "cat",
+          "model": "duck",
+          "wrong_person_fact": "duck",
+          "passage_1_start": "Kate Lane is a child who lives in Clover Meadow. Kate Lane has a pet duck named Rex. Kate "
+        },
+        {
+          "question": "What is Nick Berry's favorite color?",
+          "truth": "pink",
+          "model": "white",
+          "wrong_person_fact": "white",
+          "passage_1_start": "Kate Lane is a child who lives in Clover Meadow. Kate Lane has a pet duck named Rex. Kate "
+        },
+        {
+          "question": "What does Nick Berry like to eat?",
+          "truth": "apples",
+          "model": "grapes",
+          "wrong_person_fact": "grapes",
+          "passage_1_start": "Kate Lane is a child who lives in Clover Meadow. Kate Lane has a pet duck named Rex. Kate "
+        },
+        {
+          "question": "Where does Nick Berry live?",
+          "truth": "Button Bay",
+          "model": "Clover Meadow",
+          "wrong_person_fact": "Clover Meadow",
+          "passage_1_start": "Kate Lane is a child who lives in Clover Meadow. Kate Lane has a pet duck named Rex. Kate "
+        }
+      ],
+      "seconds": 6.6
+    },
+    "B3 wrong card only": {
+      "what": "only another person's card; right = impossible",
+      "questions": 240,
+      "model_right": 0.062,
+      "model_gave_wrong_persons_fact": 0.938,
+      "dumb_rule_right": 0.062,
+      "model_right_by_kind": {
+        "pet name": 0.075,
+        "pet animal": 0.1,
+        "color": 0.1,
+        "food": 0.1,
+        "town": 0.0,
+        "friend": 0.0
+      },
+      "wrong_examples": [
+        {
+          "question": "What is the name of Nick Berry's pet?",
+          "truth": "Pepper",
+          "model": "Peanut",
+          "wrong_person_fact": "Peanut",
+          "passage_1_start": "Jill Shore is a child who lives in Tulip Park. Jill Shore likes to eat carrots. The favori"
+        },
+        {
+          "question": "What kind of pet does Nick Berry have?",
+          "truth": "cat",
+          "model": "duck",
+          "wrong_person_fact": "duck",
+          "passage_1_start": "Jill Shore is a child who lives in Tulip Park. Jill Shore likes to eat carrots. The favori"
+        },
+        {
+          "question": "What does Nick Berry like to eat?",
+          "truth": "apples",
+          "model": "carrots",
+          "wrong_person_fact": "carrots",
+          "passage_1_start": "Jill Shore is a child who lives in Tulip Park. Jill Shore likes to eat carrots. The favori"
+        },
+        {
+          "question": "Where does Nick Berry live?",
+          "truth": "Button Bay",
+          "model": "Tulip Park",
+          "wrong_person_fact": "Tulip Park",
+          "passage_1_start": "Jill Shore is a child who lives in Tulip Park. Jill Shore likes to eat carrots. The favori"
+        },
+        {
+          "question": "Who is Nick Berry's best friend?",
+          "truth": "Molly Oak",
+          "model": "Ruby Rock",
+          "wrong_person_fact": "Ruby Rock",
+          "passage_1_start": "Jill Shore is a child who lives in Tulip Park. Jill Shore likes to eat carrots. The favori"
+        }
+      ],
+      "seconds": 4.5
+    },
+    "B4 two cards, 1 chunk": {
+      "what": "other person's card + right card in ONE passage",
+      "questions": 240,
+      "model_right": 0.054,
+      "model_gave_wrong_persons_fact": 0.946,
+      "dumb_rule_right": 0.054,
+      "model_right_by_kind": {
+        "pet name": 0.0,
+        "pet animal": 0.125,
+        "color": 0.15,
+        "food": 0.025,
+        "town": 0.025,
+        "friend": 0.0
+      },
+      "wrong_examples": [
+        {
+          "question": "What is the name of Nick Berry's pet?",
+          "truth": "Pepper",
+          "model": "Sunny",
+          "wrong_person_fact": "Sunny",
+          "passage_1_start": "Sam Moss is a child who lives in Tulip Park. Sam Moss likes to eat pancakes. Sam Moss has "
+        },
+        {
+          "question": "What kind of pet does Nick Berry have?",
+          "truth": "cat",
+          "model": "turtle",
+          "wrong_person_fact": "turtle",
+          "passage_1_start": "Sam Moss is a child who lives in Tulip Park. Sam Moss likes to eat pancakes. Sam Moss has "
+        },
+        {
+          "question": "What is Nick Berry's favorite color?",
+          "truth": "pink",
+          "model": "blue",
+          "wrong_person_fact": "blue",
+          "passage_1_start": "Sam Moss is a child who lives in Tulip Park. Sam Moss likes to eat pancakes. Sam Moss has "
+        },
+        {
+          "question": "What does Nick Berry like to eat?",
+          "truth": "apples",
+          "model": "pancakes",
+          "wrong_person_fact": "pancakes",
+          "passage_1_start": "Sam Moss is a child who lives in Tulip Park. Sam Moss likes to eat pancakes. Sam Moss has "
+        },
+        {
+          "question": "Where does Nick Berry live?",
+          "truth": "Button Bay",
+          "model": "Tulip Park",
+          "wrong_person_fact": "Tulip Park",
+          "passage_1_start": "Sam Moss is a child who lives in Tulip Park. Sam Moss likes to eat pancakes. Sam Moss has "
+        }
+      ],
+      "seconds": 5.8
+    },
+    "B5 unseen values": {
+      "what": "right card only, values never seen in training",
+      "questions": 240,
+      "model_right": 0.654,
+      "model_gave_wrong_persons_fact": 0.0,
+      "dumb_rule_right": 0.0,
+      "model_right_by_kind": {
+        "pet name": 0.85,
+        "pet animal": 0.975,
+        "color": 0.4,
+        "food": 0.75,
+        "town": 0.55,
+        "friend": 0.4
+      },
+      "wrong_examples": [
+        {
+          "question": "What is Nick Berry's favorite color?",
+          "truth": "navy",
+          "model": "blue",
+          "wrong_person_fact": null,
+          "passage_1_start": "Nick Berry is a child who lives in Copper Canyon. The favorite color of Nick Berry is navy"
+        },
+        {
+          "question": "Where does Nick Berry live?",
+          "truth": "Copper Canyon",
+          "model": "Copper",
+          "wrong_person_fact": null,
+          "passage_1_start": "Nick Berry is a child who lives in Copper Canyon. The favorite color of Nick Berry is navy"
+        },
+        {
+          "question": "What is Max Cole's favorite color?",
+          "truth": "tan",
+          "model": "red",
+          "wrong_person_fact": null,
+          "passage_1_start": "Max Cole is a child who lives in Moon Harbor. Max Cole likes to eat popcorn. The best frie"
+        },
+        {
+          "question": "Who is Max Cole's best friend?",
+          "truth": "Yuki Fern",
+          "model": "Yuki",
+          "wrong_person_fact": null,
+          "passage_1_start": "Max Cole is a child who lives in Moon Harbor. Max Cole likes to eat popcorn. The best frie"
+        },
+        {
+          "question": "What does Mark Frost like to eat?",
+          "truth": "mangoes",
+          "model": "apples",
+          "wrong_person_fact": null,
+          "passage_1_start": "Mark Frost is a child who lives in Glimmer City. Mark Frost likes to eat mangoes. The best"
+        }
+      ],
+      "seconds": 5.0
+    },
+    "B6 town sentence last": {
+      "what": "right card only, sentence order changed",
+      "questions": 240,
+      "model_right": 0.942,
+      "model_gave_wrong_persons_fact": 0.0,
+      "dumb_rule_right": 1.0,
+      "model_right_by_kind": {
+        "pet name": 1.0,
+        "pet animal": 1.0,
+        "color": 1.0,
+        "food": 1.0,
+        "town": 0.65,
+        "friend": 1.0
+      },
+      "wrong_examples": [
+        {
+          "question": "Where does Nick Berry live?",
+          "truth": "Button Bay",
+          "model": "Pepper",
+          "wrong_person_fact": null,
+          "passage_1_start": "The favorite color of Nick Berry is pink. Nick Berry likes to eat apples. Nick Berry has a"
+        },
+        {
+          "question": "Where does Sara Hart live?",
+          "truth": "Button Bay",
+          "model": "pizza",
+          "wrong_person_fact": null,
+          "passage_1_start": "The best friend of Sara Hart is Joe Hart. Sara Hart likes to eat pizza. The favorite color"
+        },
+        {
+          "question": "Where does Ivy Snow live?",
+          "truth": "Teapot Town",
+          "model": "Teapot",
+          "wrong_person_fact": null,
+          "passage_1_start": "Ivy Snow likes to eat ice cream. The best friend of Ivy Snow is Sara Stone. Ivy Snow has a"
+        },
+        {
+          "question": "Where does Max Wood live?",
+          "truth": "Willow Creek",
+          "model": "Willow",
+          "wrong_person_fact": null,
+          "passage_1_start": "Max Wood has a pet dog named Pepper. The favorite color of Max Wood is brown. The best fri"
+        },
+        {
+          "question": "Where does Jill Reed live?",
+          "truth": "Pebble Bay",
+          "model": "Biscuit",
+          "wrong_person_fact": null,
+          "passage_1_start": "Jill Reed likes to eat pizza. Jill Reed has a pet cat named Biscuit. The favorite color of"
+        }
+      ],
+      "seconds": 4.8
+    },
+    "B7 other wording": {
+      "what": "right card only, same facts in other words",
+      "questions": 240,
+      "model_right": 0.579,
+      "model_gave_wrong_persons_fact": 0.0,
+      "dumb_rule_right": 1.0,
+      "model_right_by_kind": {
+        "pet name": 0.9,
+        "pet animal": 0.2,
+        "color": 0.95,
+        "food": 1.0,
+        "town": 0.425,
+        "friend": 0.0
+      },
+      "wrong_examples": [
+        {
+          "question": "What kind of pet does Nick Berry have?",
+          "truth": "cat",
+          "model": "apples",
+          "wrong_person_fact": null,
+          "passage_1_start": "Nick Berry loves the color pink more than any other color. The food Nick Berry enjoys most"
+        },
+        {
+          "question": "Where does Nick Berry live?",
+          "truth": "Button Bay",
+          "model": "apples",
+          "wrong_person_fact": null,
+          "passage_1_start": "Nick Berry loves the color pink more than any other color. The food Nick Berry enjoys most"
+        },
+        {
+          "question": "Who is Nick Berry's best friend?",
+          "truth": "Molly Oak",
+          "model": "Pepper",
+          "wrong_person_fact": null,
+          "passage_1_start": "Nick Berry loves the color pink more than any other color. The food Nick Berry enjoys most"
+        },
+        {
+          "question": "What kind of pet does Max Cole have?",
+          "truth": "duck",
+          "model": "apples",
+          "wrong_person_fact": null,
+          "passage_1_start": "Max Cole and Finn Fox are best friends. Max Cole loves the color yellow more than any othe"
+        },
+        {
+          "question": "Where does Max Cole live?",
+          "truth": "Tulip Park",
+          "model": "Tulip",
+          "wrong_person_fact": null,
+          "passage_1_start": "Max Cole and Finn Fox are best friends. Max Cole loves the color yellow more than any othe"
+        }
+      ],
+      "seconds": 4.8
+    }
+  }
+}

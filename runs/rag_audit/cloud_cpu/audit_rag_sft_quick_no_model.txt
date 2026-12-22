@@ -1,0 +1,12 @@
+==============================================================================
+PART A  (no model): data and search
+==============================================================================
+A1  Right card is passage 1:  test 100.0%   train 100.0%
+    -> in training AND test the answer card is ALWAYS the first passage.
+A2  Passages 2-3 share the first name 70%, the last name 28%
+    -> BM25 just matches the full name. The question's name is in the card 5 times.
+A3  Dumb rule (passage 1, first word of the asked kind, never checks the name): 100.0% on the 720 test questions
+A4  No passage, guess the most common training answer: 6.0%   (random pick from the list: 6.9%; model closed book was 5.6%)
+A5  Leakage: 1057/6480 training prompts show a TEST card as passage 2-3 (no loss on it).
+    600/600 test answers (not friend) are also training answers (every value comes from 10-20 word lists).
+A6  'Brand-new document': all 40 cards use the training sentence template; 200/200 of its non-name answers are training answers. Only the names are new.

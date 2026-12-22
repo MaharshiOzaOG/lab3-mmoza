@@ -1,0 +1,17 @@
+RUN LABEL  (added 2026-12-22 by Claude. Nothing here was renamed, moved or edited; only this label file was added.)
+All runs in time order: M:\College\Study\lab3-mmoza\docs_local\08_run_labels\run_labels.html
+Times are US Eastern (laptop time).
+==================================================================================================================
+Run:      base_quick, first try with batch 24 (killed)
+Verdict:  STOPPED - killed after it slowed down; restarted with batch 12 as base_quick
+When:     2026-12-21 12:56 (stopped after about 20 min)
+What:     First try of the base_quick training, with batch 24.
+Why:      Train the base model for RAG and reasoning.
+Code:     backup src\ + optional features; configs\base_quick.yaml with batch 24
+Data:     output\packed\tinystories_300k (287,206 training stories)
+Result:   Val loss 2.53 at step 1000 and 2.18 at step 2000. Then the steps slowed down a lot (about 1.5 s each
+          instead of 0.3 s), and it was killed at about step 2,700 of 11,967.
+Because:  Not finished. The real run is base_quick (batch 12): runs\base_quick.log.
+Note:     runs\rag_checks\base_early.pt and runs\reasoning_smoke\base_step2000.pt are most likely early saves of
+          this run (same size, saved during it). They were used only for smoke tests.
+Files:    runs\base_quick_bs24_killed.log

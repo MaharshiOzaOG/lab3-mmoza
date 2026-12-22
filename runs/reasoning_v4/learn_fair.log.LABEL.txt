@@ -1,0 +1,12 @@
+RUN LABEL  (added 2026-12-22 by Claude. Nothing here was renamed, moved or edited; only this label file was added.)
+All runs in time order: M:\College\Study\lab3-mmoza\docs_local\08_run_labels\run_labels.html
+Times are US Eastern (laptop time).
+==================================================================================================================
+Run:      learn_fair, first try
+Verdict:  CRASHED - a bug in the check (not in the data) stopped it at once; nothing was trained
+When:     2026-12-21 23:39
+Result:   AssertionError in runs\reasoning_checks\check_reasoning_v4.py line 81 -> 'CHECKS FAILED'. The check read
+          the asked word from the story instead of the question in 7 of 95,520 questions. No training ran.
+Because:  The re-run is runs\reasoning_v4\learn_fair_2.log (still running; the reasoning thread labels it).
+Note:     The reasoning thread's own label for this folder is runs\reasoning_v4\RUN_LABEL.txt.
+Files:    runs\reasoning_v4\learn_fair.log

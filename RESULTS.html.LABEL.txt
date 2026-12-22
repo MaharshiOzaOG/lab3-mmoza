@@ -1,0 +1,13 @@
+RUN LABEL  (added 2026-12-22 by Claude. Nothing here was renamed, moved or edited; only this label file was added.)
+All runs in time order: M:\College\Study\lab3-mmoza\docs_local\08_run_labels\run_labels.html
+Times are US Eastern (laptop time).
+==================================================================================================================
+Run:      RESULTS.html (results page)
+Verdict:  OVERSTATED - the RAG and reasoning parts claim more than the numbers show
+When:     2026-12-21 16:36
+What:     The summary page of the backup project, built by runs\final_tests\make_results_page.py.
+Because:  'RAG 100%' is the passage-1 shortcut, and 'Reasoning works' (66%) is guessing from the word. True parts:
+          the bug fixes, the optional features, 37/37 tests, the base_quick model. The page is left unchanged on
+          purpose (old results are never edited); the corrections are on the mistakes page.
+Evidence: M:\College\Study\lab3-mmoza\docs_local\07_mistakes\backup_project_mistakes.html (REP-1)
+Files:    RESULTS.html

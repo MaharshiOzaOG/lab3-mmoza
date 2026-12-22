@@ -1,0 +1,12 @@
+RUN LABEL  (added 2026-12-22 by Claude. Nothing here was renamed, moved or edited; only this label file was added.)
+All runs in time order: M:\College\Study\lab3-mmoza\docs_local\08_run_labels\run_labels.html
+Times are US Eastern (laptop time).
+==================================================================================================================
+Run:      optional feature checks
+Verdict:  OK - all 6 checks pass (results in runs\final_tests\feature_checks.txt)
+When:     2026-12-21 12:30 (scripts written); results 16:35
+What:     Check scripts for RMSNorm (02), GLU/SwiGLU (03), RoPE (04), GQA (05), KV cache (06), MoE (07), plus a
+          short training run with all features.
+Result:   All PASS when run with PYTHONPATH=. (for example the KV cache gives the same 200 tokens, 3.9x faster).
+Because:  These check the code, not how good a model is.
+Files:    runs\feature_checks\; runs\final_tests\feature_checks.txt
