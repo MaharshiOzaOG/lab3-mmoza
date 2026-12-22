@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>MoE data v2 audit</title>
+<style>
+body{background:#111418;color:#dde3ea;font:15px/1.5 system-ui,Segoe UI,sans-serif;max-width:900px;margin:30px auto;padding:0 20px}
+h1{font-size:24px;margin:0 0 4px}h2{font-size:17px;margin:28px 0 8px;color:#9fc5ff}
+.v{display:inline-block;background:#1f6f3a;color:#fff;font-weight:700;padding:6px 16px;border-radius:6px;font-size:20px;margin:10px 0}
+table{border-collapse:collapse;width:100%}td,th{border:1px solid #2b323b;padding:5px 9px;text-align:left}th{background:#1a1f26}
+.ok{color:#6fd68f;font-weight:600}.w{color:#ffc860;font-weight:600}.n{color:#8b96a3}
+.bar{height:12px;background:#ffc860;border-radius:3px}.barg{height:12px;background:#4f8fdc;border-radius:3px}
+details{background:#161b21;border:1px solid #2b323b;border-radius:6px;padding:6px 10px;margin:8px 0}summary{cursor:pointer}
+code{background:#1a1f26;padding:1px 5px;border-radius:3px}
+</style></head><body>
+<h1>MoE data v2 — independent audit</h1>
+<div class="n">2026-12-22 · read-only · runs\moe_data_v2_audit\</div>
+<div class="v">GO</div>
+
+<h2>Checks</h2>
+<table>
+<tr><th>Check</th><th>Result</th></tr>
+<tr><td>Rows over 512 tokens (all sets, recounted)</td><td class="ok">0 (max 500)</td></tr>
+<tr><td>Packed base file matches the text</td><td class="ok">yes, 58.7M tokens</td></tr>
+<tr><td>Held-out names / words in training</td><td class="ok">0</td></tr>
+<tr><td>Dev/test questions or stories in training</td><td class="ok">0</td></tr>
+<tr><td>Multiply test pairs (either order) / held numbers</td><td class="ok">0 / 0</td></tr>
+<tr><td>Kept-out mixes (where+word math, count+who+word math)</td><td class="ok">0</td></tr>
+<tr><td>Dev and test share a question</td><td class="ok">0</td></tr>
+<tr><td>Swapped test = same blocks, other order</td><td class="ok">500 / 500</td></tr>
+<tr><td>Break test: builder's checker on v1</td><td class="ok">fails as it should (3,493 rows)</td></tr>
+<tr><td>Break test: planted 1,000+ token row</td><td class="ok">caught</td></tr>
+</table>
+
+<h2>Dumb guesses on test (the bar the model must beat)</h2>
+<table>
+<tr><th>Task</th><th>Best dumb guess</th><th style="width:45%">Score</th></tr>
+<tr><td>count</td><td>lines that have the word</td><td><div class="bar" style="width:69%"></div>69%</td></tr>
+<tr><td>who</td><td>a name said once</td><td><div class="bar" style="width:48%"></div>48%</td></tr>
+<tr><td>where</td><td>last move of any object</td><td><div class="barg" style="width:40%"></div>40%</td></tr>
+<tr><td>multiply</td><td>first number × last digit</td><td><div class="barg" style="width:18%"></div>18%</td></tr>
+<tr><td>word math</td><td>'gives' always takes away</td><td><div class="barg" style="width:14%"></div>14%</td></tr>
+</table>
+<p class="w">Count and who have high dumb bars. A model score near 69% (count) or 48% (who) proves nothing.</p>
+
+<h2>Notes</h2>
+<details><summary>One "FAIL" line in audit.log is my bug</summary>
+"blocks whose task type I could not read: 15000" = the 15,000 plain stories in fine-tuning (empty prompt). Not a data problem.</details>
+<details><summary>1,388 fine-tuning stories also in base text</summary>
+TinyStories has repeated stories. These are plain stories, not test data. Harmless.</details>
+<details><summary>Counting test words inside base stories</summary>
+Normal English test words (e.g. "acorn") appear in 133,796 base stories. That is fine: no counting question asks them. Made-up test words: 0.</details>
+<details><summary>Balance</summary>
+Count answers 0–3 each ~24%. Where/who answers spread over 25/40 values, top 4%. Task per block position about the same for blocks 1, 2, 3. Prompts: 23,078 with 2 blocks, 6,922 with 3.</details>
+</body></html>

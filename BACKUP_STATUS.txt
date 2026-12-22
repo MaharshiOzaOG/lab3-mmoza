@@ -1,0 +1,122 @@
+BACKUP STATUS  (lab3-mmoza_backup_completed_optionals)
+=====================================================
+
+Copy: DONE (2026-12-21). Full copy of M:\College\Study\lab3-mmoza, including .venv (works: torch 2.14.1+cu130, CUDA available).
+      The original lab3-mmoza folder is never edited, run or trained in.
+
+Run Python from this folder with:  .venv\Scripts\python.exe
+
+WHERE TO EDIT CODE (all threads)
+- Edit ONLY the root  src\  folder. Scripts (scripts\train_model.py etc.) import from src\.
+- src\ was replaced with a copy of submission\src\ so it carries the study comments.
+- submission\src\ is synced from src\ once at the end (by the bug-fix/training thread). Do not edit it.
+- New scripts go in scripts\. New configs go in configs\. Training logs and test runs go in runs\.
+- Keep CRLF line endings in existing files. Simple, readable code.
+
+Bug fixes: DONE
+1. src\model\language_model.py  _init_weights was `pass`. Now: Linear and Embedding weights normal(0, 0.02),
+   biases zero, padding token row zero. Marked "BACKUP FIX".
+2. submission\model_config.json did not match submission\best_model.pt. Replaced with the checkpoint's own
+   config (256d, 4 layers, 4 heads, d_ff 1024, post-norm). submission\standalone_inference.py now runs unchanged.
+   (After the final training run, best_model.pt and model_config.json will be replaced together.)
+
+3. src\model\language_model.py forward: token embeddings are multiplied by sqrt(d_model) when
+   pos_encoding_type is "sinusoidal". Without it, the std-0.02 token vectors are drowned by the +-1 sine/cosine
+   signal. Smoke test (tiny model, 3k stories, 2 epochs): val loss 5.67 -> 4.16.
+   Anyone adding a second forward path (e.g. KV cache) must keep this scaling.
+   Note: the OLD submission\best_model.pt was trained without it; it gets replaced after the final training run.
+
+Verified: init fix reproduces the earlier patched smoke run exactly (val loss 5.667).
+
+Training data ready: output\packed\tinystories_300k (290,108 stories, 60.8M tokens, BOS/EOS added, 99/1 split).
+
+Final training + tests: WAITING for the optional-features, RAG and reasoning threads.
+
+Optional features: DONE (2026-12-21). All in root src\, marked "FEATURE". Config switches (model section of the yaml):
+  norm_type: rmsnorm | ffn_type: glu, swiglu, geglu, moe, moe_ds (+ num_experts, top_k_experts) | pos_encoding_type: rope, learned
+  attention_type: gqa (+ num_kv_heads) | encoder layer + cross-attention filled in | generate(): KV cache (use_cache=True default) + top_p.
+  MoE load-balance loss is added in trainer.py (training.moe_aux_coef, default 0.01). scripts\train_model.py passes num_experts/top_k_experts.
+  Checks: runs\feature_checks\ (check_02..07 + check_all_features_train.py) all PASS. pytest: 36/37 pass; the 1 failure is
+  tests\test_tokenizer_part2.py save/load (Windows temp-file permission), not related to features.
+
+Bug-fix thread, more (2026-12-21):
+4. tests\test_tokenizer_part2.py: save/load used NamedTemporaryFile (fails on Windows). Now uses pytest tmp_path. pytest: 37/37 pass.
+5. trainer.py: new training settings  log_interval -> checkpoint_dir\train_log.csv,  eval_every_steps -> mid-epoch
+   validation, val_log.csv, checkpoint_latest.pt and best_model.pt. Progress bar prints at most every 30 s.
+
+BASE MODELS
+- QUICK base (for RAG/reasoning development): configs\base_quick.yaml -> checkpoints\base_quick\best_model.pt
+  RoPE + RMSNorm + SwiGLU + GQA(6 heads, 2 kv), 384d, 6 layers, 290k stories, 1 epoch (~30 min). Training now.
+- FINAL base: configs\base_final.yaml -> checkpoints\base_final\best_model.pt (bigger, full TinyStories). Trained after.
+  When it exists, RAG/reasoning scripts should take the checkpoint path as an argument so they can be re-run on it.
+- Load a checkpoint like this:
+    ck = torch.load(path, map_location=dev, weights_only=False)
+    cfg = ModelConfig.from_dict(ck["config"]["model_config"]); model = TransformerLanguageModel(cfg)
+    model.load_state_dict(ck["model_state_dict"])
+
+RAG: DONE (2026-12-21) on base_quick -> checkpoints\rag_sft_quick\best_model.pt. Results: runs\rag_eval\rag_sft_quick.json
+  720 held-out questions (people never in SFT): RAG 100%, closed book 5.6%, retrieval recall@3 100%.
+  Brand-new document (40 new names, written at eval time, searched alone): RAG 94.2%, closed book 5.0%.
+  Base model before SFT: 0% (it just tells a story). SFT answer loss 8.1 -> 0.0008, 774 steps, ~10 min on the free GPU.
+  Visible-window runner: runs\run_rag_quick.ps1. Own document: eval_rag.py --checkpoint ... --doc my.txt --ask "question"
+  src\rag\: chunk.py (paragraphs -> chunks <= 80 words), bm25.py (BM25 search), prompt.py (Context + Question + "Answer:",
+  drops/cuts passages so BOS + prompt + 16 answer tokens <= 512), load.py (load any checkpoint).
+  Data: scripts\make_rag_data.py -> output\rag\ (1200 made-up people, one fact card each; 6 questions per person;
+  1080 people train = 6480 Q, 120 people test = 720 Q). Facts are random, so only retrieval can answer them.
+  Checks: runs\rag_checks\check_rag.py PASS (BM25 by hand, chunking, recall@1 = recall@3 = 1.00, prompt fits 512).
+  Re-run on any base model (e.g. base_final):
+    .venv\Scripts\python.exe scripts\make_rag_data.py
+    .venv\Scripts\python.exe -u scripts\train_rag_sft.py --base_checkpoint checkpoints\base_final\best_model.pt --out checkpoints\rag_sft_final
+    .venv\Scripts\python.exe -u scripts\eval_rag.py --checkpoint checkpoints\rag_sft_final\best_model.pt --n 0
+    .venv\Scripts\python.exe scripts\eval_rag.py --checkpoint checkpoints\rag_sft_final\best_model.pt --ask "Where does Sue Birch live?"
+  SFT: 2 epochs, batch 16, lr 1e-4, loss only on answer tokens. ~810 steps. Uses ~1 GB GPU; do not run beside base training.
+
+Reasoning: DONE (2026-12-21). Task: count a word in 3-5 story lines; <think> per-line running total </think> Answer: N.
+  Code: scripts\make_reasoning_data.py, train_reasoning_sft.py, train_reasoning_rl.py (GRPO), eval_reasoning.py, run_reasoning.ps1;
+        src\data\sft_dataset.py (ReasoningSFTDataset), src\training\rl\ (rewards, rollout, logprobs, grpo, utils). Check: runs\reasoning_checks\check_reasoning.py PASS.
+  Results on base_quick (500 held-out questions): trivial baseline 26.4%, base 2-shot 0%, after SFT 66.0%, after GRPO 63.4% (200 steps, no gain).
+  Log: runs\reasoning_quick.log. Checkpoints: checkpoints\reasoning_quick_sft, checkpoints\reasoning_quick_rl (~35 min total).
+  Re-run on final model: powershell -ExecutionPolicy Bypass -File scripts\run_reasoning.ps1 checkpoints\base_final\best_model.pt reasoning_final
+
+FINAL TESTS + RESULTS: DONE (2026-12-21) on base_quick. Results page: RESULTS.html (built by runs\final_tests\make_results_page.py).
+  Tests: runs\final_tests\run_final_tests.ps1 (pytest 37/37, feature checks 6/6 with PYTHONPATH=., RAG + reasoning checks PASS).
+  submission\src synced from src. submission\best_model.pt + model_config.json = base_quick (old ones in submission\_old_before_backup).
+  configs\base_final.yaml now = bigger model (512d, 8 layers, ~27M params, 36% of full TinyStories, ~5 h). NOT run.
+
+
+RAG AUDIT (2026-12-22): the RAG 100% is a SHORTCUT. The model copies the asked kind of word from passage 1 and never checks the name.
+  Right card 2nd/3rd -> 5-9% right (chance). Details: runs\rag_audit\ (README.txt, cloud_cpu\ results).
+  All mistakes and why: M:\College\Study\lab3-mmoza\docs_local\07_mistakes\backup_project_mistakes.html
+  Old results left unchanged. scripts\make_rag_data.py, train_rag_sft.py, eval_rag.py now refuse to overwrite earlier data/runs/results
+  (eval results get a date-time name instead). Note: runs\rag_sft_quick.log is empty (never captured); the loss is in checkpoints\rag_sft_quick\train_log.csv.
+
+RAG DATA v2 (2026-12-22): output\rag_v2\ (read DATA_LABEL.txt). Made by scripts\make_rag_data_v2.py, checked by scripts\check_rag_data_v2.py.
+  24,000 train / 1,800 dev / 2,400 test questions. Right passage at a random place among look-alike people, trap words, 20% "not in the text".
+  Test: new names, new sentence forms, new question wordings, half new answer words. Best dumb rule 37-39%; guessing from the question 4-9%.
+  NOT trained yet (GPU busy with reasoning). A model must clearly beat 39% on dev and test, then pass runs\rag_audit\ checks.
+
+==== MoE step 1: build + check (2026-12-22) ====
+Plan: lab3-mmoza\docs_local\12_moe_plan\moe_plan.html (option B, workflow step 1 only). No training.
+Code (comments "# MOE STEP 1"; old copies in runs\moe_step1\*.before_moe_step1):
+  src\components\feedforward.py  experts can be "plain" or "swiglu"; one pass per expert (same result as the old loop);
+                                 record_routing / last_routing for the logs.
+  src\components\transformer.py, src\model\config.py, src\model\language_model.py, scripts\train_model.py:
+                                 new keys num_shared_experts, expert_type.
+  src\analysis\routing.py        token labels (task / type / part), RoutingRecorder (counts on GPU), CSV writer, probe snapshot.
+  configs\moe_b.yaml             1 shared + 8 routed, top-2, SwiGLU experts, batch 8 x 3.
+  output\moe_probe_v1\           150 fixed dev examples (50 story, 50 count, 50 multiply). where/who/wordmath: not built yet.
+  scripts\moe\make_probe_set.py, scripts\moe\speed_test.py
+Checks: runs\moe_step1\check_moe_step1.py ALL PASS (CPU). pytest 37/37.
+  Params: dense 12,608,640; MoE B total 26,805,084, used per token 12,624,756.
+  New expert loop vs old: max difference 2e-7. Recording on/off: identical output. Picks add up; padding not counted.
+Speed: 2 s smoke run only (noisy): MoE about 2.3-2.9x slower than dense, logging +8-13%. Real 5-min test: user runs speed_test.py.
+Not done yet: wiring the recorder into trainer.py / eval / test scripts, stage 1 data mix, report and ablation scripts.
+
+==== MoE data v2 checked (2026-12-22) ====
+v2 build had finished (runs\moe_data_v1\mixes_v2.log: DONE, packed to output\packed\moe_base_mix_v2).
+Lengths: all rows <= 500 tokens; max_seq_len stays 512 (his decision). runs\moe_data_v2_check\lengths.log
+Leaks: runs\moe_data_v2_check\check_leaks.py ALL PASS (leaks.log). DATA_LABEL.txt written in the 3 v2 folders.
+Next: independent audit of v2 before any MoE training.
+MoE speed test (2026-12-22): runs\moe_step1\speed_test.log. MoE 2.6-3x slower than dense (6.5k vs 19.5k tok/s at 256; 13.1k vs 34.4k at 512),
+  peak 1.9 GB, routing log ~2%. Stage 1 guess 2.5-3 h as is. PAUSED by him before: expert-grouping speed-up, stage 1 config,
+  routing log on probe set, stage 1 training. Nothing started.
