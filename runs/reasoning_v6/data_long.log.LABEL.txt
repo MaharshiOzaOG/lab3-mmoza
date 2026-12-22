@@ -1,0 +1,5 @@
+Run:      reasoning_v6_long (6 to 8 line questions)
+Verdict:  STOPPED - on purpose, not needed
+When:     2026-12-22 00:30 to 00:49
+Because:  Maharshi wants simple data: short stories only, to show that the reasoning works.
+Files:    runs\reasoning_v6\data_long.log (no data was written)

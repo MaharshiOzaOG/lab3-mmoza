@@ -68,7 +68,7 @@ class ModelConfig:
     pos_encoding_type: str = "sinusoidal"  # "sinusoidal", "rope", or "learned"
     norm_type: str = "layernorm"  # "layernorm" or "rmsnorm"
     norm_position: str = "pre"  # "pre" or "post"
-    ffn_type: str = "standard"  # "standard", "glu", "swiglu", "geglu", "moe"
+    ffn_type: str = "standard"  # "standard", "glu", "swiglu", "geglu", "moe", "moe_ds"
     activation: str = "relu"  # "relu", "gelu", "silu"
 
     # MoE specific
@@ -115,7 +115,7 @@ class ModelConfig:
         if self.norm_position not in valid_norm_positions:
             raise ValueError(f"norm_position must be one of {valid_norm_positions}")
 
-        valid_ffn_types = ["standard", "glu", "swiglu", "geglu", "moe"]
+        valid_ffn_types = ["standard", "glu", "swiglu", "geglu", "moe", "moe_ds"]  # FEATURE: "moe_ds" = DeepSeek-style MoE
         if self.ffn_type not in valid_ffn_types:
             raise ValueError(f"ffn_type must be one of {valid_ffn_types}")
 

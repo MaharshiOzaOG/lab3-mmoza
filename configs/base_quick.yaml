@@ -1,0 +1,42 @@
+# BACKUP: QUICK base model (30 min, 290k stories) so RAG and reasoning work can start. The final model is configs/base_final.yaml.
+# Modern "LLaMA-style" choices, all from the optional features:
+#   RoPE positions, RMSNorm, SwiGLU feed-forward, grouped-query attention (6 query heads share 2 key/value heads).
+model:
+  d_model: 384
+  num_layers: 6
+  num_heads: 6
+  d_ff: 1024              # SwiGLU makes 2 x 1024 then multiplies the halves, so about the same size as a 1536 GELU FFN
+  max_seq_len: 512
+  dropout: 0.0            # 1 pass over 61M tokens: no overfitting risk, so no dropout
+  attention_type: "gqa"
+  num_kv_heads: 2
+  pos_encoding_type: "rope"
+  norm_type: "rmsnorm"
+  norm_position: "pre"
+  ffn_type: "swiglu"
+  activation: "silu"
+
+data:
+  data_path: "output/packed/tinystories_300k"
+  tokenizer_path: "assets/tokenizers/english_bytebpe_8k.json"
+  split_ratio: [0.99, 0.01, 0.0]
+  split_seed: 42
+  add_special_tokens: true
+
+training:
+  batch_size: 12          # 24 overflowed the 4 GB card into slow shared memory (6 -> 1 step/s)
+  learning_rate: 8.0e-4
+  weight_decay: 0.1
+  num_epochs: 1
+  seed: 42
+  max_grad_norm: 1.0
+  gradient_accumulation_steps: 2   # 12 x 2 = 24 stories per update, same as before
+  scheduler_type: "warmup_cosine"
+  warmup_steps: 500
+  use_amp: true
+  use_wandb: false
+  use_bucketed_dataloader: true
+  log_interval: 50
+  eval_every_steps: 1000
+  checkpoint_dir: "checkpoints/base_quick"
+  num_workers: 0

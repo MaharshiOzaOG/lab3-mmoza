@@ -1,0 +1,17 @@
+2481 training questions, 40 dev questions, answers up to 86 tokens
+            2x1: answers right 0.000  every step right 0.000
+            3x1: answers right 0.000  every step right 0.000
+step    60  loss 2.7063  DEV: answers right 0.000  every step right 0.000  (58 s so far)
+step   100  loss 0.4310  ~0 min left
+            2x1: answers right 0.000  every step right 0.000
+            3x1: answers right 0.000  every step right 0.000
+step   120  loss 0.3939  DEV: answers right 0.000  every step right 0.000  (119 s so far)
+one dev question:
+Question: 49 x 7 = ?
+MODEL WRITES:
+<think> row 7: 9x7=62 w2 c6. 4x7=24+6=27 w7 c2. 4x7=24+2=27 w7 c2. row 2764. </think> Answer: 2764
+DONE  best dev, every step right: 0.000
+
+real	2m15.221s
+user	7m14.165s
+sys	0m38.714s

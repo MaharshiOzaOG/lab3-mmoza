@@ -1,0 +1,35 @@
+{
+  "smoke run 1 (init as committed)": {
+    "epoch": 1,
+    "global_step": 696,
+    "best_val_loss": 6.815907804589522,
+    "norm_position": "pre",
+    "samples": {
+      "Once upon a time": "Once upon a time, there was a little girl named Lily.\u20ac\u20ac had not day, \" take a little girl named Lily.\n\n\n\n\nWhen to do and her mom and said, but it was a big they were and the little girl.\n",
+      "The little dog was": "The little dog was fun a big. The boy, \"I. He had not day, \" take a little girl named Lily.\n\n\n\n\nWhen to do and her mom and said,, \"I to be a little girl named to the she was",
+      "Lily wanted to": "Lily wanted to the a there was a little girl named named. He had not day, \" seen. She. It was so very all it was Lily. She was so happy and said, she had a big!\"\n\nOne day, \" \n\n\n"
+    }
+  },
+  "smoke run 2 (std 0.02 init patch)": {
+    "epoch": 1,
+    "global_step": 696,
+    "best_val_loss": 5.6673250449331185,
+    "norm_position": "pre",
+    "samples": {
+      "Once upon a time": "Once upon a time there a there a girl girl named named was loved was had loved day the., big wanted and One a. very. He and Lily a to was and He big and.\n, She was a to theyOne and\n\n girl, it",
+      "The little dog was": "The little dog was the a was liked girl.,. was. very had loved and the.,\n wanted and.\n. very. He they. very to saw and He big and.\n, She.\n to they the and\n\n\n\n it",
+      "Lily wanted to": "Lily wanted to the a there. girl.,. was. very had loved and the.,\n wanted and. He. very. He they. very to was and He big and.\n, She.\n to they the and\n\n\n\n it"
+    }
+  },
+  "submission best_model.pt (for reference)": {
+    "epoch": 0,
+    "global_step": 3017,
+    "best_val_loss": 4.426344186067581,
+    "norm_position": "post",
+    "samples": {
+      "Once upon a time": "Once upon a time, there was a little girl named Lily. She loved to play outside, she loved to seemed and things. One day, Lily was Lily went to do and Max saw a big box. She was a big dog on her.\n\nLily was",
+      "The little dog was": "The little dog was so happy. She had a, \"I am's time, I can I help with me and things. She saw a great and Lily, I was a funny in the box. She started to be careful.\n\nBut then, she asked",
+      "Lily wanted to": "Lily wanted to the a there. The dog, the park. He had not like the kitchen.\n\nOne day, the park. He was a very happy and said, \"It's go, it!\"\n\nIt's and very sad. Let it"
+    }
+  }
+}

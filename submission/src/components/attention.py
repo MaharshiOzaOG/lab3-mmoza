@@ -184,7 +184,11 @@ class MultiHeadAttention(nn.Module):
         key: torch.Tensor,
         value: torch.Tensor,
         mask: Optional[torch.Tensor] = None,
-    ) -> Tuple[torch.Tensor, torch.Tensor]:
+        rope=None,
+        start_pos: int = 0,
+        past_kv: Optional[Tuple[torch.Tensor, torch.Tensor]] = None,
+        use_cache: bool = False,
+    ):
         """
         Forward pass of multi-head attention.
 
@@ -193,10 +197,15 @@ class MultiHeadAttention(nn.Module):
             key: Key tensor of shape (batch_size, seq_len_k, d_model)
             value: Value tensor of shape (batch_size, seq_len_v, d_model)
             mask: Optional mask tensor
+            rope: Optional RotaryPositionalEmbedding object (from the model). Rotates Q and K.
+            start_pos: Absolute position of the first new token (KV cache). 0 normally.
+            past_kv: Optional (K, V) saved from earlier steps, each (batch, num_heads, T_past, head_dim)
+            use_cache: If True, also return the new (K, V) so the next step can reuse them
 
         Returns:
             output: Attention output of shape (batch_size, seq_len_q, d_model)
             attention_weights: Attention weights of shape (batch_size, num_heads, seq_len_q, seq_len_k)
+            present (only if use_cache): (K, V) for this layer, including the past
         """
         batch_size = query.size(0)
 
@@ -212,6 +221,15 @@ class MultiHeadAttention(nn.Module):
         K = self._split_heads(K)  # STUDENT TODO
         V = self._split_heads(V)  # STUDENT TODO
 
+        # FEATURE (RoPE): rotate Q and K by their position. V is never rotated.
+        if rope is not None:
+            Q, K = rope(Q, K, start_pos)
+
+        # FEATURE (KV cache): put the saved K, V from earlier tokens in front of the new ones
+        if past_kv is not None:
+            K = torch.cat([past_kv[0], K], dim=2)  # (B, h, T_past + T_new, head_dim)
+            V = torch.cat([past_kv[1], V], dim=2)
+
         # TODO: Apply attention
         # Hint: Use self.attention()
         attn_output, attention_weights = self.attention(Q, K, V, mask)  # STUDENT TODO
@@ -224,6 +242,8 @@ class MultiHeadAttention(nn.Module):
         # Hint: Use self.out_proj()
         output = self.out_proj(attn_output)  # STUDENT TODO
 
+        if use_cache:
+            return output, attention_weights, (K, V)  # FEATURE: (K, V) = the grown cache for this layer
         return output, attention_weights
 
 
@@ -269,17 +289,17 @@ class GroupedQueryAttention(nn.Module):
 
         # Linear projections
         # TODO: Create query projection (d_model -> d_model)
-        self.q_proj = None  # STUDENT TODO
+        self.q_proj = nn.Linear(d_model, d_model)  # FEATURE: num_heads * head_dim = d_model
 
         # TODO: Create key projection (d_model -> num_kv_heads * head_dim)
         # Note: KV heads have reduced dimension compared to query heads
-        self.k_proj = None  # STUDENT TODO
+        self.k_proj = nn.Linear(d_model, num_kv_heads * self.head_dim)  # FEATURE: smaller than q_proj
 
         # TODO: Create value projection (d_model -> num_kv_heads * head_dim)
-        self.v_proj = None  # STUDENT TODO
+        self.v_proj = nn.Linear(d_model, num_kv_heads * self.head_dim)
 
         # TODO: Create output projection
-        self.out_proj = None  # STUDENT TODO
+        self.out_proj = nn.Linear(d_model, d_model)
 
         self.attention = ScaledDotProductAttention(dropout)
         self.dropout = nn.Dropout(dropout)
@@ -325,7 +345,10 @@ class GroupedQueryAttention(nn.Module):
         # -> (batch, num_kv_heads, 1, seq_len, head_dim)
         # -> (batch, num_kv_heads, num_queries_per_kv, seq_len, head_dim)
         # -> (batch, num_heads, seq_len, head_dim)
-        x = None  # STUDENT TODO
+        x = x.unsqueeze(2)  # FEATURE: (B, h_kv, 1, T, d)
+        x = x.expand(batch_size, num_kv_heads, self.num_queries_per_kv, seq_len, head_dim)  # (B, h_kv, g, T, d), no copy yet
+        x = x.reshape(batch_size, num_kv_heads * self.num_queries_per_kv, seq_len, head_dim)  # (B, h_q, T, d)
+        # KV head j now serves query heads j*g .. j*g+g-1   (g = num_queries_per_kv)
 
         return x
 
@@ -342,7 +365,11 @@ class GroupedQueryAttention(nn.Module):
         key: torch.Tensor,
         value: torch.Tensor,
         mask: Optional[torch.Tensor] = None,
-    ) -> Tuple[torch.Tensor, torch.Tensor]:
+        rope=None,
+        start_pos: int = 0,
+        past_kv: Optional[Tuple[torch.Tensor, torch.Tensor]] = None,
+        use_cache: bool = False,
+    ):
         """
         Forward pass of grouped query attention.
 
@@ -351,57 +378,74 @@ class GroupedQueryAttention(nn.Module):
             key: Key tensor of shape (batch_size, seq_len_k, d_model)
             value: Value tensor of shape (batch_size, seq_len_v, d_model)
             mask: Optional mask tensor
+            rope, start_pos, past_kv, use_cache: same as in MultiHeadAttention.forward
 
         Returns:
             output: Attention output of shape (batch_size, seq_len_q, d_model)
             attention_weights: Attention weights
+            present (only if use_cache): (K, V) with num_kv_heads heads
         """
         # TODO: Project query, key, and value
-        Q = None  # STUDENT TODO
-        K = None  # STUDENT TODO
-        V = None  # STUDENT TODO
+        Q = self.q_proj(query)  # FEATURE: (B, T, d_model)
+        K = self.k_proj(key)    # (B, T, num_kv_heads * head_dim)
+        V = self.v_proj(value)
 
         # TODO: Split into heads
         # Note: Q has num_heads, but K and V have num_kv_heads
-        Q = None  # STUDENT TODO (use self.num_heads)
-        K = None  # STUDENT TODO (use self.num_kv_heads)
-        V = None  # STUDENT TODO (use self.num_kv_heads)
+        Q = self._split_heads(Q, self.num_heads)     # (B, h_q,  T, head_dim)
+        K = self._split_heads(K, self.num_kv_heads)  # (B, h_kv, T, head_dim)
+        V = self._split_heads(V, self.num_kv_heads)
+
+        # FEATURE (RoPE): works per head, so h_q != h_kv is fine
+        if rope is not None:
+            Q, K = rope(Q, K, start_pos)
+
+        # FEATURE (KV cache): put the saved K, V in front of the new ones
+        if past_kv is not None:
+            K = torch.cat([past_kv[0], K], dim=2)
+            V = torch.cat([past_kv[1], V], dim=2)
+        present = (K, V)  # cache only h_kv heads, BEFORE repeating: that is GQA's memory saving
 
         # TODO: Repeat K and V to match the number of query heads
         # Hint: Use self._repeat_kv()
-        K = None  # STUDENT TODO
-        V = None  # STUDENT TODO
+        K = self._repeat_kv(K)  # (B, h_q, T, head_dim)
+        V = self._repeat_kv(V)
 
         # TODO: Apply attention (same as MHA after repeating KV)
-        attn_output, attention_weights = None, None  # STUDENT TODO
+        attn_output, attention_weights = self.attention(Q, K, V, mask)
 
         # TODO: Combine heads and apply output projection
-        attn_output = None  # STUDENT TODO
-        output = None  # STUDENT TODO
+        attn_output = self._combine_heads(attn_output)  # (B, T, d_model)
+        output = self.out_proj(attn_output)
 
+        if use_cache:
+            return output, attention_weights, present
         return output, attention_weights
 
 
 # Helper function to create causal mask
-def create_causal_mask(seq_len: int, device: torch.device) -> torch.Tensor:
+def create_causal_mask(seq_len: int, device: torch.device, past_len: int = 0) -> torch.Tensor:
     """
     Create a causal (lower triangular) mask for autoregressive attention.
 
     The mask ensures that position i can only attend to positions <= i.
 
     Args:
-        seq_len: Sequence length
+        seq_len: Sequence length (new tokens)
         device: Device to create the mask on
+        past_len: Tokens already in the KV cache (0 without a cache).
+                  New token i sits at position past_len + i, so it may see
+                  every cached token plus new tokens <= i.
 
     Returns:
-        Mask tensor of shape (1, 1, seq_len, seq_len) with 1s in lower triangle and 0s above
+        Mask tensor of shape (1, 1, seq_len, past_len + seq_len) with 1s where attending is allowed
     """
     # TODO: Create a lower triangular matrix of ones
     # Hint: Use torch.tril(torch.ones(...))
-    mask = torch.tril(torch.ones((seq_len, seq_len), device=device))  # STUDENT TODO
+    mask = torch.tril(torch.ones((seq_len, past_len + seq_len), device=device), diagonal=past_len)  # STUDENT TODO  # FEATURE: past_len added for the KV cache (past_len = 0 gives the old square mask)
 
     # TODO: Reshape to (1, 1, seq_len, seq_len) for broadcasting
-    mask = mask.view(1, 1, seq_len, seq_len)# mask.unsqueeze(0).unsqueeze(0)  # STUDENT TODO
+    mask = mask.view(1, 1, seq_len, past_len + seq_len)# mask.unsqueeze(0).unsqueeze(0)  # STUDENT TODO
 
     return mask
 

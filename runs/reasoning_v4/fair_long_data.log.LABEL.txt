@@ -1,0 +1,7 @@
+Run:      reasoning_fair_long (harder fair questions)
+Verdict:  DATA - 6 to 8 lines, answers 0 to 5, each equally often (guessing scores 17%)
+When:     2026-12-21 23:55
+What:     42,840 train, 2,142 dev, 4,284 test questions.
+Why:      Room for GRPO to improve, now that the short questions are at 91%.
+Code:     scripts\make_fair_questions.py --lines 6 7 8 --max_count 5 --n_words 120 --per_box 20
+Files:    output\reasoning_fair_long\; runs\reasoning_v4\fair_long_data.log

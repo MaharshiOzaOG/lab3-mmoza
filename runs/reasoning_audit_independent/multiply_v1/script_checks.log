@@ -1,0 +1,8 @@
+2x1 [67, ('perfect', (1.0, 1.0)), ('one carry wrong, right answer', (1.0, 0.0)), ('right steps, wrong answer', (0.0, 0.0))]
+1x2 [145, ('perfect', (1.0, 1.0)), ('one carry wrong, right answer', (1.0, 0.0)), ('right steps, wrong answer', (0.0, 0.0))]
+2x2 [205, ('perfect', (1.0, 1.0)), ('one carry wrong, right answer', (1.0, 0.0)), ('right steps, wrong answer', (0.0, 0.0))]
+3x1 [86, ('perfect', (1.0, 1.0)), ('one carry wrong, right answer', (1.0, 0.0)), ('right steps, wrong answer', (0.0, 0.0))]
+1x3 [213, ('perfect', (1.0, 1.0)), ('one carry wrong, right answer', (1.0, 0.0)), ('right steps, wrong answer', (0.0, 0.0))]
+3x2 [262, ('perfect', (1.0, 1.0)), ('one carry wrong, right answer', (1.0, 0.0)), ('right steps, wrong answer', (0.0, 0.0))]
+2x3 [292, ('perfect', (1.0, 1.0)), ('one carry wrong, right answer', (1.0, 0.0)), ('right steps, wrong answer', (0.0, 0.0))]
+3x3 [376, ('perfect', (1.0, 1.0)), ('one carry wrong, right answer', (1.0, 0.0)), ('right steps, wrong answer', (0.0, 0.0))]

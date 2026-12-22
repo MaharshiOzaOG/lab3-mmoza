@@ -140,7 +140,7 @@ class BaseTokenizer(ABC):
         return [self.decode(ids, skip_special_tokens) for ids in token_ids_batch]
 
 
-class CharacterTokenizer(BaseTokenizer):
+class CharacterTokenizer(BaseTokenizer):  # [study] each character = one token; simple baseline, long sequences, not practical
     """
     Simple character-level tokenizer.
 

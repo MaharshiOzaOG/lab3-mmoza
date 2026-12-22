@@ -1,0 +1,18 @@
+RUN LABEL  (added 2026-12-22 by Claude. Nothing here was renamed, moved or edited; only this label file was added.)
+All runs in time order: M:\College\Study\lab3-mmoza\docs_local\08_run_labels\run_labels.html
+Times are US Eastern (laptop time).
+==================================================================================================================
+Run:      reasoning_quick_rl (GRPO v1)
+Verdict:  NO GAIN - 63.4% after GRPO vs 66.0% before, and it starts from a guessing model
+When:     2026-12-21 16:00 (finished; about 1 hour)
+What:     GRPO on the SFT model, 200 steps, reward = final answer right.
+Code:     scripts\train_reasoning_rl.py (v1), src\training\rl\ (started by scripts\run_reasoning.ps1)
+Data:     output\reasoning\train.jsonl
+From:     checkpoints\reasoning_quick_sft\best_model.pt
+Result:   63.4% on the 500 test questions (SFT was 66.0%). The '0.700' at the very end of the log is a 20-question
+          quick check, not a result.
+Because:  Lower than where it started. GRPO can only push up a skill the model already partly has, and the SFT
+          model was guessing, not counting.
+Evidence: runs\reasoning_quick.log;
+          M:\College\Study\lab3-mmoza\docs_local\07_mistakes\backup_project_mistakes.html (RSN-5)
+Files:    checkpoints\reasoning_quick_rl\; runs\reasoning_quick.log

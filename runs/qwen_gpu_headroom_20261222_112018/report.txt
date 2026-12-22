@@ -1,0 +1,7 @@
+Card: 4.29 GB total, 3.47 GB free before loading (Windows + CUDA take the rest)
+After loading MY 4-bit model: 1.35 GB
+Prompt: 3596 tokens, then generate until 4096 total
+Peak during the long prompt (prefill): 5.05 GB
+Peak over the whole run (4096 tokens in the cache): 5.05 GB used, 6.09 GB held by PyTorch
+Headroom on the card: about -2.62 GB still free at the worst moment
+Time: 78 s for 500 new tokens

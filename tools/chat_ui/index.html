@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chat with my models (Qwen copy)</title>
+<style>
+:root{color-scheme:dark;--bg:#14161a;--panel:#1c1f25;--line:#323741;--text:#e6e8ec;--dim:#9aa2b0;--accent:#7cb0f5;--good:#6fce96;--bad:#f08a86}
+*{box-sizing:border-box}
+body{margin:0;height:100vh;display:flex;flex-direction:column;background:var(--bg);color:var(--text);font:15px/1.5 "Segoe UI",system-ui,sans-serif}
+header,footer{background:var(--panel);padding:12px 20px}
+header{border-bottom:1px solid var(--line)}
+footer{border-top:1px solid var(--line)}
+.wrap{max-width:960px;margin:0 auto}
+.row{display:flex;gap:12px;align-items:end;flex-wrap:wrap}
+label{display:block;color:var(--dim);font-size:13px}
+select,textarea,input[type=number]{width:100%;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:7px 9px;font:inherit}
+textarea{resize:vertical;display:block}
+button{background:transparent;color:var(--text);border:1px solid var(--line);border-radius:6px;padding:7px 14px;font:inherit;cursor:pointer}
+button:hover{border-color:var(--accent)}
+button.main{background:var(--accent);border-color:var(--accent);color:#0e1726;font-weight:600}
+button:disabled{opacity:.45;cursor:default}
+button[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+main{flex:1;overflow-y:auto;padding:20px}
+.dim{color:var(--dim);font-size:13px}
+.turn{margin-bottom:28px}
+.asked{margin-left:12%;background:#24344d;border-radius:10px;padding:10px 14px;white-space:pre-wrap;overflow-wrap:anywhere}
+.said{margin:10px 12% 0 0;background:var(--panel);border-radius:10px;padding:10px 14px}
+.text{white-space:pre-wrap;overflow-wrap:anywhere;min-height:1.5em}
+.text .think{color:var(--dim)}
+.right{color:var(--good);font-weight:600}.wrong,.error{color:var(--bad);font-weight:600}
+details{margin-top:8px}
+summary{cursor:pointer;color:var(--dim);font-size:13px}
+.note{white-space:pre-wrap;border-left:2px solid var(--line);padding-left:10px;margin:8px 0;font-size:13px}
+.toks{line-height:2;overflow-wrap:anywhere;font-size:14px}
+.tok{white-space:pre-wrap;border-radius:3px;padding:2px 1px;cursor:help}
+.tok:hover{outline:1px solid var(--text)}
+.key span{display:inline-block;border-radius:3px;padding:0 7px;margin:0 5px 5px 0;font-size:13px}
+table{border-collapse:collapse;margin-top:10px;font-size:13px;font-variant-numeric:tabular-nums}
+td,th{padding:3px 9px;text-align:right;font-weight:400}th{color:var(--dim)}
+#tip{position:fixed;z-index:5;pointer-events:none;background:#0b0d10;border:1px solid var(--line);border-radius:6px;padding:7px 10px;font-size:13px;white-space:pre;display:none;max-width:90vw}
+#fields{display:grid;gap:8px;margin-bottom:10px}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="row">
+    <label style="flex:3;min-width:260px">Model<select id="model"></select></label>
+    <label style="flex:1;min-width:110px">Show<select id="kind"><option value="">All models</option><option value="dense">Dense</option><option value="MoE">MoE</option><option value="Qwen">Qwen</option></select></label>
+    <label style="flex:2;min-width:190px">Prompt type<select id="mode"></select></label>
+  </div>
+  <div id="label" class="dim" style="margin-top:6px"></div>
+  <div style="margin-top:6px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+    <span id="gpu" class="dim">Memory: ...</span>
+    <button type="button" id="load">Load this model now</button>
+    <button type="button" id="unload">Unload all (free the graphics card)</button>
+  </div>
+</div></header>
+
+<main id="chat"><div class="wrap" id="turns"></div></main>
+
+<footer><form class="wrap" id="form">
+  <div id="help" class="dim" style="margin-bottom:6px"></div>
+  <div id="fields"></div>
+  <div class="row">
+    <button class="main" id="send">Send</button>
+    <button type="button" id="stop" disabled>Stop</button>
+    <button type="button" id="example">Fill in an example</button>
+    <label style="width:130px" title="0 = always the same answer. Higher = more random.">Randomness<input type="number" id="temp" min="0" max="2" step="0.1" value="0"></label>
+    <label style="width:190px">Longest answer (tokens)<input type="number" id="len" min="1" max="4096" value="200"></label>
+    <span class="dim">Enter sends, Shift+Enter makes a new line. Every prompt starts fresh.</span>
+  </div>
+</form></footer>
+<div id="tip"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const COLORS = ["#2f6fb0","#a8621c","#2d8055","#a84360","#7657b8","#7c7420","#24808a","#8a5a48","#5c6a80","#9a4a9a","#4c7a2a","#b04a3a"];
+const color = e => COLORS[e % COLORS.length];
+let setup, running = null;
+
+function el(tag, cls, text){ const e = document.createElement(tag); if(cls) e.className = cls; if(text !== undefined) e.textContent = text; return e; }
+function remember(k, v){ try{ localStorage.setItem("chat_ui_" + k, v); }catch{} }
+function recall(k){ try{ return localStorage.getItem("chat_ui_" + k); }catch{ return null; } }
+
+// ---------- model and prompt type
+function showModels(){
+  const old = $("model").value || recall("model") || "qwen/mine4bit", kind = $("kind").value, groups = {};
+  $("model").replaceChildren();
+  for(const m of setup.models.filter(m => !kind || m.kind === kind)){
+    if(!groups[m.folder]){ groups[m.folder] = el("optgroup"); groups[m.folder].label = m.folder; $("model").append(groups[m.folder]); }
+    const o = el("option", "", `${m.folder.split("/").pop()} / ${m.file} (${m.kind})`); o.value = m.id; groups[m.folder].append(o);
+  }
+  if([...$("model").options].some(o => o.value === old)) $("model").value = old;
+  showLabel();
+}
+function showLabel(){
+  const m = setup.models.find(m => m.id === $("model").value);
+  $("send").disabled = !m || !!running;
+  if(!m){ $("label").textContent = $("kind").value ? `No ${$("kind").value} model is saved yet.` : "No models found."; return; }
+  $("label").textContent = m.kind === "Qwen"
+    ? "Qwen3-1.7B. Limit: prompt + thinking + answer = 4096 tokens. First load takes about 3 minutes. " +
+      (m.id === "qwen/mine" ? "This one runs on the processor: very slow." : "Graphics card, at most about 2.3 GB.")
+    : `Saved ${new Date(m.time * 1000).toLocaleString()}` + (m.label ? `. ${m.label}` : "");
+  remember("model", m.id);
+  // QWEN: Qwen models need a Qwen prompt type, my own models need one of theirs
+  const isQwenMode = $("mode").value.startsWith("qwen_");
+  if(m.kind === "Qwen" && !isQwenMode){ $("mode").value = "qwen_think"; showFields(); }
+  if(m.kind !== "Qwen" && isQwenMode){ $("mode").value = "plain"; showFields(); }
+}
+const mode = () => setup.modes.find(m => m.id === $("mode").value);
+function showFields(){
+  $("fields").replaceChildren();
+  $("help").textContent = mode().help; $("len").value = mode().max_new_tokens; if(mode().temperature !== undefined) $("temp").value = mode().temperature; remember("mode", mode().id);
+  for(const f of mode().fields){
+    const l = el("label", "", f.label + (f.required ? "" : " (can be empty)")), t = el("textarea");
+    t.rows = f.rows; t.id = "f_" + f.id;
+    t.onkeydown = e => { if(e.key === "Enter" && !e.shiftKey && !e.isComposing){ e.preventDefault(); $("form").requestSubmit(); } };
+    l.append(t); $("fields").append(l);
+  }
+}
+
+// ---------- one answer
+function drawText(box, text){
+  box.replaceChildren();
+  const end = text.indexOf("</think>");
+  if(text.trimStart().startsWith("<think>")){
+    const cut = end < 0 ? text.length : end + 8;
+    box.append(el("span", "think", text.slice(0, cut)), el("span", "", text.slice(cut)));
+  } else box.textContent = text;
+}
+const visible = s => s.replace(/\n/g, "\u21b5") || "\u00b7";
+function hover(span, lines){
+  span.onmousemove = e => { const t = $("tip"); t.textContent = lines(); t.style.display = "block";
+    t.style.left = Math.max(4, Math.min(e.clientX + 12, innerWidth - t.offsetWidth - 8)) + "px";
+    t.style.top = (e.clientY + 18 + t.offsetHeight > innerHeight ? e.clientY - t.offsetHeight - 10 : e.clientY + 18) + "px"; };
+  span.onmouseleave = () => $("tip").style.display = "none";
+}
+function drawChances(tokens){
+  const box = el("details"); box.append(el("summary", "", "How sure it was"));
+  box.append(el("p", "dim", "Brighter = more sure. Point at a token for its 5 best choices."));
+  const p = el("div", "toks");
+  for(const t of tokens){ const s = el("span", "tok", visible(t.s)); s.style.background = `rgba(124,176,245,${(t.p * .55).toFixed(2)})`;
+    hover(s, () => t.top.map(([w, x]) => `${(x * 100).toFixed(1).padStart(5)}%  ${visible(w)}`).join("\n")); p.append(s); }
+  box.append(p); return box;
+}
+function drawExperts(info, tokens){
+  const box = el("details"); box.open = true; box.append(el("summary", "", "Which experts were used"));
+  const buttons = el("div", "row"), body = el("div"); buttons.style.margin = "10px 0"; buttons.style.gap = "6px";
+  function show(layer){
+    [...buttons.children].forEach((b, i) => b.setAttribute("aria-pressed", i === layer));
+    body.replaceChildren();
+    const key = el("div", "key"); for(let e = 0; e < info.experts; e++){ const s = el("span", "", "expert " + e); s.style.background = color(e); key.append(s); }
+    body.append(key);
+    for(const [name, list] of [["Prompt", info.tokens], ["Answer", tokens]]){
+      body.append(el("div", "dim", name)); const p = el("div", "toks");
+      for(const t of list){
+        const s = el("span", "tok", visible(t.s)), best = [...t.r[layer]].sort((a, b) => b[1] - a[1])[0][0]; s.style.background = color(best);
+        hover(s, () => t.r.map((picks, l) => `layer ${info.moe_layers[l] + 1}:  ` + [...picks].sort((a, b) => b[1] - a[1]).map(([e, w]) => `expert ${e} (${w.toFixed(2)})`).join("   ")).join("\n"));
+        p.append(s);
+      }
+      body.append(p);
+    }
+  }
+  info.moe_layers.forEach((l, i) => { const b = el("button", "", "Layer " + (l + 1)); b.type = "button"; b.onclick = () => show(i); buttons.append(b); });
+  box.append(el("p", "dim", "Color = the expert with the biggest weight in this layer. Point at a token for all layers."), buttons, body);
+
+  const table = el("table"), head = el("tr"); head.append(el("th", "", "picks")); for(let e = 0; e < info.experts; e++) head.append(el("th", "", "expert " + e)); table.append(head);
+  const all = [...info.tokens, ...tokens];
+  info.moe_layers.forEach((l, i) => {
+    const n = Array(info.experts).fill(0); all.forEach(t => t.r[i].forEach(([e]) => n[e]++)); const max = Math.max(...n, 1);
+    const tr = el("tr"); tr.append(el("th", "", "layer " + (l + 1)));
+    n.forEach(x => { const td = el("td", "", x); td.style.background = `rgba(124,176,245,${(x / max * .5).toFixed(2)})`; tr.append(td); }); table.append(tr);
+  });
+  const scroll = el("div"); scroll.style.overflowX = "auto"; scroll.append(table); box.append(scroll);
+  show(0); return box;
+}
+function detail(title, text){ const d = el("details"); d.append(el("summary", "", title), el("div", "note", text)); return d; }
+
+async function send(){
+  const m = mode(), typed = {}; m.fields.forEach(f => typed[f.id] = $("f_" + f.id).value);
+  const missing = m.fields.find(f => f.required && !typed[f.id].trim()); if(missing){ $("f_" + missing.id).focus(); return; }
+  const turn = el("div", "turn"), said = el("div", "said"), text = el("div", "text", "..."), foot = el("div", "dim"), notes = el("div"), more = el("div");
+  turn.append(el("div", "asked", m.fields.map(f => typed[f.id].trim()).filter(Boolean).join("\n")), said);
+  said.append(el("div", "dim", $("model").value), notes, text, foot, more); $("turns").append(turn);
+  const chat = $("chat"), down = force => { if(force || chat.scrollHeight - chat.scrollTop - chat.clientHeight < 140) chat.scrollTop = chat.scrollHeight; }; down(true);
+  running = new AbortController(); $("send").disabled = true; $("stop").disabled = false;
+  const tokens = []; let info = null, finished = false;
+  const handle = e => {
+    if(e.type === "loading") text.textContent = "Loading the model...";
+    if(e.type === "notes") notes.append(detail("Passages it was given", e.notes.join("\n\n")));
+    if(e.type === "prompt"){ info = e; text.textContent = "..."; }
+    if(e.type === "token"){ tokens.push(e); drawText(text, e.text); }
+    if(e.type === "error"){ finished = true; text.replaceChildren(el("span", "error", e.error)); }
+    if(e.type === "done"){ finished = true;
+      if(e.text.trim()) drawText(text, e.text); else text.textContent = "(The model wrote nothing.)";
+      if(e.check) foot.append(el("span", e.check.right ? "right" : "wrong", e.check.right ? "Right. " : `Wrong, it is ${e.check.truth}. `));
+      foot.append(`${e.count} tokens in ${e.seconds} s` + (e.why === "length" ? ", cut off at the length limit" : ""));
+    }
+    down();
+  };
+  try{
+    const r = await fetch("/api/chat", {method: "POST", headers: {"Content-Type": "application/json"}, signal: running.signal,
+      body: JSON.stringify({model: $("model").value, mode: m.id, typed, temperature: +$("temp").value, max_new_tokens: +$("len").value || m.max_new_tokens})});
+    if(!r.ok) throw new Error("The server said no (" + r.status + ").");
+    const reader = r.body.getReader(), dec = new TextDecoder(); let buf = "";
+    for(;;){ const {done, value} = await reader.read(); if(done) break; buf += dec.decode(value, {stream: true});
+      const lines = buf.split("\n"); buf = lines.pop(); lines.filter(Boolean).forEach(l => handle(JSON.parse(l))); }
+    if(!finished) foot.append(el("span", "error", "The answer broke off. Is the server window still open?"));
+  }catch(e){
+    if(e.name === "AbortError"){ foot.append("Stopped."); if(!tokens.length) text.textContent = ""; }
+    else text.replaceChildren(el("span", "error", e instanceof TypeError ? "No connection. Start it again with START.cmd." : e.message));
+  }
+  if(info){
+    if(info.moe_layers.length) more.append(drawExperts(info, tokens));
+    if(tokens.length) more.append(drawChances(tokens));
+    more.append(detail(`The exact prompt (${info.count} tokens)`, info.prompt));
+  }
+  running = null; $("stop").disabled = true; showLabel(); down();
+}
+
+$("form").onsubmit = e => { e.preventDefault(); if(!running && !$("send").disabled) send(); };
+$("stop").onclick = () => running && running.abort();
+$("example").onclick = () => mode().fields.forEach(f => $("f_" + f.id).value = mode().example[f.id] || "");
+// QWEN: what is loaded, and the graphics card memory; checked every 3 seconds
+function showGpu(){
+  fetch("/api/status").then(r => r.json()).then(s => {
+    let t = s.loading ? `Loading ${s.loading} onto the graphics card... (about 3 minutes)` :
+            s.loaded.length ? `Loaded and kept: ${s.loaded.join(", ")}` : "Nothing loaded.";
+    if(s.card_total_gb) t += `  |  Graphics card: ${s.card_used_gb} of ${s.card_total_gb} GB used (models ${s.gpu_used_gb} GB)`;
+    $("gpu").textContent = t;
+  }).catch(() => {});
+}
+setInterval(showGpu, 3000);
+const post = (url, body) => fetch(url, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)}).then(showGpu);
+$("load").onclick = () => post("/api/load", {model: $("model").value});
+$("unload").onclick = () => post("/api/unload", {});
+$("model").onchange = showLabel; $("kind").onchange = showModels; $("mode").onchange = showFields;
+fetch("/api/setup").then(r => r.json()).then(s => {
+  setup = s;
+  s.modes.forEach(m => { const o = el("option", "", m.name); o.value = m.id; $("mode").append(o); });
+  if(s.modes.some(m => m.id === recall("mode"))) $("mode").value = recall("mode");
+  showFields(); showModels(); showGpu();
+}).catch(() => $("label").textContent = "Could not reach the server. Start it with START.cmd, then reload.");
+</script>
+</body>
+</html>

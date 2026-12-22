@@ -1,0 +1,17 @@
+RUN LABEL  (added 2026-12-22 by Claude. Nothing here was renamed, moved or edited; only this label file was added.)
+All runs in time order: M:\College\Study\lab3-mmoza\docs_local\08_run_labels\run_labels.html
+Times are US Eastern (laptop time).
+==================================================================================================================
+Run:      local_smoke_amp (first laptop GPU test, ORIGINAL code)
+Verdict:  BUG RUN - trained with the weight-init bug; kept to show the bug
+When:     2026-12-19 02:00 (finished; about 2 min)
+What:     Tiny model (256 wide, 4 layers) trained 2 epochs on 2,780 short stories on the laptop GPU.
+Why:      First check that training runs on the RTX 3050.
+Code:     Original lab3-mmoza code: _init_weights in src\model\language_model.py was only `pass` (weights never
+          set up).
+Data:     output\packed\tinystories_smoke_3k (2,780 training stories)
+Result:   Start loss 186.7 (a fresh model should start near 9). Val loss after 2 epochs 6.82.
+Because:  The start loss of 187 shows the weights were never set up. This run is the proof of that bug, not a
+          usable model.
+Evidence: M:\College\Study\lab3-mmoza\local\train_smoke.log (the log is in the original folder)
+Files:    checkpoints\local_smoke_amp\ (copy of the original folder's checkpoint)

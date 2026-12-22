@@ -1,0 +1,14 @@
+RUN LABEL  (added 2026-12-22 by Claude. Nothing here was renamed, moved or edited; only this label file was added.)
+All runs in time order: M:\College\Study\lab3-mmoza\docs_local\08_run_labels\run_labels.html
+Times are US Eastern (laptop time).
+==================================================================================================================
+Run:      download_300k (TinyStories, first 300,000 stories)
+Verdict:  DATA - download worked
+When:     2026-12-21 12:24
+What:     Downloaded the first 300,000 stories of TinyStories (train split) from Hugging Face.
+Why:      Training data for base_quick.
+Code:     scripts\download_english_dataset.py
+Result:   Saved 300,000 stories to output\english_data\tinystories_train_300k.jsonl.
+Because:  The 'AttributeError ... _recursion_count' at the end comes after the save. It is a harmless clean-up
+          warning on Windows.
+Files:    runs\download_300k.log; output\english_data\tinystories_train_300k.jsonl

@@ -1,0 +1,11 @@
+RUN LABEL  (added 2026-12-22 by Claude. Nothing here was renamed, moved or edited; only this label file was added.)
+All runs in time order: M:\College\Study\lab3-mmoza\docs_local\08_run_labels\run_labels.html
+Times are US Eastern (laptop time).
+==================================================================================================================
+Run:      rag_eval_quick.log (failed try)
+Verdict:  CRASHED - no result
+When:     2026-12-21 14:12
+What:     RAG eval started before any RAG model existed.
+Result:   FileNotFoundError: checkpoints\rag_sft_quick\best_model.pt (the RAG model was saved later, at 14:23).
+Because:  Nothing was measured. The real eval results are in runs\rag_eval\rag_sft_quick.json.
+Files:    runs\rag_eval_quick.log

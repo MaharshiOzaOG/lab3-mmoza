@@ -1,0 +1,7 @@
+Run:      reasoning_sft_v8_12k (counting any word, v8b data)
+Verdict:  STOPPED - Maharshi asked to stop all training on the old model (2026-12-22 09:26)
+When:     2026-12-22 about 09:20 to 09:27, stopped at about step 900 of 12,000
+Result:   No model was saved (the first save is at step 2,000). Only the training log is kept.
+From:     checkpoints\reasoning_sft_v6_same_time\best_model.pt
+Data:     output\reasoning_v8b
+Files:    runs\reasoning_v8\sft_12k.log; checkpoints\reasoning_sft_v8_12k\sft_log.csv

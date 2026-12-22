@@ -1,0 +1,15 @@
+RUN LABEL  (added 2026-12-22 by Claude. Nothing here was renamed, moved or edited; only this label file was added.)
+All runs in time order: M:\College\Study\lab3-mmoza\docs_local\08_run_labels\run_labels.html
+Times are US Eastern (laptop time).
+==================================================================================================================
+Run:      reasoning_quick_rl_v3_short1 (GRPO v3, lr 5e-5)
+Verdict:  NO GAIN - dev 65.0% -> 59.0%
+When:     2026-12-21 22:30 (finished; about 25 min)
+What:     GRPO v3, 300 steps, lr 5e-5.
+Code:     scripts\train_reasoning_rl_v3.py (fixed reward), started by runs\reasoning_v3\short.ps1
+Data:     output\reasoning\rl_train.jsonl; dev set output\reasoning\dev1000.jsonl (1,000). Dev only, no test.
+From:     checkpoints\reasoning_quick_sft\best_model.pt (the guessing SFT model)
+Result:   Dev 64.7% (step 150) -> 59.0% (step 300). Per-line counts right 58.6% (writing 0 on every line: 57.0%).
+Because:  The code was fixed, but the start model was guessing, so there was no counting skill to strengthen.
+Evidence: runs\reasoning_v3\real_counting.log
+Files:    runs\reasoning_v3\short.log (v3 short 1); checkpoints\reasoning_quick_rl_v3_short1\

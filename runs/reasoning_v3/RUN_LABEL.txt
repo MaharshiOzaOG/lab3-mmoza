@@ -1,0 +1,54 @@
+RUN LABEL  (added 2026-12-22 by Claude. Nothing here was renamed, moved or edited; only this label file was added.)
+All runs in time order: M:\College\Study\lab3-mmoza\docs_local\08_run_labels\run_labels.html
+Times are US Eastern (laptop time).
+==================================================================================================================
+Run:      GRPO v3 unit checks
+Verdict:  OK - the checks for the fixed reward pass
+When:     2026-12-21 21:48
+Code:     runs\reasoning_checks\check_reasoning_v3.py
+Result:   Grading, advantage and loss checks PASS. A wrong attempt now gets a minus only on its wrong numbers.
+Files:    runs\reasoning_v3\check_v3.log
+------------------------------------------------------------------------------------------------------------------
+Run:      reasoning test set 2k
+Verdict:  DATA - bigger test set, same unbalanced questions
+When:     2026-12-21 22:03
+What:     2,000 test questions. The first 500 are the old test set, and train.jsonl is the same as
+          output\reasoning (both checked: True).
+Code:     scripts\make_reasoning_data.py --n_test 2000 (started by runs\reasoning_v3\short.ps1)
+Because:  Made by the same generator, so the guess-from-the-word shortcut still works on it.
+Files:    output\reasoning_test2k\
+------------------------------------------------------------------------------------------------------------------
+Run:      reasoning_quick_rl_v3_short1 (GRPO v3, lr 5e-5)
+Verdict:  NO GAIN - dev 65.0% -> 59.0%
+When:     2026-12-21 22:30 (finished; about 25 min)
+What:     GRPO v3, 300 steps, lr 5e-5.
+Code:     scripts\train_reasoning_rl_v3.py (fixed reward), started by runs\reasoning_v3\short.ps1
+Data:     output\reasoning\rl_train.jsonl; dev set output\reasoning\dev1000.jsonl (1,000). Dev only, no test.
+From:     checkpoints\reasoning_quick_sft\best_model.pt (the guessing SFT model)
+Result:   Dev 64.7% (step 150) -> 59.0% (step 300). Per-line counts right 58.6% (writing 0 on every line: 57.0%).
+Because:  The code was fixed, but the start model was guessing, so there was no counting skill to strengthen.
+Evidence: runs\reasoning_v3\real_counting.log
+Files:    runs\reasoning_v3\short.log (v3 short 1); checkpoints\reasoning_quick_rl_v3_short1\
+------------------------------------------------------------------------------------------------------------------
+Run:      reasoning_quick_rl_v3_short2 (GRPO v3, lr 2e-5)
+Verdict:  NO GAIN - dev 65.0% -> 66.0% is noise, and it still guesses
+When:     2026-12-21 22:56 (finished; about 25 min)
+What:     GRPO v3, 300 steps, lr 2e-5.
+Code:     scripts\train_reasoning_rl_v3.py (fixed reward), started by runs\reasoning_v3\short.ps1
+Data:     output\reasoning\rl_train.jsonl; dev set output\reasoning\dev1000.jsonl (1,000). Dev only, no test.
+From:     checkpoints\reasoning_quick_sft\best_model.pt (the guessing SFT model)
+Result:   Dev 64.5% (step 150) -> 66.0% (step 300). Guess check: says the word's usual number 72.4% of the time;
+          right only 22.4% when the count is not the usual one (runs\reasoning_v4\learn_check.log).
+Because:  +1 point on 1,000 questions is within noise, and the guess check shows it still guesses.
+Evidence: runs\reasoning_v4\learn_check.log
+Files:    runs\reasoning_v3\short.log (v3 short 2); checkpoints\reasoning_quick_rl_v3_short2\
+------------------------------------------------------------------------------------------------------------------
+Run:      real counting check (steps, not only answers)
+Verdict:  AUDIT - the per-line steps are no better than writing 0 on every line
+When:     2026-12-21 23:14
+What:     Checked the <think> lines one by one on 1,000 dev questions, for SFT, v2 tuneA, v2 tuneB and v3 short1.
+Code:     runs\reasoning_checks\check_real_counting.py (started by runs\reasoning_v3\real_counting.ps1)
+Result:   Per-line counts right: SFT 57.1%, tuneA 58.5%, tuneB 59.6%, v3 short1 58.6%. Writing 0 on every line
+          gets 57.0%. All steps right in only 31.0% of SFT's right answers. The KV cache gives the same text (40
+          of 40).
+Files:    runs\reasoning_v3\real_counting.log; runs\reasoning_v3\real_counting.ps1

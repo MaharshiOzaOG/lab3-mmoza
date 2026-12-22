@@ -1,0 +1,6 @@
+Run:      proof, first try
+Verdict:  CRASHED - bug in the proof script, no scores
+When:     2026-12-22 00:11
+Result:   "Cannot choose from an empty sequence" while taking a different word out of a story.
+Because:  The script cut words at letters such as an e with an accent, then could not find the piece again. Fixed.
+Files:    runs\reasoning_v5\proof_1.log; next try: proof_2.log

@@ -1,0 +1,16 @@
+RUN LABEL  (added 2026-12-22 by Claude. Nothing here was renamed, moved or edited; only this label file was added.)
+All runs in time order: M:\College\Study\lab3-mmoza\docs_local\08_run_labels\run_labels.html
+Times are US Eastern (laptop time).
+==================================================================================================================
+Run:      reasoning_quick_rl_v3_short2 (GRPO v3, lr 2e-5)
+Verdict:  NO GAIN - dev 65.0% -> 66.0% is noise, and it still guesses
+When:     2026-12-21 22:56 (finished; about 25 min)
+What:     GRPO v3, 300 steps, lr 2e-5.
+Code:     scripts\train_reasoning_rl_v3.py (fixed reward), started by runs\reasoning_v3\short.ps1
+Data:     output\reasoning\rl_train.jsonl; dev set output\reasoning\dev1000.jsonl (1,000). Dev only, no test.
+From:     checkpoints\reasoning_quick_sft\best_model.pt (the guessing SFT model)
+Result:   Dev 64.5% (step 150) -> 66.0% (step 300). Guess check: says the word's usual number 72.4% of the time;
+          right only 22.4% when the count is not the usual one (runs\reasoning_v4\learn_check.log).
+Because:  +1 point on 1,000 questions is within noise, and the guess check shows it still guesses.
+Evidence: runs\reasoning_v4\learn_check.log
+Files:    runs\reasoning_v3\short.log (v3 short 2); checkpoints\reasoning_quick_rl_v3_short2\

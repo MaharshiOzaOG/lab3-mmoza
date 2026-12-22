@@ -1,0 +1,13 @@
+RUN LABEL  (added 2026-12-22 by Claude. Nothing here was renamed, moved or edited; only this label file was added.)
+All runs in time order: M:\College\Study\lab3-mmoza\docs_local\08_run_labels\run_labels.html
+Times are US Eastern (laptop time).
+==================================================================================================================
+Run:      rag_eval_base_before (failed first try)
+Verdict:  CRASHED - no result
+When:     2026-12-21 12:57
+What:     Tried to test the base model on RAG questions before RAG training.
+Result:   FileNotFoundError: checkpoints\base_quick\best_model.pt was not there at that moment (the batch-24 run
+          had just been stopped and the batch-12 restart had not saved a model yet).
+Because:  Nothing was measured. The real 'before RAG training' result is runs\rag_eval\base_quick_before_sft.json
+          (0%).
+Files:    runs\rag_eval_base_before.log

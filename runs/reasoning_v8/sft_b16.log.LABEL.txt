@@ -1,0 +1,5 @@
+Run:      reasoning_sft_v8_b16, first try
+Verdict:  STOPPED - on purpose, by Claude, at about step 150
+Because:  24,000 steps at about 1 step per second = 7 hours. Not a memory problem: a test with a memory limit ran
+          just as fast. These longer stories are simply slower. Started again with 12,000 steps (about 3.5 h).
+Files:    runs\reasoning_v8\sft_b16.log

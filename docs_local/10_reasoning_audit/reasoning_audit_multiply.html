@@ -1,0 +1,45 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark"><title>Audit before training: multiplication</title>
+<style>
+:root{color-scheme:dark;--bg:#16181c;--fg:#e6e6e3;--muted:#a0a4ab;--line:#2f333a;--card:#1d2026;--ok:#1a7f37;--bad:#cf222e;--warn:#b07800}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15.5px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1000px;margin:0 auto;padding:34px 22px 80px}h1{font-size:26px;margin:0 0 4px}h2{font-size:19px;margin:30px 0 10px}
+.sub{color:var(--muted)}code{font:13px ui-monospace,Consolas,monospace}
+.verdict{border:2px solid var(--ok);border-radius:12px;padding:14px 18px;background:var(--card)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.tile{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--c);border-radius:10px;padding:10px 14px}
+.tile .n{font-size:24px;font-weight:700}.tile .t{color:var(--muted);font-size:14px}
+table{border-collapse:collapse;width:100%;background:var(--card);font-size:14.5px}th,td{border-bottom:1px solid var(--line);padding:7px 10px;text-align:left}th{color:var(--muted)}
+pre{white-space:pre-wrap;font:12.5px ui-monospace,Consolas,monospace;background:#0f1115;padding:10px;border-radius:8px}
+</style></head><body><main>
+<h1>Audit before training: multiplication</h1>
+<p class="sub">2026-12-22, about 2:40 to 2:55 AM US Eastern. Read only, on a cloud CPU, with my own checks.</p>
+<div class="verdict"><b>GO.</b> The data is clean and the new scripts work. Train from small sizes to big, not all at once.</div>
+<h2>Cheating and leaks</h2>
+<div class="grid">
+<div class="tile" style="--c:var(--ok)"><div class="n">0 of 82,508</div><div class="t">lines with a wrong step or answer (all rebuilt with my own code)</div></div>
+<div class="tile" style="--c:var(--ok)"><div class="n">0</div><div class="t">test or dev pairs in training, in either order or hidden as a row</div></div>
+<div class="tile" style="--c:var(--ok)"><div class="n">0</div><div class="t">held-out numbers in training (70-79, 900-999, any with 55)</div></div>
+<div class="tile" style="--c:var(--ok)"><div class="n">424 of 1,350</div><div class="t">test questions from 2×2 to 3×3 need a row that training never wrote. Score these apart: remembered rows can't help there.</div></div>
+</div>
+<h2>The answer limit, before and after</h2>
+<table><tr><th>A perfect model would score</th><th>2×1</th><th>1×2</th><th>3×1</th><th>2×2</th><th>1×3</th><th>3×2</th><th>2×3</th><th>3×3</th></tr>
+<tr><td>Old limit (170 tokens)</td><td>100%</td><td>100%</td><td>100%</td><td style="color:#ff7b72">36%</td><td style="color:#ff7b72">15%</td><td style="color:#ff7b72">0%</td><td style="color:#ff7b72">0%</td><td style="color:#ff7b72">0%</td></tr>
+<tr><td>New scripts</td><td>100%</td><td>100%</td><td>100%</td><td>100%</td><td>100%</td><td>100%</td><td>100%</td><td>100%</td></tr></table>
+<h2>Does the scoring catch false positives?</h2>
+<table><tr><th>Fake model</th><th>Answer right</th><th>Every step right</th></tr>
+<tr><td>One wrong carry, right answer</td><td>100%</td><td>0%: caught as "lucky"</td></tr>
+<tr><td>Right steps, wrong answer</td><td>0%</td><td>0%: caught</td></tr></table>
+<h2>The two questions asked</h2>
+<table><tr><th>Question</th><th>Answer</th></tr>
+<tr><td>Is "tests always need a carry" unfair?</td><td>No. It leaves out easy pairs, so the tests are a bit harder: 24% of random 2×1 pairs, 8% of 2×2 and 1% of 3×3 are left out. Easy pairs are in training but never tested.</td></tr>
+<tr><td>Do the tokenizer quirks need a fix?</td><td>No. Only 10 and 100 to 109 are not one token per digit. They are in 2 to 5% of training questions above 1×1, so the model sees them.</td></tr></table>
+<h2>When you run it</h2>
+<table><tr><th></th><th>Do this</th><th>Why</th></tr>
+<tr><td>1</td><td>Start with 1×1, 2×1 and 1×2, then add bigger sizes.</td><td>With all sizes together, 3×3 is 52% of the questions and the three smallest are about 1%.</td></tr>
+<tr><td>2</td><td>Save it as its own model, or mix counting questions in.</td><td>An earlier run forgot older words when trained on new ones only (93% to 81%).</td></tr>
+<tr><td>3</td><td>Trust "every step right", not "answer right".</td><td>That is the score that rules out luck.</td></tr>
+<tr><td>4</td><td>Run 100 steps of 3×3 first.</td><td>I couldn't check whether batch 32 fits in 4 GB.</td></tr></table>
+<h2>What this can't promise</h2>
+<p>Clean data doesn't mean the model will never write a wrong answer. It means a wrong or lucky answer will be caught. Whether it learns 3×3 is only known after training. Sizes above 3×3 are not trained, so expect wrong answers there.</p>
+</main></body></html>

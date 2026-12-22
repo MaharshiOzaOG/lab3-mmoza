@@ -1,0 +1,110 @@
+================================================================================
+Training Transformer Language Model
+================================================================================
+
+Configuration:
+{
+  "model": {
+    "d_model": 384,
+    "num_layers": 6,
+    "num_heads": 6,
+    "d_ff": 1024,
+    "max_seq_len": 512,
+    "dropout": 0.0,
+    "attention_type": "gqa",
+    "num_kv_heads": 2,
+    "pos_encoding_type": "rope",
+    "norm_type": "rmsnorm",
+    "norm_position": "pre",
+    "ffn_type": "swiglu",
+    "activation": "silu"
+  },
+  "data": {
+    "data_path": "output/packed/tinystories_300k",
+    "tokenizer_path": "assets/tokenizers/english_bytebpe_8k.json",
+    "split_ratio": [
+      0.99,
+      0.01,
+      0.0
+    ],
+    "split_seed": 42,
+    "add_special_tokens": true
+  },
+  "training": {
+    "batch_size": 24,
+    "learning_rate": 0.0008,
+    "weight_decay": 0.1,
+    "num_epochs": 1,
+    "seed": 42,
+    "max_grad_norm": 1.0,
+    "gradient_accumulation_steps": 1,
+    "scheduler_type": "warmup_cosine",
+    "warmup_steps": 500,
+    "use_amp": true,
+    "use_wandb": false,
+    "use_bucketed_dataloader": true,
+    "log_interval": 50,
+    "eval_every_steps": 1000,
+    "checkpoint_dir": "checkpoints/base_quick",
+    "num_workers": 0
+  }
+}
+================================================================================
+
+Random seed: 42
+
+Device: cuda
+GPU: NVIDIA GeForce RTX 3050 Laptop GPU
+GPU Memory: 4.29 GB
+Visible GPUs: 1
+
+Loading tokenizer...
+Vocabulary size: 8192
+
+Creating model...
+Model parameters: 12,608,640
+Non-embedding parameters: 9,462,912
+
+Loading datasets...
+Loaded packed dataset from output\packed\tinystories_300k (287206 train examples)
+Loaded packed dataset from output\packed\tinystories_300k (2901 val examples)
+Train examples: 287206
+Val examples: 2901
+
+Creating dataloaders...
+Train batches: 11967
+Val batches: 121
+Bucketed train loader: True
+
+Creating trainer...
+
+================================================================================
+Starting training...
+================================================================================
+Starting training for 1 epochs
+Device: cuda
+Mixed precision: True
+Gradient accumulation steps: 1
+Max gradient norm: 1.0
+
+Epoch 1/1
+Epoch 1:   0%|          | 0/11967 [00:00<?, ?it/s]Epoch 1:   1%|1         | 134/11967 [00:30<44:19,  4.45it/s, acc=0.137, loss=6.6165, ppl=1561.55]Epoch 1:   1%|1         | 134/11967 [00:50<44:19,  4.45it/s, acc=0.230, loss=5.3028, ppl=794.86] Epoch 1:   3%|2         | 342/11967 [01:00<32:51,  5.90it/s, acc=0.256, loss=4.9482, ppl=643.60]Epoch 1:   3%|2         | 342/11967 [01:20<32:51,  5.90it/s, acc=0.291, loss=4.4778, ppl=471.70]Epoch 1:   4%|4         | 534/11967 [01:30<31:09,  6.11it/s, acc=0.302, loss=4.3199, ppl=421.15]Epoch 1:   4%|4         | 534/11967 [01:50<31:09,  6.11it/s, acc=0.323, loss=4.0578, ppl=346.27]Epoch 1:   6%|6         | 726/11967 [02:00<30:07,  6.22it/s, acc=0.333, loss=3.9367, ppl=314.49]Epoch 1:   6%|6         | 726/11967 [02:20<30:07,  6.22it/s, acc=0.346, loss=3.7802, ppl=276.65]Epoch 1:   7%|7         | 889/11967 [02:30<31:08,  5.93it/s, acc=0.353, loss=3.7045, ppl=259.50]
+Validation:   0%|          | 0/121 [00:00<?, ?it/s][AEpoch 1:   7%|7         | 889/11967 [02:50<31:08,  5.93it/s, acc=0.364, loss=3.5762, ppl=232.33]
+Validation:  50%|#####     | 61/121 [00:30<00:29,  2.02it/s, loss=2.5273][A
+Validation:  50%|#####     | 61/121 [00:40<00:29,  2.02it/s, loss=2.5305][A
+Validation: 100%|##########| 121/121 [01:00<00:00,  2.00it/s, loss=2.5266][AValidation: 100%|##########| 121/121 [01:00<00:00,  2.01it/s, loss=2.5266]
+
+[step 1000] train loss 2.4037 | val loss 2.5266
+Epoch 1:   8%|8         | 1000/11967 [03:50<55:20,  3.30it/s, acc=0.365, loss=3.5750, ppl=232.11]Epoch 1:   8%|8         | 1000/11967 [04:10<55:20,  3.30it/s, acc=0.376, loss=3.4467, ppl=206.28]Epoch 1:  10%|#         | 1209/11967 [04:20<43:00,  4.17it/s, acc=0.382, loss=3.3825, ppl=194.03]Epoch 1:  10%|#         | 1209/11967 [04:40<43:00,  4.17it/s, acc=0.391, loss=3.2847, ppl=176.24]Epoch 1:  12%|#1        | 1409/11967 [04:50<36:41,  4.80it/s, acc=0.396, loss=3.2377, ppl=168.01]Epoch 1:  12%|#1        | 1409/11967 [05:10<36:41,  4.80it/s, acc=0.404, loss=3.1570, ppl=154.47]Epoch 1:  13%|#3        | 1611/11967 [05:20<32:31,  5.31it/s, acc=0.407, loss=3.1189, ppl=148.19]Epoch 1:  13%|#3        | 1611/11967 [05:40<32:31,  5.31it/s, acc=0.413, loss=3.0637, ppl=139.26]Epoch 1:  15%|#4        | 1785/11967 [05:50<31:12,  5.44it/s, acc=0.416, loss=3.0337, ppl=134.67]Epoch 1:  15%|#4        | 1785/11967 [06:10<31:12,  5.44it/s, acc=0.421, loss=2.9829, ppl=126.95]Epoch 1:  16%|#6        | 1971/11967 [06:20<29:29,  5.65it/s, acc=0.424, loss=2.9547, ppl=122.82]Checkpoint saved to checkpoints\base_quick\checkpoint_latest.pt
+Best model saved to checkpoints\base_quick\best_model.pt
+
+Validation:   0%|          | 0/121 [00:00<?, ?it/s][AEpoch 1:  16%|#6        | 1971/11967 [06:40<29:29,  5.65it/s, acc=0.425, loss=2.9441, ppl=121.22]
+Validation:  39%|###8      | 47/121 [00:32<00:51,  1.43it/s, loss=2.1822][A
+Validation:  39%|###8      | 47/121 [00:45<00:51,  1.43it/s, loss=2.1790][A
+Validation:  63%|######2   | 76/121 [01:45<01:09,  1.54s/it, loss=2.1823][A
+Validation:  63%|######2   | 76/121 [01:55<01:09,  1.54s/it, loss=2.1843][A
+Validation:  69%|######8   | 83/121 [02:33<01:26,  2.29s/it, loss=2.1837][A
+Validation:  69%|######8   | 83/121 [02:45<01:26,  2.29s/it, loss=2.1798][AValidation: 100%|##########| 121/121 [02:57<00:00,  1.47s/it, loss=2.1804]
+
+[step 2000] train loss 2.1904 | val loss 2.1804
+Epoch 1:  17%|#6        | 2000/11967 [09:22<1:34:27,  1.76it/s, acc=0.425, loss=2.9438, ppl=121.17]Epoch 1:  17%|#6        | 2000/11967 [09:40<1:34:27,  1.76it/s, acc=0.428, loss=2.9078, ppl=115.92]Epoch 1:  18%|#8        | 2173/11967 [09:52<1:10:00,  2.33it/s, acc=0.431, loss=2.8813, ppl=112.22]Epoch 1:  18%|#8        | 2173/11967 [10:10<1:10:00,  2.33it/s, acc=0.433, loss=2.8595, ppl=109.20]Epoch 1:  19%|#8        | 2253/11967 [10:26<1:09:11,  2.34it/s, acc=0.434, loss=2.8547, ppl=108.53]Epoch 1:  19%|#8        | 2253/11967 [10:40<1:09:11,  2.34it/s, acc=0.434, loss=2.8497, ppl=107.83]Epoch 1:  19%|#9        | 2278/11967 [11:03<1:22:33,  1.96it/s, acc=0.435, loss=2.8468, ppl=107.44]Epoch 1:  19%|#9        | 2278/11967 [11:20<1:22:33,  1.96it/s, acc=0.435, loss=2.8441, ppl=107.09]Epoch 1:  19%|#9        | 2290/11967 [11:37<1:40:59,  1.60it/s, acc=0.435, loss=2.8427, ppl=106.91]Epoch 1:  19%|#9        | 2290/11967 [11:50<1:40:59,  1.60it/s, acc=0.435, loss=2.8402, ppl=106.53]Epoch 1:  19%|#9        | 2310/11967 [12:07<1:56:01,  1.39it/s, acc=0.436, loss=2.8370, ppl=106.07]Epoch 1:  19%|#9        | 2310/11967 [12:20<1:56:01,  1.39it/s, acc=0.436, loss=2.8357, ppl=105.90]Epoch 1:  19%|#9        | 2322/11967 [12:42<2:25:55,  1.10it/s, acc=0.436, loss=2.8333, ppl=105.56]Epoch 1:  19%|#9        | 2322/11967 [13:00<2:25:55,  1.10it/s, acc=0.436, loss=2.8303, ppl=105.15]Epoch 1:  20%|#9        | 2337/11967 [13:24<3:06:19,  1.16s/it, acc=0.437, loss=2.8286, ppl=104.94]Epoch 1:  20%|#9        | 2337/11967 [13:40<3:06:19,  1.16s/it, acc=0.437, loss=2.8261, ppl=104.61]Epoch 1:  20%|#9        | 2348/11967 [13:55<3:36:39,  1.35s/it, acc=0.437, loss=2.8252, ppl=104.48]Epoch 1:  20%|#9        | 2348/11967 [14:10<3:36:39,  1.35s/it, acc=0.437, loss=2.8235, ppl=104.24]Epoch 1:  20%|#9        | 2361/11967 [14:25<4:04:16,  1.53s/it, acc=0.437, loss=2.8215, ppl=103.96]Epoch 1:  20%|#9        | 2361/11967 [14:40<4:04:16,  1.53s/it, acc=0.438, loss=2.8184, ppl=103.55]Epoch 1:  20%|#9        | 2375/11967 [15:10<4:57:35,  1.86s/it, acc=0.438, loss=2.8170, ppl=103.39]Epoch 1:  20%|#9        | 2375/11967 [15:20<4:57:35,  1.86s/it, acc=0.438, loss=2.8170, ppl=103.39]Epoch 1:  20%|#9        | 2382/11967 [15:52<6:23:52,  2.40s/it, acc=0.438, loss=2.8147, ppl=103.11]Epoch 1:  20%|#9        | 2382/11967 [16:10<6:23:52,  2.40s/it, acc=0.438, loss=2.8136, ppl=102.95]Epoch 1:  20%|#9        | 2391/11967 [16:33<7:29:33,  2.82s/it, acc=0.438, loss=2.8120, ppl=102.75]Epoch 1:  20%|#9        | 2391/11967 [16:50<7:29:33,  2.82s/it, acc=0.439, loss=2.8093, ppl=102.40]Epoch 1:  20%|##        | 2404/11967 [17:03<7:06:02,  2.67s/it, acc=0.439, loss=2.8082, ppl=102.24]Epoch 1:  20%|##        | 2404/11967 [17:20<7:06:02,  2.67s/it, acc=0.439, loss=2.8064, ppl=101.97]Epoch 1:  20%|##        | 2419/11967 [17:47<7:18:05,  2.75s/it, acc=0.439, loss=2.8041, ppl=101.66]Epoch 1:  20%|##        | 2419/11967 [18:00<7:18:05,  2.75s/it, acc=0.439, loss=2.8024, ppl=101.43]Epoch 1:  20%|##        | 2438/11967 [18:30<6:50:18,  2.58s/it, acc=0.440, loss=2.7988, ppl=100.93]Epoch 1:  20%|##        | 2438/11967 [18:41<6:50:18,  2.58s/it, acc=0.440, loss=2.7970, ppl=100.71]Epoch 1:  20%|##        | 2453/11967 [19:01<6:22:47,  2.41s/it, acc=0.440, loss=2.7945, ppl=100.37]Epoch 1:  20%|##        | 2453/11967 [19:11<6:22:47,  2.41s/it, acc=0.440, loss=2.7942, ppl=100.33]Epoch 1:  21%|##        | 2494/11967 [19:32<4:02:04,  1.53s/it, acc=0.441, loss=2.7827, ppl=98.85] Epoch 1:  21%|##        | 2494/11967 [19:51<4:02:04,  1.53s/it, acc=0.443, loss=2.7705, ppl=97.24]Epoch 1:  21%|##1       | 2568/11967 [20:02<2:18:11,  1.13it/s, acc=0.444, loss=2.7625, ppl=96.23]Epoch 1:  21%|##1       | 2568/11967 [20:21<2:18:11,  1.13it/s, acc=0.446, loss=2.7378, ppl=92.93]Epoch 1:  23%|##2       | 2735/11967 [20:32<1:05:43,  2.34it/s, acc=0.448, loss=2.7213, ppl=90.85]

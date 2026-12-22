@@ -1,0 +1,10 @@
+Run:      reasoning_sft_v6_same_time (plain SFT, as a fair comparison for GRPO) + nine change tests
+Verdict:  OK - 78.2% -> 98.6% on dev in about 10 minutes, better than GRPO (90.7%); only for trained words
+When:     2026-12-22 01:09 to 01:29
+What:     2,400 steps x 32 questions, lr 3e-4, then nine change tests on 500 test questions for three models.
+Code:     scripts\train_reasoning_sft_v2.py, scripts\prove_changes.py (started by runs\reasoning_v6\sft_same_time.ps1)
+Data:     output\reasoning_v6_short
+From:     checkpoints\reasoning_sft_fair\step_6000.pt
+Result:   Test questions right: SFT 79.6%, GRPO 91.8%, extra SFT 99.4%. All five must-move tests passed: 20.8%, 43.2%, 61.4%.
+Because:  SFT is shown the correct steps; GRPO only hears right or wrong.
+Files:    runs\reasoning_v6\sft_same_time.log; changes_1.json; checkpoints\reasoning_sft_v6_same_time\

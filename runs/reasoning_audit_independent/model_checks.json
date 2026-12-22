@@ -1,0 +1,462 @@
+{
+ "note": "fresh test slices (index 2000+), my own decoder and scorer",
+ "models": {
+  "SFT fair (step_6000)": {
+   "checkpoint": "/home/user/audit/proj/checkpoints/reasoning_sft_fair/step_6000.pt",
+   "step": 6000,
+   "sets": {
+    "v6_short test (fresh slice)": {
+     "n": 300,
+     "answer_right": 0.7767,
+     "every_step_right": 0.76,
+     "answer_equals_sum_of_its_own_steps": 0.9967,
+     "right_answer_but_some_step_wrong": 5,
+     "no_answer_written": 0,
+     "by_true_answer": {
+      "answer 0": "0.934 of 76",
+      "answer 1": "0.731 of 78",
+      "answer 2": "0.759 of 29",
+      "answer 2 (a line has 2+)": "0.564 of 39",
+      "answer 3": "0.955 of 44",
+      "answer 3 (a line has 2+)": "0.559 of 34"
+     }
+    },
+    "fair test (fresh slice)": {
+     "n": 300,
+     "answer_right": 0.9267,
+     "every_step_right": 0.9167,
+     "answer_equals_sum_of_its_own_steps": 1.0,
+     "right_answer_but_some_step_wrong": 3,
+     "no_answer_written": 0,
+     "by_true_answer": {
+      "answer 0": "0.986 of 73",
+      "answer 1": "0.892 of 83",
+      "answer 2": "0.902 of 61",
+      "answer 2 (a line has 2+)": "0.818 of 11",
+      "answer 3": "0.964 of 55",
+      "answer 3 (a line has 2+)": "0.882 of 17"
+     }
+    },
+    "new words test (fresh slice)": {
+     "n": 300,
+     "answer_right": 0.2433,
+     "every_step_right": 0.2167,
+     "answer_equals_sum_of_its_own_steps": 1.0,
+     "right_answer_but_some_step_wrong": 8,
+     "no_answer_written": 0,
+     "by_true_answer": {
+      "answer 0": "0.929 of 70",
+      "answer 1": "0.068 of 73",
+      "answer 2": "0.039 of 76",
+      "answer 2 (a line has 2+)": "0.000 of 2",
+      "answer 3": "0.000 of 66",
+      "answer 3 (a line has 2+)": "0.000 of 13"
+     }
+    },
+    "long 6-8 lines, answers 0-5 (never trained)": {
+     "n": 150,
+     "answer_right": 0.52,
+     "every_step_right": 0.0,
+     "answer_equals_sum_of_its_own_steps": 1.0,
+     "right_answer_but_some_step_wrong": 78,
+     "no_answer_written": 0,
+     "by_true_answer": {
+      "answer 0": "0.966 of 29",
+      "answer 1": "0.522 of 23",
+      "answer 2": "0.682 of 22",
+      "answer 2 (a line has 2+)": "1.000 of 1",
+      "answer 3": "0.700 of 30",
+      "answer 3 (a line has 2+)": "1.000 of 1",
+      "answer 4": "0.000 of 16",
+      "answer 4 (a line has 2+)": "0.000 of 4",
+      "answer 5": "0.000 of 19",
+      "answer 5 (a line has 2+)": "0.000 of 5"
+     }
+    }
+   },
+   "nocache_equals_batched": "12 of 12",
+   "break_it": {
+    "move: 4 copies (more than ever trained)": {
+     "n": 300,
+     "new_answer_right": 0.0,
+     "both_right": 0.0
+    },
+    "move: 5 copies (more than ever trained)": {
+     "n": 300,
+     "new_answer_right": 0.0,
+     "both_right": 0.0
+    },
+    "move: every copy removed -> 0": {
+     "n": 224,
+     "new_answer_right": 0.942,
+     "both_right": 0.7009
+    },
+    "stay: all copies moved into one line": {
+     "n": 224,
+     "new_answer_right": 0.3214,
+     "both_right": 0.2768
+    },
+    "stay: one copy in CAPITALS": {
+     "n": 224,
+     "new_answer_right": 0.0491,
+     "both_right": 0.0357
+    },
+    "stay: plural/longer word added (e.g. 'dogs' for 'dog')": {
+     "n": 300,
+     "new_answer_right": 0.5833,
+     "both_right": 0.56
+    },
+    "stay: word renamed to a made-up word": {
+     "n": 224,
+     "new_answer_right": 0.0357,
+     "both_right": 0.0268
+    }
+   },
+   "break_it_failure_examples": {
+    "stay: one copy in CAPITALS": {
+     "prompt": "1. \"Look Mommy, what IS that?\" said Lucy.\n2. \"That is a pond, Lucy,\" said Mommy.\n3. Suddenly, a big fish jumped out of the pond and started to move backwards!\n4. \"Mommy, the fish is going backwards!\" said Lucy.\nQuestion: How many times does the word \"is\" appear?\n",
+     "model": "<think> line 1 has 0, total 0. line 2 has 1, total 1. line 3 has 0, total 1. line 4 has 1, total 2. </think> Answer: 2",
+     "truth": 3
+    },
+    "stay: word renamed to a made-up word": {
+     "prompt": "1. \"Look Mommy, what mimsy that?\" said Lucy.\n2. \"That mimsy a pond, Lucy,\" said Mommy.\n3. Suddenly, a big fish jumped out of the pond and started to move backwards!\n4. \"Mommy, the fish mimsy going backwards!\" said Lucy.\nQuestion: How many times does the word \"mimsy\" appear?\n",
+     "model": "<think> line 1 has 0, total 0. line 2 has 0, total 0. line 3 has 0, total 0. line 4 has 0, total 0. </think> Answer: 0",
+     "truth": 3
+    },
+    "stay: all copies moved into one line": {
+     "prompt": "1. \"Look Mommy, what that?\" is is is said Lucy.\n2. \"That a pond, Lucy,\" said Mommy.\n3. Suddenly, a big fish jumped out of the pond and started to move backwards!\n4. \"Mommy, the fish going backwards!\" said Lucy.\nQuestion: How many times does the word \"is\" appear?\n",
+     "model": "<think> line 1 has 1, total 1. line 2 has 0, total 1. line 3 has 1, total 2. line 4 has 0, total 2. </think> Answer: 2",
+     "truth": 3
+    },
+    "move: 4 copies (more than ever trained)": {
+     "prompt": "1. \"Look Mommy, what is that?\" said Lucy.\n2. \"That is a pond, Lucy,\" said Mommy.\n3. Suddenly, a big fish jumped out of the pond and started to move backwards!\n4. \"Mommy, the fish is going backwards!\" said is Lucy.\nQuestion: How many times does the word \"is\" appear?\n",
+     "model": "<think> line 1 has 1, total 1. line 2 has 1, total 2. line 3 has 1, total 3. line 4 has 0, total 3. </think> Answer: 3",
+     "truth": 4
+    },
+    "move: 5 copies (more than ever trained)": {
+     "prompt": "1. \"Look Mommy, what is that?\" said Lucy.\n2. \"That is is a pond, Lucy,\" said Mommy.\n3. Suddenly, a big fish jumped out of the pond and started to move backwards!\n4. \"Mommy, the fish is going backwards!\" said is Lucy.\nQuestion: How many times does the word \"is\" appear?\n",
+     "model": "<think> line 1 has 1, total 1. line 2 has 1, total 2. line 3 has 1, total 3. line 4 has 0, total 3. </think> Answer: 3",
+     "truth": 5
+    },
+    "stay: plural/longer word added (e.g. 'dogs' for 'dog')": {
+     "prompt": "1. He was wearing a fancy suit and shining shoes.\n2. He smiled at Jill, handed her the tray and said, \"These are for you!\".\n3. Jill happily thanked her uncle then immediately began to eat the food.\n4. She enjoyed every bite.\n5. When she had finished, ares she looked up and stared at her uncle.\nQuestion: How many times does the word \"are\" appear?\n",
+     "model": "<think> line 1 has 0, total 0. line 2 has 1, total 1. line 3 has 0, total 1. line 4 has 0, total 1. line 5 has 1, total 2. </think> Answer: 2",
+     "truth": 1
+    },
+    "move: every copy removed -> 0": {
+     "prompt": "1. Once upon a time, was a little boy named Timmy.\n2. Timmy loved to play with bubbles.\n3. He would blow and blow until he had a big, round bubble.\nQuestion: How many times does the word \"there\" appear?\n",
+     "model": "<think> line 1 has 1, total 1. line 2 has 1, total 2. line 3 has 0, total 2. </think> Answer: 2",
+     "truth": 0
+    }
+   },
+   "forced_wrong_step": {
+    "ignores it (true answer)": 72,
+    "follows the forced step (truth + 1)": 138,
+    "something else": 14
+   }
+  },
+  "SFT v6 same time": {
+   "checkpoint": "/home/user/audit/proj/checkpoints/reasoning_sft_v6_same_time/best_model.pt",
+   "step": 2400,
+   "sets": {
+    "v6_short test (fresh slice)": {
+     "n": 300,
+     "answer_right": 0.9767,
+     "every_step_right": 0.97,
+     "answer_equals_sum_of_its_own_steps": 1.0,
+     "right_answer_but_some_step_wrong": 2,
+     "no_answer_written": 0,
+     "by_true_answer": {
+      "answer 0": "0.987 of 76",
+      "answer 1": "0.987 of 78",
+      "answer 2": "1.000 of 29",
+      "answer 2 (a line has 2+)": "0.897 of 39",
+      "answer 3": "1.000 of 44",
+      "answer 3 (a line has 2+)": "0.971 of 34"
+     }
+    },
+    "fair test (fresh slice)": {
+     "n": 300,
+     "answer_right": 0.8067,
+     "every_step_right": 0.8067,
+     "answer_equals_sum_of_its_own_steps": 1.0,
+     "right_answer_but_some_step_wrong": 0,
+     "no_answer_written": 0,
+     "by_true_answer": {
+      "answer 0": "1.000 of 73",
+      "answer 1": "0.723 of 83",
+      "answer 2": "0.738 of 61",
+      "answer 2 (a line has 2+)": "1.000 of 11",
+      "answer 3": "0.691 of 55",
+      "answer 3 (a line has 2+)": "0.882 of 17"
+     }
+    },
+    "new words test (fresh slice)": {
+     "n": 300,
+     "answer_right": 0.23,
+     "every_step_right": 0.2267,
+     "answer_equals_sum_of_its_own_steps": 1.0,
+     "right_answer_but_some_step_wrong": 1,
+     "no_answer_written": 0,
+     "by_true_answer": {
+      "answer 0": "0.914 of 70",
+      "answer 1": "0.041 of 73",
+      "answer 2": "0.013 of 76",
+      "answer 2 (a line has 2+)": "0.000 of 2",
+      "answer 3": "0.015 of 66",
+      "answer 3 (a line has 2+)": "0.000 of 13"
+     }
+    },
+    "long 6-8 lines, answers 0-5 (never trained)": {
+     "n": 150,
+     "answer_right": 0.42,
+     "every_step_right": 0.0,
+     "answer_equals_sum_of_its_own_steps": 1.0,
+     "right_answer_but_some_step_wrong": 63,
+     "no_answer_written": 0,
+     "by_true_answer": {
+      "answer 0": "0.966 of 29",
+      "answer 1": "0.478 of 23",
+      "answer 2": "0.545 of 22",
+      "answer 2 (a line has 2+)": "1.000 of 1",
+      "answer 3": "0.333 of 30",
+      "answer 3 (a line has 2+)": "1.000 of 1",
+      "answer 4": "0.000 of 16",
+      "answer 4 (a line has 2+)": "0.000 of 4",
+      "answer 5": "0.000 of 19",
+      "answer 5 (a line has 2+)": "0.000 of 5"
+     }
+    }
+   },
+   "nocache_equals_batched": "12 of 12",
+   "break_it": {
+    "move: 4 copies (more than ever trained)": {
+     "n": 300,
+     "new_answer_right": 0.0,
+     "both_right": 0.0
+    },
+    "move: 5 copies (more than ever trained)": {
+     "n": 300,
+     "new_answer_right": 0.0,
+     "both_right": 0.0
+    },
+    "move: every copy removed -> 0": {
+     "n": 224,
+     "new_answer_right": 1.0,
+     "both_right": 0.9732
+    },
+    "stay: all copies moved into one line": {
+     "n": 224,
+     "new_answer_right": 0.4777,
+     "both_right": 0.4643
+    },
+    "stay: one copy in CAPITALS": {
+     "n": 224,
+     "new_answer_right": 0.0357,
+     "both_right": 0.0357
+    },
+    "stay: plural/longer word added (e.g. 'dogs' for 'dog')": {
+     "n": 300,
+     "new_answer_right": 0.6433,
+     "both_right": 0.6333
+    },
+    "stay: word renamed to a made-up word": {
+     "n": 224,
+     "new_answer_right": 0.0446,
+     "both_right": 0.0446
+    }
+   },
+   "break_it_failure_examples": {
+    "stay: one copy in CAPITALS": {
+     "prompt": "1. \"Look Mommy, what IS that?\" said Lucy.\n2. \"That is a pond, Lucy,\" said Mommy.\n3. Suddenly, a big fish jumped out of the pond and started to move backwards!\n4. \"Mommy, the fish is going backwards!\" said Lucy.\nQuestion: How many times does the word \"is\" appear?\n",
+     "model": "<think> line 1 has 0, total 0. line 2 has 1, total 1. line 3 has 0, total 1. line 4 has 1, total 2. </think> Answer: 2",
+     "truth": 3
+    },
+    "stay: word renamed to a made-up word": {
+     "prompt": "1. \"Look Mommy, what mimsy that?\" said Lucy.\n2. \"That mimsy a pond, Lucy,\" said Mommy.\n3. Suddenly, a big fish jumped out of the pond and started to move backwards!\n4. \"Mommy, the fish mimsy going backwards!\" said Lucy.\nQuestion: How many times does the word \"mimsy\" appear?\n",
+     "model": "<think> line 1 has 0, total 0. line 2 has 0, total 0. line 3 has 0, total 0. line 4 has 0, total 0. </think> Answer: 0",
+     "truth": 3
+    },
+    "stay: all copies moved into one line": {
+     "prompt": "1. \"Look Mommy, what that?\" is is is said Lucy.\n2. \"That a pond, Lucy,\" said Mommy.\n3. Suddenly, a big fish jumped out of the pond and started to move backwards!\n4. \"Mommy, the fish going backwards!\" said Lucy.\nQuestion: How many times does the word \"is\" appear?\n",
+     "model": "<think> line 1 has 2, total 2. line 2 has 0, total 2. line 3 has 0, total 2. line 4 has 0, total 2. </think> Answer: 2",
+     "truth": 3
+    },
+    "move: 4 copies (more than ever trained)": {
+     "prompt": "1. \"Look Mommy, what is that?\" said Lucy.\n2. \"That is a pond, Lucy,\" said Mommy.\n3. Suddenly, a big fish jumped out of the pond and started to move backwards!\n4. \"Mommy, the fish is going backwards!\" said is Lucy.\nQuestion: How many times does the word \"is\" appear?\n",
+     "model": "<think> line 1 has 1, total 1. line 2 has 1, total 2. line 3 has 0, total 2. line 4 has 1, total 3. </think> Answer: 3",
+     "truth": 4
+    },
+    "move: 5 copies (more than ever trained)": {
+     "prompt": "1. \"Look Mommy, what is that?\" said Lucy.\n2. \"That is is a pond, Lucy,\" said Mommy.\n3. Suddenly, a big fish jumped out of the pond and started to move backwards!\n4. \"Mommy, the fish is going backwards!\" said is Lucy.\nQuestion: How many times does the word \"is\" appear?\n",
+     "model": "<think> line 1 has 1, total 1. line 2 has 1, total 2. line 3 has 0, total 2. line 4 has 1, total 3. </think> Answer: 3",
+     "truth": 5
+    },
+    "stay: plural/longer word added (e.g. 'dogs' for 'dog')": {
+     "prompt": "1. He was wearing a fancy suit and shining shoes.\n2. He smiled at Jill, handed her the tray and said, \"These are for you!\".\n3. Jill happily thanked her uncle then immediately began to eat the food.\n4. She enjoyed every bite.\n5. When she had finished, ares she looked up and stared at her uncle.\nQuestion: How many times does the word \"are\" appear?\n",
+     "model": "<think> line 1 has 0, total 0. line 2 has 1, total 1. line 3 has 0, total 1. line 4 has 0, total 1. line 5 has 1, total 2. </think> Answer: 2",
+     "truth": 1
+    }
+   },
+   "forced_wrong_step": {
+    "ignores it (true answer)": 75,
+    "follows the forced step (truth + 1)": 146,
+    "something else": 3
+   }
+  },
+  "GRPO v6": {
+   "checkpoint": "/home/user/audit/proj/checkpoints/reasoning_rl_v6_short1/best_model.pt",
+   "step": 200,
+   "sets": {
+    "v6_short test (fresh slice)": {
+     "n": 300,
+     "answer_right": 0.9167,
+     "every_step_right": 0.91,
+     "answer_equals_sum_of_its_own_steps": 1.0,
+     "right_answer_but_some_step_wrong": 2,
+     "no_answer_written": 0,
+     "by_true_answer": {
+      "answer 0": "0.974 of 76",
+      "answer 1": "0.949 of 78",
+      "answer 2": "0.966 of 29",
+      "answer 2 (a line has 2+)": "0.769 of 39",
+      "answer 3": "0.977 of 44",
+      "answer 3 (a line has 2+)": "0.765 of 34"
+     }
+    },
+    "fair test (fresh slice)": {
+     "n": 300,
+     "answer_right": 0.9767,
+     "every_step_right": 0.97,
+     "answer_equals_sum_of_its_own_steps": 0.9933,
+     "right_answer_but_some_step_wrong": 2,
+     "no_answer_written": 0,
+     "by_true_answer": {
+      "answer 0": "0.986 of 73",
+      "answer 1": "0.952 of 83",
+      "answer 2": "0.984 of 61",
+      "answer 2 (a line has 2+)": "1.000 of 11",
+      "answer 3": "0.982 of 55",
+      "answer 3 (a line has 2+)": "1.000 of 17"
+     }
+    },
+    "new words test (fresh slice)": {
+     "n": 300,
+     "answer_right": 0.2467,
+     "every_step_right": 0.2267,
+     "answer_equals_sum_of_its_own_steps": 1.0,
+     "right_answer_but_some_step_wrong": 6,
+     "no_answer_written": 0,
+     "by_true_answer": {
+      "answer 0": "0.957 of 70",
+      "answer 1": "0.055 of 73",
+      "answer 2": "0.039 of 76",
+      "answer 2 (a line has 2+)": "0.000 of 2",
+      "answer 3": "0.000 of 66",
+      "answer 3 (a line has 2+)": "0.000 of 13"
+     }
+    },
+    "long 6-8 lines, answers 0-5 (never trained)": {
+     "n": 150,
+     "answer_right": 0.5333,
+     "every_step_right": 0.0,
+     "answer_equals_sum_of_its_own_steps": 0.9867,
+     "right_answer_but_some_step_wrong": 80,
+     "no_answer_written": 0,
+     "by_true_answer": {
+      "answer 0": "1.000 of 29",
+      "answer 1": "0.565 of 23",
+      "answer 2": "0.636 of 22",
+      "answer 2 (a line has 2+)": "1.000 of 1",
+      "answer 3": "0.733 of 30",
+      "answer 3 (a line has 2+)": "1.000 of 1",
+      "answer 4": "0.000 of 16",
+      "answer 4 (a line has 2+)": "0.000 of 4",
+      "answer 5": "0.000 of 19",
+      "answer 5 (a line has 2+)": "0.000 of 5"
+     }
+    }
+   },
+   "nocache_equals_batched": "12 of 12",
+   "break_it": {
+    "move: 4 copies (more than ever trained)": {
+     "n": 300,
+     "new_answer_right": 0.0,
+     "both_right": 0.0
+    },
+    "move: 5 copies (more than ever trained)": {
+     "n": 300,
+     "new_answer_right": 0.0,
+     "both_right": 0.0
+    },
+    "move: every copy removed -> 0": {
+     "n": 224,
+     "new_answer_right": 0.9688,
+     "both_right": 0.8661
+    },
+    "stay: all copies moved into one line": {
+     "n": 224,
+     "new_answer_right": 0.4107,
+     "both_right": 0.3973
+    },
+    "stay: one copy in CAPITALS": {
+     "n": 224,
+     "new_answer_right": 0.0491,
+     "both_right": 0.0491
+    },
+    "stay: plural/longer word added (e.g. 'dogs' for 'dog')": {
+     "n": 300,
+     "new_answer_right": 0.62,
+     "both_right": 0.6033
+    },
+    "stay: word renamed to a made-up word": {
+     "n": 224,
+     "new_answer_right": 0.0268,
+     "both_right": 0.0268
+    }
+   },
+   "break_it_failure_examples": {
+    "stay: one copy in CAPITALS": {
+     "prompt": "1. \"Look Mommy, what IS that?\" said Lucy.\n2. \"That is a pond, Lucy,\" said Mommy.\n3. Suddenly, a big fish jumped out of the pond and started to move backwards!\n4. \"Mommy, the fish is going backwards!\" said Lucy.\nQuestion: How many times does the word \"is\" appear?\n",
+     "model": "<think> line 1 has 0, total 0. line 2 has 1, total 1. line 3 has 0, total 1. line 4 has 1, total 2. </think> Answer: 2",
+     "truth": 3
+    },
+    "stay: word renamed to a made-up word": {
+     "prompt": "1. \"Look Mommy, what mimsy that?\" said Lucy.\n2. \"That mimsy a pond, Lucy,\" said Mommy.\n3. Suddenly, a big fish jumped out of the pond and started to move backwards!\n4. \"Mommy, the fish mimsy going backwards!\" said Lucy.\nQuestion: How many times does the word \"mimsy\" appear?\n",
+     "model": "<think> line 1 has 0, total 0. line 2 has 0, total 0. line 3 has 0, total 0. line 4 has 0, total 0. </think> Answer: 0",
+     "truth": 3
+    },
+    "stay: all copies moved into one line": {
+     "prompt": "1. \"Look Mommy, what that?\" is is is said Lucy.\n2. \"That a pond, Lucy,\" said Mommy.\n3. Suddenly, a big fish jumped out of the pond and started to move backwards!\n4. \"Mommy, the fish going backwards!\" said Lucy.\nQuestion: How many times does the word \"is\" appear?\n",
+     "model": "<think> line 1 has 2, total 2. line 2 has 0, total 2. line 3 has 0, total 2. line 4 has 0, total 2. </think> Answer: 2",
+     "truth": 3
+    },
+    "move: 4 copies (more than ever trained)": {
+     "prompt": "1. \"Look Mommy, what is that?\" said Lucy.\n2. \"That is a pond, Lucy,\" said Mommy.\n3. Suddenly, a big fish jumped out of the pond and started to move backwards!\n4. \"Mommy, the fish is going backwards!\" said is Lucy.\nQuestion: How many times does the word \"is\" appear?\n",
+     "model": "<think> line 1 has 1, total 1. line 2 has 1, total 2. line 3 has 0, total 2. line 4 has 1, total 3. </think> Answer: 3",
+     "truth": 4
+    },
+    "move: 5 copies (more than ever trained)": {
+     "prompt": "1. \"Look Mommy, what is that?\" said Lucy.\n2. \"That is is a pond, Lucy,\" said Mommy.\n3. Suddenly, a big fish jumped out of the pond and started to move backwards!\n4. \"Mommy, the fish is going backwards!\" said is Lucy.\nQuestion: How many times does the word \"is\" appear?\n",
+     "model": "<think> line 1 has 1, total 1. line 2 has 1, total 2. line 3 has 0, total 2. line 4 has 1, total 3. </think> Answer: 3",
+     "truth": 5
+    },
+    "stay: plural/longer word added (e.g. 'dogs' for 'dog')": {
+     "prompt": "1. He was wearing a fancy suit and shining shoes.\n2. He smiled at Jill, handed her the tray and said, \"These are for you!\".\n3. Jill happily thanked her uncle then immediately began to eat the food.\n4. She enjoyed every bite.\n5. When she had finished, ares she looked up and stared at her uncle.\nQuestion: How many times does the word \"are\" appear?\n",
+     "model": "<think> line 1 has 0, total 0. line 2 has 1, total 1. line 3 has 0, total 1. line 4 has 0, total 1. line 5 has 1, total 2. </think> Answer: 2",
+     "truth": 1
+    },
+    "move: every copy removed -> 0": {
+     "prompt": "1. Once upon a time, was a little boy named Timmy.\n2. Timmy loved to play with bubbles.\n3. He would blow and blow until he had a big, round bubble.\nQuestion: How many times does the word \"there\" appear?\n",
+     "model": "<think> line 1 has 1, total 1. line 2 has 0, total 1. line 3 has 0, total 1. </think> Answer: 1",
+     "truth": 0
+    }
+   },
+   "forced_wrong_step": {
+    "ignores it (true answer)": 71,
+    "follows the forced step (truth + 1)": 143,
+    "something else": 10
+   }
+  }
+ }
+}

@@ -1,0 +1,176 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>MoE plan: learned-router experts + routing analysis</title>
+<style>
+:root{color-scheme:dark;--bg:#16181c;--fg:#e6e6e3;--muted:#a0a4ab;--line:#2f333a;--card:#1d2026;--acc:#58a6ff;--ok:#3fb950;--bad:#f85149;--warn:#d29922}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15.5px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1060px;margin:0 auto;padding:34px 22px 80px}h1{font-size:27px;margin:0 0 4px}h2{font-size:20px;margin:36px 0 10px}h3{font-size:16px;margin:14px 0 6px}
+.sub{color:var(--muted);margin:0 0 16px}code{font:13px ui-monospace,Consolas,monospace;color:#c9d1d9}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+.tile{background:var(--card);border:1px solid var(--line);border-top:5px solid var(--c);border-radius:10px;padding:10px 14px}
+.tile h3{margin:0 0 4px}.tile p{margin:4px 0;font-size:14px;color:var(--muted)}
+.pick{outline:2px solid var(--ok)}
+table{border-collapse:collapse;width:100%;background:var(--card);font-size:14px;margin:6px 0}
+th,td{border-bottom:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}th{color:var(--muted);font-weight:600}
+pre{white-space:pre-wrap;font:12.5px ui-monospace,Consolas,monospace;background:#0f1115;padding:10px;border-radius:8px;margin:6px 0}
+details{background:var(--card);border:1px solid var(--line);border-radius:10px;margin:8px 0;padding:8px 14px}summary{cursor:pointer;font-weight:600}
+.step{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--c);border-radius:10px;padding:8px 14px;margin:8px 0}
+.step b{color:var(--c)}
+.guess{color:var(--warn);font-weight:600}
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}
+.box{background:#0f1115;border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:13.5px}
+.arrow{color:var(--muted)}
+.tok{display:inline-block;padding:1px 4px;margin:1px;border-radius:4px;font:12.5px ui-monospace,Consolas,monospace;color:#fff}
+.e0{background:#57606a}.e1{background:#1f6feb}.e2{background:#238636}.e3{background:#9e6a03}.e4{background:#8957e5}.e5{background:#bf3989}.e6{background:#0e7490}.e7{background:#b62324}.e8{background:#6e7781}
+.hm td{text-align:center;font:12.5px ui-monospace,Consolas,monospace}
+footer{margin-top:36px;padding-top:14px;border-top:1px solid var(--line);color:var(--muted);font-size:14px}
+</style></head><body><main>
+
+<h1>MoE plan: learned-router experts + routing analysis</h1>
+<p class="sub">2026-12-22. Plan only: nothing built, nothing trained, no old file changed. Code and runs will go in the backup folder
+<code>lab3-mmoza_backup_completed_optionals</code>. Chosen by Maharshi: a <b>normal MoE</b>. The router learns by itself which expert gets each token;
+nobody assigns tasks to experts. Numbers marked <span class="guess">guess</span> are not measured.</p>
+
+<h2>Review (2026-12-22): changes so the goal is reasoning, not just "an MoE that runs"</h2>
+<div class="step" style="--c:#f85149"><b>1. Reasoning stays on the dense model first.</b> MoE does not add reasoning by itself: per token it has the same 12.6M as dense. Reasoning comes from the data, the written steps and the audits.
+So the dense track continues (counting run, then plan v3 tasks + multiply). MoE runs <b>after</b> it, as a second branch on the <b>same data</b>. MoE never blocks reasoning.</div>
+<div class="step" style="--c:#d29922"><b>2. Pass/fail written down before training</b>, judged on held-out tests, not on routing:
+each task dev ≥ 95% with every step right; every held-out test (new words, new names, unseen number pairs) clearly above the dumb rules; right-answer-wrong-step reported apart.
+MoE is only kept if it matches or beats dense on these at <b>equal GPU time</b>. Routing pictures are the second question.</div>
+<div class="step" style="--c:#58a6ff"><b>3. Speed fix before the long run.</b> The current code loops over the experts one by one (9 experts × 6 layers). First the 5-minute timing test.
+If MoE is over 2× slower than dense, change the code to group tokens by expert (sort once, one matmul per expert). Same maths, faster.</div>
+<div class="step" style="--c:#3fb950"><b>4. Start small.</b> First MoE round = stage 1 + count/where/who/word math + multiply up to 2×2 (about 16-21 h, <span class="guess">guess</span>). 3×3 only if dense passes 2×2 and MoE is not behind.</div>
+<div class="step" style="--c:#8957e5"><b>5. Memory.</b> Mixed 3-task prompts reach about 500 tokens. On 4 GB with 9 experts, use batch 8 × accumulation 3 (same 24 per update) from the start.</div>
+<div class="step" style="--c:#57606a"><b>6. Kept from before:</b> loss only on think steps + answer in fine-tuning; GRPO only if it beats plain SFT for the same time (it gave no gain on counting before); RAG later, on the model that passes.</div>
+
+<h2>0. What "normal MoE" means here</h2>
+<div class="flow">
+<span class="box">token vector (384)</span><span class="arrow">→</span>
+<span class="box">router: 384 → one score per expert</span><span class="arrow">→</span>
+<span class="box">pick top-2 experts</span><span class="arrow">→</span>
+<span class="box">run only those 2 (+ shared expert)</span><span class="arrow">→</span>
+<span class="box">weighted sum → back to 384</span></div>
+<p class="sub">The router decides <b>per token, per layer</b>, not per task. The model never sees a task label. So one expert can end up handling digits from multiplication
+<i>and</i> numbers in word math. Which expert does what is something we <b>measure</b> afterwards (sections 2 and 3). We don't decide it.</p>
+
+<h2>1. Expert setup: 3 options (same 384 wide, 6 layers, GQA, RoPE, RMSNorm)</h2>
+<div class="grid">
+<div class="tile" style="--c:#58a6ff"><h3>A. Basic MoE (already in code)</h3>
+<p><code>ffn_type: moe</code>, 4 experts, top-2, each expert 384→1024→384.</p>
+<p>24.4M total, 15.0M used per token.</p>
+<p>+ simplest. − only 4 experts: little room to specialise; no shared expert, so every expert must also learn plain English.</p></div>
+<div class="tile pick" style="--c:#3fb950"><h3>B. Shared + 8 routed (PICK)</h3>
+<p><code>ffn_type: moe_ds</code>, 1 shared expert + 8 routed, top-2, each expert 384→512→384.</p>
+<p>26.8M total, <b>12.6M used per token</b>: the same as the dense model, so the comparison is fair.</p>
+<p>+ the shared expert takes the common English, so the 8 routed ones are free to specialise. + balanced by a bias, not an extra loss.</p></div>
+<div class="tile" style="--c:#d29922"><h3>C. 8 big experts, top-1 (Switch)</h3>
+<p><code>ffn_type: moe</code>, 8 experts, top-1, each 384→1024→384.</p>
+<p>43.3M total, 10.0M used per token.</p>
+<p>− biggest and slowest on 4 GB; top-1 routing is less stable in small models.</p></div>
+</div>
+<details><summary>Parameter arithmetic</summary>
+<pre>Shared parts: embedding 8192×384 = 3,145,728; attention per layer (GQA 6q/2kv) = 394,240; norms 768 per layer.
+One plain expert with hidden h: 384·h + h + h·384 + 384 = 769·h + 384
+A: h=1024 → 787,840 per expert. 4 experts + router (1,536) = 3,152,896 per layer.
+   6 × (3,152,896 + 394,240 + 768) + 3,146,112 = 24.4M total. Per token 2 experts → about 15.0M.
+B: h=512  → 394,112 per expert. 9 experts + router (3,072) = 3,550,080 per layer.
+   6 × (3,550,080 + 394,240 + 768) + 3,146,112 = 26.8M total. Per token 3 experts (1 shared + 2) → about 12.6M.
+C: h=1024, 8 experts → 6,302,720 + router per layer → 43.3M total, 1 expert per token → about 10.0M.</pre></details>
+<p class="sub">Pick B. Small change for the build: let experts be SwiGLU like the dense model (now they are plain 2-matrix FFNs). Otherwise "MoE vs dense" also changes the FFN type.
+MoE in all 6 layers, so we can see how routing changes with depth.</p>
+
+<h3>Data mix: 2 options</h3>
+<table><tr><th></th><th>Stage 1: base (stories)</th><th>Stage 2: task SFT</th><th>Effect on routing</th></tr>
+<tr><td>1. Stories first, tasks later</td><td>60M story tokens only</td><td>plan v3 tasks</td><td>Router settles on story text first; task tokens arrive late and squeeze into a fixed split.</td></tr>
+<tr><td><b>2. Tasks seen early (PICK)</b></td><td>60M tokens: <b>90% stories + 10% task text</b> (count, where, who, word math, multiply up to 2×2), normal next-token loss</td>
+<td>SFT mix: count 20%, where/who/word math 25%, multiply 35% (curriculum 1×1 → 3×3), mixed 1-3 task prompts 10%, <b>stories 10%</b> so English is not forgotten</td>
+<td>Router sees digits and step words while it is still learning, so a split by kind of token can form early.</td></tr></table>
+<p class="sub">Task data = the plan v3 data (<code>docs_local\11_multitask_plan\multitask_reasoning_plan_v3.html</code>) and <code>output\reasoning_v8b</code>. The 10% task text in stage 1 uses <b>training splits only</b>.
+Test and dev pairs, names and words stay out of both stages.</p>
+<p class="sub"><b>Honest expectation</b> <span class="guess">(guess)</span>: at this size, experts usually split by <b>kind of token</b> (digits, carry words like <code>w</code> <code>c</code>, story words, punctuation) more than by task.
+For example, one expert might take most digits in both multiplication and word math. That is still a real finding, and the logs below will show it either way.</p>
+
+<h2>2. Routing logs: what is recorded, when, where</h2>
+<p class="sub">Every token gets 3 labels before it goes into the model. The labels are only for the logs; the model never sees them.</p>
+<div class="grid">
+<div class="tile" style="--c:#58a6ff"><h3>Task</h3><p>story, count, where, who, wordmath, multiply, mix</p></div>
+<div class="tile" style="--c:#3fb950"><h3>Token type</h3><p>digit, word, punctuation, space/newline, step word (<code>line total row col add w c</code>), special (<code>BOS EOS &lt;think&gt; &lt;/think&gt; Answer:</code>)</p></div>
+<div class="tile" style="--c:#d29922"><h3>Part</h3><p>story/prompt text, question, think steps, answer</p></div>
+</div>
+<p class="sub">From each MoE layer, for each token: the chosen experts, their router weights, and all 8 router probabilities. These are added into count tables on the GPU (<code>bincount</code>), so it stays cheap.
+Overhead <span class="guess">under 5% (guess)</span>.</p>
+
+<table><tr><th>When</th><th>What</th><th>File (in <code>runs\moe_&lt;name&gt;\routing\</code>)</th></tr>
+<tr><td>Training, every 200 steps</td><td>per layer × expert: picks, share of picks, mean router probability, mean weight, router entropy, top-1 minus top-2 margin, expert bias (B), idle flag (share under 2%)</td><td><code>train_routing.csv</code></td></tr>
+<tr><td>Training, every 200 steps</td><td>same, split by task × token type × part</td><td><code>train_routing_by_label.csv</code></td></tr>
+<tr><td>Every validation (every 1000 steps)</td><td>full table on the dev set: layer × expert × task × token type × part, with <b>lift</b> (share for this label ÷ overall share)</td><td><code>val_routing.csv</code></td></tr>
+<tr><td>Every 500 steps</td><td>fixed <b>probe set</b>: 300 dev examples (50 per task), not used for training. Per token: top-2 experts + weights in every layer</td><td><code>probe\step_000500.json</code> …</td></tr>
+<tr><td>Every 2000 steps</td><td>router weights (6 × 384 × 8, tiny)</td><td><code>router_weights\step_002000.pt</code></td></tr>
+<tr><td>Test (once, best model)</td><td>full table on every test split, plus per-question correct/wrong, to compare routing on right vs wrong answers</td><td><code>test_routing.csv</code>, <code>test_tokens.jsonl</code></td></tr>
+<tr><td>Test (once)</td><td><b>Expert switch-off test</b>: turn off one routed expert at a time (its tokens go to the next-best expert); re-score every task</td><td><code>ablation.csv</code></td></tr>
+</table>
+<details><summary>Example rows</summary>
+<pre>train_routing.csv
+step,layer,expert,picks,share,mean_prob,mean_weight,entropy,bias,idle
+4000,3,5,182233,0.141,0.118,0.502,1.87,-0.012,0
+
+val_routing.csv
+step,layer,expert,task,token_type,part,picks,share,lift
+4000,3,5,multiply,digit,think,9120,0.402,2.85
+
+ablation.csv
+expert_off,layer,task,accuracy,accuracy_all_on,drop
+5,all,multiply,0.31,0.88,0.57</pre></details>
+
+<h2>3. Analysis page (built from the logs: <code>runs\moe_&lt;name&gt;\routing_report.html</code>)</h2>
+<div class="grid">
+<div class="tile" style="--c:#58a6ff"><h3>Expert × task heatmap</h3><p>One per layer. Cell = lift. Above 1.5 = this expert prefers this task.</p></div>
+<div class="tile" style="--c:#3fb950"><h3>Expert × token type heatmap</h3><p>One per layer. Shows whether experts split by digits / words / step words.</p></div>
+<div class="tile" style="--c:#d29922"><h3>Load over training</h3><p>Share per expert vs step, per layer; bias (B) or aux loss; idle experts marked red.</p></div>
+<div class="tile" style="--c:#db61a2"><h3>Routing change</h3><p>% of probe tokens whose top-1 expert changed since the last snapshot. Shows when routing settles.</p></div>
+<div class="tile" style="--c:#8957e5"><h3>Colored tokens</h3><p>Probe examples, each token colored by its top-1 expert; layer picker; any training step.</p></div>
+<div class="tile" style="--c:#0e7490"><h3>Switch-off table</h3><p>Task accuracy drop when each expert is off. The causal proof of what an expert does.</p></div>
+<div class="tile" style="--c:#b62324"><h3>Specialisation score</h3><p>How much knowing the expert tells you about the task (mutual information), next to the same score with <b>shuffled task labels</b> (the chance level).</p></div>
+<div class="tile" style="--c:#57606a"><h3>MoE vs dense</h3><p>Val loss vs time and vs tokens; every task's accuracy side by side.</p></div>
+</div>
+<details open><summary>What the colored-token view will look like (made-up example, layer 3)</summary>
+<p><span class="tok e2">Question</span><span class="tok e2">:</span><span class="tok e5">47</span><span class="tok e2">x</span><span class="tok e5">86</span>
+<span class="tok e0">&lt;think&gt;</span><span class="tok e3">row</span><span class="tok e5">6</span><span class="tok e3">:</span><span class="tok e5">7</span><span class="tok e3">x</span><span class="tok e5">6</span><span class="tok e3">=</span><span class="tok e5">42</span><span class="tok e6">w</span><span class="tok e5">2</span><span class="tok e6">c</span><span class="tok e5">4</span> …</p>
+<p><span class="tok e1">Tom</span><span class="tok e1">saw</span><span class="tok e1">a</span><span class="tok e4">dog</span><span class="tok e2">.</span>
+<span class="tok e3">line</span><span class="tok e5">1</span><span class="tok e3">has</span><span class="tok e5">1</span><span class="tok e2">,</span><span class="tok e3">total</span><span class="tok e5">1</span> …</p>
+<p class="sub">Colors = expert numbers. In this made-up example, digits go to expert 5 in both tasks: a split by token type, not by task.</p></details>
+<details><summary>Example heatmap (made-up numbers, layer 3, lift)</summary>
+<table class="hm"><tr><th>expert</th><th>story</th><th>count</th><th>where</th><th>who</th><th>wordmath</th><th>multiply</th></tr>
+<tr><td>1</td><td>1.9</td><td>1.1</td><td>1.2</td><td>1.3</td><td>0.6</td><td>0.2</td></tr>
+<tr><td>5</td><td>0.3</td><td>0.9</td><td>0.4</td><td>0.3</td><td>1.8</td><td>2.9</td></tr>
+<tr><td>6</td><td>0.2</td><td>0.8</td><td>0.3</td><td>0.2</td><td>0.9</td><td>2.4</td></tr></table></details>
+
+<h2>4. Checks and fair comparison</h2>
+<div class="step" style="--c:#58a6ff"><b>Dense baseline.</b> Same data, same stages, same steps, dense SwiGLU 12.6M (the <code>base_quick</code> shape). Reported at <b>equal tokens</b> and at <b>equal time</b>
+(dense is faster, so at equal time it gets more steps). MoE only "wins" if it beats dense on dev at equal time.</div>
+<div class="step" style="--c:#3fb950"><b>Leak checks</b> (reuse plan v3): no test/dev pair, name or held-out word in either stage; check script must print 0. Probe set never trained on.</div>
+<div class="step" style="--c:#d29922"><b>Shortcut checks</b> (reuse plan v3): dumb rules, break-it tests, held-out ranges.
+Plus routing-specific ones: routing by <b>position</b> and by <b>prompt length</b> (if experts split by position, it isn't about the task); shuffled-label chance for the specialisation score.</div>
+<div class="step" style="--c:#db61a2"><b>Logging checks</b> before training: picks add up to tokens × 2 × 6 layers; switching logging on/off gives the same loss (logging must not change the model); labels on 20 hand-checked examples are right.</div>
+<div class="step" style="--c:#b62324"><b>Collapse alarm:</b> any expert under 2% share for 1000 steps gets printed in the log.</div>
+<div class="step" style="--c:#8957e5"><b>Audit before training</b> (separate thread, as in plan v3): data, labels, leak and shortcut checks must say go.</div>
+
+<h2>5. Order of work and time</h2>
+<p class="sub">Dense numbers are measured: <code>base_quick</code> did 60.2M tokens in 70 min (about 14,000 tokens/s). Plan v3 dense SFT: tasks about 3 h, multiply about 5 h.
+MoE speed is a <span class="guess">guess: 2 to 3× slower</span>, because the code runs experts one by one (9 experts here).</p>
+<table><tr><th>#</th><th>Step</th><th>Time</th></tr>
+<tr><td>0</td><td>Build: SwiGLU experts, labels, routing recorder, probe set, report script, switch-off script, checks</td><td>a few hours of coding (CPU)</td></tr>
+<tr><td>1</td><td>5-minute timed MoE run on the GPU, to replace the speed guess</td><td>5 min</td></tr>
+<tr><td>2</td><td>Audit (separate thread)</td><td>—</td></tr>
+<tr><td>3</td><td>Stage 1 MoE base, 60M tokens</td><td><span class="guess">2.3 to 3.5 h</span></td></tr>
+<tr><td>4</td><td>Stage 2 SFT, tasks and mixes</td><td><span class="guess">6 to 9 h</span></td></tr>
+<tr><td>5</td><td>Stage 2 SFT, multiply 1×1 → 3×3</td><td><span class="guess">10 to 15 h</span> (up to 2×2 only: <span class="guess">1.5 to 2 h</span>)</td></tr>
+<tr><td>6</td><td>Dense baseline, steps 3-5</td><td>about 1.2 h + 8 h (from plan v3)</td></tr>
+<tr><td>7</td><td>Test + switch-off test + report</td><td><span class="guess">about 1 h</span></td></tr>
+<tr><td></td><td><b>Total GPU time</b></td><td><b><span class="guess">about 28 to 38 h (1.5 days)</span></b>. Stopping multiply at 2×2 (dense baseline then about 5 h): <b><span class="guess">about 16 to 21 h</span></b></td></tr>
+</table>
+<p class="sub">The GPU runs one job at a time, so the counting run and the multiplication data come first.</p>
+
+<footer>Files this plan relies on: <code>src\components\feedforward.py</code> (MixtureOfExperts, DeepSeekMoE),
+<code>configs\base_quick.yaml</code>, <code>output\reasoning_v8b\</code>, plan v3. Nothing here has been run.</footer>
+</main></body></html>

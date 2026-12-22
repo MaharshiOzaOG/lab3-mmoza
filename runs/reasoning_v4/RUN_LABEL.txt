@@ -1,0 +1,29 @@
+RUN LABEL: runs\reasoning_v4   (night of 2026-12-21)
+Question of this folder: does the model really count, or does it guess? And can it learn to count?
+
+learn_check.log
+  What:    checks the first SFT model (checkpoints\reasoning_quick_sft) and GRPO v3 (reasoning_quick_rl_v3_short2) on the OLD questions.
+  Why:     only 31% of the right answers had every line count right (runs\reasoning_v3\real_counting.log), so something was off.
+  Result:  one copy of the word taken out of the story: the answer goes down in only 2.6% of 456 cases.
+           Right 74% when the count is the usual one for that word, 23% when it is not.
+  Verdict: GUESSING. The model says the usual number for the asked word. The old questions allowed that
+           (a guess from the word alone, without the story, scores 69% on the old test set; the model 66%).
+  Note:    stopped by Claude halfway through the second model, to give the GPU to the fair questions.
+
+fair_data.log
+  What:    makes the FAIR questions (scripts\make_fair_questions.py -> output\reasoning_fair).
+  Why:     to close the shortcut. Every word is asked equally often with the answer 0, 1, 2 and 3.
+  Result:  95,520 train, 2,388 dev, 4,776 test questions, 199 words.
+  Verdict: GOOD DATA. Pure guessing scores 25%. "Is the word there at all" plus guessing scores 50%.
+
+learn_fair.log
+  What:    first start of the test below. It stopped at once.
+  Result:  "CHECKS FAILED": my check read the asked word from the story instead of the question in 7 of 95,520 questions.
+  Verdict: BUG IN THE CHECK, not in the data. Fixed, then started again as learn_fair_2.log.
+
+learn_fair_2.log
+  What:    more SFT from the first SFT model, now on the FAIR questions, same short steps ("line 1 has 0, total 0.").
+           6,000 steps x 32 questions. Models: checkpoints\reasoning_sft_fair
+  Why:     to see if this small model can learn to count at all before spending hours on GRPO.
+  Result:  answers right on the fair dev questions: 25.5% at the start, 91.2% after 6,000 steps.
+  Verdict: OK. The small model can learn to count. Proof tests: runs\reasoning_v5

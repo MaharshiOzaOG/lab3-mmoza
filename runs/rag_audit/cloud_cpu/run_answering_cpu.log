@@ -1,0 +1,24 @@
+Right card only, 40 test people. Score = true answer inside the model's answer.
+Q1a trained question wording             100.0%   pet 100%  animal 100%  color 100%  food 100%  town 100%  friend 100%
+Q1b same facts, other question words      76.7%   pet 98%  animal 0%  color 98%  food 68%  town 98%  friend 100%
+
+Q2 story-style passages written by hand (answer must be read, not copied from a known pattern):
+  wrong  How does Tom go to school?                 truth: bus        model: school
+  wrong  Where does Tom like to sit?                truth: window     model: the bus
+  RIGHT  What color is Mia's kite?                  truth: red        model: red
+  wrong  Who flies the kite with Mia?               truth: dad        model: red
+  wrong  What is the name of the horse?             truth: Duke       model: Time
+  wrong  How many cows does Ben's grandma have?     truth: three      model: Mixer
+  wrong  Who found Lily's hat?                      truth: Sam        model: a blue one.
+  wrong  Where did Lily lose her hat?               truth: beach      model: blue
+  RIGHT  What does Anna eat in the morning?         truth: pancakes   model: pancakes
+  wrong  Who is Jack's best friend?                 truth: Rosa       model: Emma. Emma asked, "What are you doing with Pebble Bay?"
+  wrong  What is the name of Leo's pet?             truth: Speedy     model: Lucky
+  wrong  What does Speedy like to eat?              truth: lettuce    model: carrots
+  wrong  Why did Zoe walk to the library?           truth: broken     model: the library?
+  wrong  What kind of cake did Sam and Kate bake?   truth: chocolate  model: cake
+  wrong  Who is Sam's sister?                       truth: Kate       model: Emma's mom's birthday.
+  wrong  Where did Max hide?                        truth: bed        model: the thunder?
+Q2 total: 2/16
+
+saved /home/user/audit/out/answering_rag_sft_quick.json and .txt

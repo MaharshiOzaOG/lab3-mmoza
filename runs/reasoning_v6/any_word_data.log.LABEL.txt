@@ -1,0 +1,8 @@
+Run:      reasoning_v7_any_word (5,167 different words)
+Verdict:  SHORTCUT - do not train on this: counting the odd word that repeats scores 83% on its test (audit)
+When:     2026-12-22 01:33
+What:     100,000 train, 2,000 dev, 4,000 test questions, short stories, words swapped in.
+Why:      So the model learns to count any word, not only trained ones. 224 test words are kept out.
+Code:     scripts\make_any_word_questions.py
+Evidence: runs\reasoning_v6\any_word_check.txt
+Files:    output\reasoning_v7_any_word\

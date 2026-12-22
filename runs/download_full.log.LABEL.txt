@@ -1,0 +1,13 @@
+RUN LABEL  (added 2026-12-22 by Claude. Nothing here was renamed, moved or edited; only this label file was added.)
+All runs in time order: M:\College\Study\lab3-mmoza\docs_local\08_run_labels\run_labels.html
+Times are US Eastern (laptop time).
+==================================================================================================================
+Run:      download_full (all of TinyStories)
+Verdict:  DATA - download worked
+When:     2026-12-21 12:38
+What:     Downloaded the whole TinyStories train split.
+Why:      For the bigger base_final model (never trained) and, later, the fair reasoning questions.
+Code:     scripts\download_english_dataset.py
+Result:   Saved 2,119,719 stories (about 2 GB) to output\english_data\tinystories_train_full.jsonl. The error at
+          the end is the same harmless Windows clean-up warning.
+Files:    runs\download_full.log; output\english_data\tinystories_train_full.jsonl

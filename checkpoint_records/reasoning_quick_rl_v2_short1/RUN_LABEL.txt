@@ -1,0 +1,19 @@
+RUN LABEL  (added 2026-12-22 by Claude. Nothing here was renamed, moved or edited; only this label file was added.)
+All runs in time order: M:\College\Study\lab3-mmoza\docs_local\08_run_labels\run_labels.html
+Times are US Eastern (laptop time).
+==================================================================================================================
+Run:      reasoning_quick_rl_v2_short1 (GRPO v2, first short run)
+Verdict:  BUGGY CODE - ran with the v2 reward bugs; no gain
+When:     2026-12-21 21:07 (finished; about 12 min)
+What:     GRPO v2 (final-answer + per-line step reward), 100 steps, dev check every 50.
+Code:     scripts\train_reasoning_rl_v2.py (exact copy as it ran: runs\reasoning_v2\code_snapshot_v2\)
+Data:     output\reasoning\rl_train.jsonl; dev set output\reasoning\dev.jsonl (300)
+From:     checkpoints\reasoning_quick_sft\best_model.pt (the guessing SFT model)
+Result:   Dev 65.3% -> 63.0% (step 50) -> 62.0% (step 100). Test: final model 66.2%, best-on-dev model 66.0% (SFT
+          was 66.0%).
+Because:  The v2 reward had bugs: steps matched by their order, not their line number; the whole step penalised
+          after one wrong count; NaN with one attempt per question; dividing by the spread; wrong probabilities
+          when temperature is not 1. And the start model was guessing.
+Evidence: runs\reasoning_v2\review_findings.txt;
+          M:\College\Study\lab3-mmoza\docs_local\07_mistakes\backup_project_mistakes.html (RSN-5)
+Files:    runs\reasoning_v2\short1.log; checkpoints\reasoning_quick_rl_v2_short1\

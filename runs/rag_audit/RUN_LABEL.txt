@@ -1,0 +1,35 @@
+RUN LABEL  (added 2026-12-22 by Claude. Nothing here was renamed, moved or edited; only this label file was added.)
+All runs in time order: M:\College\Study\lab3-mmoza\docs_local\08_run_labels\run_labels.html
+Times are US Eastern (laptop time).
+==================================================================================================================
+Run:      RAG shortcut audit
+Verdict:  AUDIT - proves the RAG 100% is the passage-1 shortcut
+When:     2026-12-21 23:47 (files put on the laptop; the run itself was on a cloud CPU copy)
+What:     Part A (no model): where the right card sits, a 10-line 'passage 1' rule, leaks. Part B (rag_sft_quick
+          model): the same 40 test people x 6 questions with the passages moved, removed, merged or reworded.
+Code:     runs\rag_audit\audit_rag.py (read only)
+From:     checkpoints\rag_sft_quick\best_model.pt
+Result:   Normal 100% (rule 100%). Right card last 9.2%, right card 2nd 5.0%, only a wrong card 6.2%, two cards in
+          one passage 5.4%: the model and the rule match to the decimal. Unseen answer words 65.4%, other wording
+          57.9%.
+Note:     A GPU re-run would write to runs\rag_audit\gpu\ (not run yet).
+Files:    runs\rag_audit\cloud_cpu\audit_rag_sft_quick.txt; runs\rag_audit\cloud_cpu\audit_rag_sft_quick.json;
+          runs\rag_audit\cloud_cpu\audit_rag_sft_quick_no_model.txt;
+          runs\rag_audit\cloud_cpu\audit_rag_sft_quick_no_model.json; runs\rag_audit\cloud_cpu\run_cpu.log;
+          runs\rag_audit\README.txt
+------------------------------------------------------------------------------------------------------------------
+Run:      RAG answering audit (part 2)
+Verdict:  AUDIT - with only the right passage it still can't answer simple story questions
+When:     2026-12-21 23:57 (files put on the laptop; the run itself was on a cloud CPU copy)
+What:     The right passage given alone (no wrong cards). Q1: the trained question wording vs the same facts asked
+          in other words, 40 test people. Q2: 16 short story passages written by hand, where the answer must be
+          read, not copied from a known sentence pattern.
+Code:     runs\rag_audit\audit_answering.py (read only)
+From:     checkpoints\rag_sft_quick\best_model.pt
+Result:   Q1: trained wording 100%, other question words 76.7% (asking for the pet animal in other words: 0%). Q2:
+          2 of 16 right.
+Because:  It learned to copy one sentence pattern of the made-up cards, not to answer questions from text.
+Note:     A GPU re-run would write to runs\rag_audit\gpu\ (not run yet).
+Files:    runs\rag_audit\cloud_cpu\answering_rag_sft_quick.txt;
+          runs\rag_audit\cloud_cpu\answering_rag_sft_quick.json; runs\rag_audit\cloud_cpu\run_answering_cpu.log;
+          runs\rag_audit\audit_answering.py

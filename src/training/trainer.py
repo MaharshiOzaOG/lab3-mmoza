@@ -108,7 +108,7 @@ class Trainer:
         """
         self.model.train()
         metrics_tracker = MetricsTracker()
-        pbar = tqdm(self.train_dataloader, desc=f"Epoch {self.current_epoch + 1}")
+        pbar = tqdm(self.train_dataloader, desc=f"Epoch {self.current_epoch + 1}", mininterval=30)
 
         self.optimizer.zero_grad(set_to_none=True)
         num_batches = len(self.train_dataloader)
@@ -129,7 +129,14 @@ class Trainer:
             # STUDENT TODO (conceptual, not code): be able to explain why we keep
             # an unscaled copy for metrics, then divide before backward when using
             # gradient accumulation.
-            raw_loss = loss.detach()
+            raw_loss = loss.detach()  # metrics stay pure cross-entropy
+
+            # FEATURE (MoE): add each MoE layer's load-balance loss. Other FFN types have
+            # no aux_loss, so this adds 0 and changes nothing.
+            model = self.model.module if hasattr(self.model, "module") else self.model  # unwrap DataParallel
+            aux = sum(getattr(layer.ffn, "aux_loss", 0.0) for layer in model.layers)
+            loss = loss + self.config.get("moe_aux_coef", 0.01) * aux
+
             loss = loss / self.gradient_accumulation_steps
 
             if self.use_amp:
@@ -159,6 +166,7 @@ class Trainer:
                 if self.scheduler is not None:
                     self.scheduler.step()
                 self.global_step += 1
+                self.log_and_maybe_validate(raw_loss.item())  # BACKUP ADD: loss log + mid-epoch check
 
             batch_metrics = compute_all_metrics(
                 logits.detach(),
@@ -171,6 +179,7 @@ class Trainer:
                 loss=f"{metrics_tracker.get('loss'):.4f}",
                 ppl=f"{metrics_tracker.get('perplexity'):.2f}",
                 acc=f"{metrics_tracker.get('accuracy'):.3f}",
+                refresh=False,  # BACKUP ADD: let mininterval decide when to print (keeps log files small)
             )
 
             # OPTIONAL TODO: if you enable wandb, log metrics here.
@@ -178,6 +187,35 @@ class Trainer:
                 pass
 
         return metrics_tracker.compute()
+
+    def log_and_maybe_validate(self, train_loss: float):
+        """
+        BACKUP ADD: one epoch of the big dataset takes hours, so do not wait for the end.
+        - every log_interval steps: write the train loss to train_log.csv
+        - every eval_every_steps steps: run validation, write val_log.csv, save checkpoint_latest.pt
+          and best_model.pt (if the val loss is the best so far)
+        """
+        step = self.global_step
+
+        log_interval = self.config.get("log_interval", 0)
+        if log_interval and step % log_interval == 0:
+            with open(self.checkpoint_dir / "train_log.csv", "a") as f:
+                f.write(f"{step},{train_loss:.4f}\n")
+
+        eval_every = self.config.get("eval_every_steps", 0)
+        if not eval_every or step % eval_every != 0:
+            return
+
+        val_loss = self.validate()["loss"]
+        self.model.train()  # validate() switched the model to eval mode
+        print(f"\n[step {step}] train loss {train_loss:.4f} | val loss {val_loss:.4f}", flush=True)
+        with open(self.checkpoint_dir / "val_log.csv", "a") as f:
+            f.write(f"{step},{val_loss:.4f}\n")
+
+        is_best = val_loss < self.best_val_loss
+        if is_best:
+            self.best_val_loss = val_loss
+        self.save_checkpoint(filename="checkpoint_latest.pt", is_best=is_best)
 
     def validate(self) -> dict:
         """
@@ -190,7 +228,7 @@ class Trainer:
         metrics_tracker = MetricsTracker()
 
         with torch.no_grad():
-            pbar = tqdm(self.val_dataloader, desc="Validation")
+            pbar = tqdm(self.val_dataloader, desc="Validation", mininterval=30)
 
             for input_ids, target_ids, attention_mask in pbar:
                 input_ids = input_ids.to(self.device)
@@ -207,7 +245,7 @@ class Trainer:
                     pad_token_id=self.config.get("pad_token_id", 0),
                 )
                 metrics_tracker.update(**batch_metrics)
-                pbar.set_postfix(loss=f"{metrics_tracker.get('loss'):.4f}")
+                pbar.set_postfix(loss=f"{metrics_tracker.get('loss'):.4f}", refresh=False)
 
         return metrics_tracker.compute()
 

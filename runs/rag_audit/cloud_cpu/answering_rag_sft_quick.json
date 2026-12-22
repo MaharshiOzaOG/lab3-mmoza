@@ -1,0 +1,185 @@
+{
+  "checkpoint": "checkpoints/rag_sft_quick/best_model.pt",
+  "Q1a trained question wording": {
+    "right": 1.0,
+    "by_kind": {
+      "pet": 1.0,
+      "animal": 1.0,
+      "color": 1.0,
+      "food": 1.0,
+      "town": 1.0,
+      "friend": 1.0
+    },
+    "wrong_examples": []
+  },
+  "Q1b same facts, other question words": {
+    "right": 0.767,
+    "by_kind": {
+      "pet": 0.975,
+      "animal": 0.0,
+      "color": 0.975,
+      "food": 0.675,
+      "town": 0.975,
+      "friend": 1.0
+    },
+    "wrong_examples": [
+      {
+        "question": "What animal is Nick Berry's pet?",
+        "truth": "cat",
+        "model": "Pepper"
+      },
+      {
+        "question": "What animal is Max Cole's pet?",
+        "truth": "duck",
+        "model": "Spot"
+      },
+      {
+        "question": "What animal is Mark Frost's pet?",
+        "truth": "bird",
+        "model": "Patch"
+      },
+      {
+        "question": "What animal is Sara Hart's pet?",
+        "truth": "fish",
+        "model": "Daisy"
+      },
+      {
+        "question": "What animal is Ivy Snow's pet?",
+        "truth": "mouse",
+        "model": "Biscuit"
+      },
+      {
+        "question": "What animal is Max Wood's pet?",
+        "truth": "dog",
+        "model": "Pepper"
+      },
+      {
+        "question": "What animal is Eli Ash's pet?",
+        "truth": "frog",
+        "model": "Rex"
+      },
+      {
+        "question": "What animal is Lola Gale's pet?",
+        "truth": "cat",
+        "model": "Rex"
+      }
+    ]
+  },
+  "Q2 stories": {
+    "right": "2/16",
+    "rows": [
+      {
+        "passage": "Tom is a boy who lives in a small town. Every day, Tom goes to school by bus. He likes to sit by the window.",
+        "question": "How does Tom go to school?",
+        "truth": "bus",
+        "model": "school",
+        "right": false
+      },
+      {
+        "passage": "Tom is a boy who lives in a small town. Every day, Tom goes to school by bus. He likes to sit by the window.",
+        "question": "Where does Tom like to sit?",
+        "truth": "window",
+        "model": "the bus",
+        "right": false
+      },
+      {
+        "passage": "Mia has a red kite. She flies it in the park with her dad every Sunday.",
+        "question": "What color is Mia's kite?",
+        "truth": "red",
+        "model": "red",
+        "right": true
+      },
+      {
+        "passage": "Mia has a red kite. She flies it in the park with her dad every Sunday.",
+        "question": "Who flies the kite with Mia?",
+        "truth": "dad",
+        "model": "red",
+        "right": false
+      },
+      {
+        "passage": "Ben's grandma lives on a farm. She has three cows and a big brown horse named Duke.",
+        "question": "What is the name of the horse?",
+        "truth": "Duke",
+        "model": "Time",
+        "right": false
+      },
+      {
+        "passage": "Ben's grandma lives on a farm. She has three cows and a big brown horse named Duke.",
+        "question": "How many cows does Ben's grandma have?",
+        "truth": "three",
+        "model": "Mixer",
+        "right": false
+      },
+      {
+        "passage": "Lily lost her blue hat at the beach. Her friend Sam found it under a chair.",
+        "question": "Who found Lily's hat?",
+        "truth": "Sam",
+        "model": "a blue one.",
+        "right": false
+      },
+      {
+        "passage": "Lily lost her blue hat at the beach. Her friend Sam found it under a chair.",
+        "question": "Where did Lily lose her hat?",
+        "truth": "beach",
+        "model": "blue",
+        "right": false
+      },
+      {
+        "passage": "Every morning, Anna eats pancakes with honey before school.",
+        "question": "What does Anna eat in the morning?",
+        "truth": "pancakes",
+        "model": "pancakes",
+        "right": true
+      },
+      {
+        "passage": "Jack lives in Pebble Bay with his mom. His best friend is a girl named Rosa.",
+        "question": "Who is Jack's best friend?",
+        "truth": "Rosa",
+        "model": "Emma. Emma asked, \"What are you doing with Pebble Bay?\"",
+        "right": false
+      },
+      {
+        "passage": "Leo has a pet turtle. The turtle's name is Speedy. Speedy likes to eat lettuce.",
+        "question": "What is the name of Leo's pet?",
+        "truth": "Speedy",
+        "model": "Lucky",
+        "right": false
+      },
+      {
+        "passage": "Leo has a pet turtle. The turtle's name is Speedy. Speedy likes to eat lettuce.",
+        "question": "What does Speedy like to eat?",
+        "truth": "lettuce",
+        "model": "carrots",
+        "right": false
+      },
+      {
+        "passage": "Zoe walked to the library because her bike was broken.",
+        "question": "Why did Zoe walk to the library?",
+        "truth": "broken",
+        "model": "the library?",
+        "right": false
+      },
+      {
+        "passage": "Sam and his sister Kate baked a chocolate cake for their mom's birthday.",
+        "question": "What kind of cake did Sam and Kate bake?",
+        "truth": "chocolate",
+        "model": "cake",
+        "right": false
+      },
+      {
+        "passage": "Sam and his sister Kate baked a chocolate cake for their mom's birthday.",
+        "question": "Who is Sam's sister?",
+        "truth": "Kate",
+        "model": "Emma's mom's birthday.",
+        "right": false
+      },
+      {
+        "passage": "The little dog Max was scared of the thunder, so he hid under the bed.",
+        "question": "Where did Max hide?",
+        "truth": "bed",
+        "model": "the thunder?",
+        "right": false
+      }
+    ]
+  }
+}

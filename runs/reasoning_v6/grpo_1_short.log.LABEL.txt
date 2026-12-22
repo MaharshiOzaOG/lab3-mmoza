@@ -1,0 +1,10 @@
+Run:      reasoning_rl_v6_short1 (GRPO on the simple question set)
+Verdict:  OK - GRPO improved the SFT model: 78.2% -> 90.7% on 1,000 dev questions
+When:     2026-12-22 00:52 to 01:08
+What:     200 steps x 32 questions x 4 attempts, lr 5e-5. Reward: every step and the answer right, learning at the first mistake.
+Code:     scripts\train_reasoning_rl_v4.py, started by runs\reasoning_v6\grpo_1_short.ps1
+Data:     output\reasoning_v6_short (guessing 25%, the best shortcut found 75%)
+From:     checkpoints\reasoning_sft_fair\step_6000.pt (new SFT)
+Result:   Answers right 78.2% -> 89.3% (step 100) -> 90.7% (step 200). Every step right 77.3% -> 90.5%.
+Because:  The model could already count a bit and the reward pays only for real counting.
+Files:    runs\reasoning_v6\grpo_1_short.log; checkpoints\reasoning_rl_v6_short1\

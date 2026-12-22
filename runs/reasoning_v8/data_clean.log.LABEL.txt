@@ -1,0 +1,10 @@
+Run:      reasoning_v8b (v8 after the audit)
+Verdict:  DATA - use this one: the audit said go after this fix; my check passes again
+When:     2026-12-22 (after the audit's answer at 02:13)
+What:     140,049 training, 916 dev questions, 8 kinds of tests (8,648 questions).
+Why:      6,467 training questions had stories with broken characters. Dropped here; v8 is kept as it was.
+          New test: the asked word is also hidden inside a longer word ("ada" in "abracadabra") and must not count.
+Code:     scripts\clean_v8_questions.py; check: runs\reasoning_checks\check_v8.py
+Result:   0 wrong answers, 0 kept-out words in training. On the hidden-word test, only seeing which lines have the word
+          scores 91%, so that test shows whole-word matching, not counting two in one line.
+Files:    output\reasoning_v8b\; runs\reasoning_v8\data_clean.log

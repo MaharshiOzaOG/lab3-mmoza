@@ -1,0 +1,81 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LLM study folder: start here</title>
+<style>
+:root{--bg:#fbfaf7;--fg:#1f2328;--muted:#5b616b;--line:#e3e0d8;--card:#fff;--acc:#0b5cad;--start:#0f7a43;--code:#a35a00;--plan:#6b46c1;--build:#c2410c;--ref:#0b5cad;--arch:#6b7280}
+@media all{:root{--bg:#16181c;--fg:#e6e6e3;--muted:#a0a4ab;--line:#2f333a;--card:#1d2026;--acc:#58a6ff;--start:#3fb950;--code:#e3a33b;--plan:#a78bfa;--build:#fb923c;--ref:#58a6ff;--arch:#9ca3af}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:980px;margin:0 auto;padding:40px 22px 80px}h1{font-size:30px;line-height:1.2;margin:0 0 6px}.sub{color:var(--muted);margin:0 0 24px}
+.path-strip{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 28px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:15px}
+.path-strip b{margin-right:6px}.chip{padding:3px 11px;border-radius:99px;border:1px solid var(--line);font-weight:600;font-size:14px}.arrow{color:var(--muted)}
+.quick{margin:-12px 0 28px;color:var(--muted);font-size:15px}
+.card{display:flex;gap:18px;background:var(--card);border:1px solid var(--line);border-left:6px solid var(--c);border-radius:12px;padding:18px 20px;margin:0 0 16px}
+.card.start{--c:var(--start)}.card.code{--c:var(--code)}.card.plan{--c:var(--plan)}.card.build{--c:var(--build)}.card.ref{--c:var(--ref)}.card.arch{--c:var(--arch);opacity:.9}
+.num{font:700 34px/1 ui-monospace,Consolas,monospace;color:var(--c);min-width:52px}.body{flex:1;min-width:0}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}h2{font-size:21px;margin:0}
+.badge{font-size:12px;font-weight:700;letter-spacing:.06em;color:#fff;background:var(--c);padding:2px 9px;border-radius:99px}
+.path{font:13px ui-monospace,Consolas,monospace;color:var(--muted);margin:4px 0 8px}.card p{margin:6px 0}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.btn{display:inline-block;padding:7px 13px;border:1px solid var(--line);border-radius:8px;color:var(--fg);text-decoration:none;font-size:14.5px}
+.btn:hover{border-color:var(--c)}.btn.primary{background:var(--c);border-color:var(--c);color:#fff;font-weight:600}
+h3{margin:34px 0 8px;font-size:18px}footer{margin-top:36px;padding-top:16px;border-top:1px solid var(--line);color:var(--muted);font-size:14.5px}footer a{color:var(--acc)}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;background:var(--card);border:1px solid var(--line);padding:1px 5px;border-radius:4px}
+@media(max-width:600px){.card{flex-direction:column;gap:6px}}
+</style></head><body><main>
+<h1>LLM study folder: start here</h1>
+<p class="sub">Everything made for your lab3 transformer project, sorted by purpose. Each card says what a folder is and when to use it. All pages work offline and link to each other.</p>
+<div class="path-strip"><b>Suggested path:</b><span class="chip" style="color:var(--start)">01 math</span><span class="arrow">→</span><span class="chip" style="color:var(--code)">02 code</span><span class="arrow">→</span><span class="chip" style="color:var(--plan)">03 roadmap</span><span class="arrow">→</span><span class="chip" style="color:var(--build)">04 build</span><span class="arrow">·</span><span class="chip" style="color:var(--ref)">05 reference, any time</span></div>
+<p class="quick">Just want to run something today? Go straight to <a href="05_setup_and_training_results/SETUP_GUIDE.html">05 setup guide</a>. Want to understand first? Start at 01 and keep 02 open beside your code.</p>
+<section class="card start"><div class="num">01</div><div class="body">
+<div class="top"><h2>Understand the math</h2><span class="badge">START HERE</span></div>
+<p class="path">docs_local\01_understand_math\</p>
+<p><b>What it is.</b> An interactive, visual walkthrough of a small decoder-only transformer. One tiny example flows through text to ids, vectors, position, Q/K/V, attention, the feed-forward layer, scores per word and sampling, shown as coloured number grids. Hover any output number to see which inputs made it, press play to animate, drag the sliders to change sampling.</p>
+<p><b>When to use it.</b> Open this first. Come back whenever a formula in the code looks like magic. It is the &#x27;why&#x27; behind everything else.</p>
+<div class="btns"><a class="btn primary" href="01_understand_math/1_llm_math_guide.html">Open the math guide</a><a class="btn" href="01_understand_math/1_llm_math_guide.pdf">PDF for OneNote / iPad</a></div></div></section><section class="card code"><div class="num">02</div><div class="body">
+<div class="top"><h2>Understand the code</h2><span class="badge">READ WHILE CODING</span></div>
+<p class="path">docs_local\02_understand_code\</p>
+<p><b>What it is.</b> The code highway: a road-map walk through submission/standalone_inference.py, the script that loads the tokenizer, config and checkpoint and generates text. Every call is an exit or a detour, with the real code lines, tensor shapes, the constructors and config values behind each attribute, known bugs, and the places new features plug in.</p>
+<p><b>When to use it.</b> Keep it open next to your editor when you want to know what runs, in what order, and where a size or setting comes from. Each stop links back to the matching math step in 01.</p>
+<div class="btns"><a class="btn primary" href="02_understand_code/2_code_highway.html">Open the code highway</a><a class="btn" href="02_understand_code/2_code_highway.pdf">PDF for OneNote / iPad</a><a class="btn" href="02_understand_code/raw_trace_notes/trace_startup.md">Raw notes: startup (optional)</a><a class="btn" href="02_understand_code/raw_trace_notes/trace_run.md">Raw notes: one run (optional)</a></div></div></section><section class="card plan"><div class="num">03</div><div class="body">
+<div class="top"><h2>Roadmap</h2><span class="badge">PLAN</span></div>
+<p class="path">docs_local\03_roadmap\</p>
+<p><b>What it is.</b> A transit-map style roadmap from your Shakespeare model to a rebuilt Qwen. Stations are phases: fix the baseline, retrain on Shakespeare, mixture of experts, modernise the architecture, add reasoning, add retrieval, then load open Qwen weights, chat and reason. It also covers what fits on a 4 GB RTX 3050 and what skills you gain.</p>
+<p><b>Start with the 4-block plan:</b> read the model, then SFT, RAG and GRPO, each with the same 4 steps (see it run, read it, rebuild it, prove it) using the backup project. The old full roadmap is kept for later.</p>
+<p><b>When to use it.</b> Use it to decide what to work on next and to see how the pieces fit together. Revisit it after each milestone.</p>
+<div class="btns"><a class="btn primary" href="03_roadmap/plan_4_blocks.html">Open the 4-block plan</a><a class="btn" href="03_roadmap/llm_roadmap.html">Old full roadmap</a></div></div></section><section class="card build"><div class="num">04</div><div class="body">
+<div class="top"><h2>Learn and build</h2><span class="badge">DO THE WORK</span></div>
+<p class="path">docs_local\04_learn_and_build\</p>
+<p><b>What it is.</b> A study pack with nine upgrade topics: weight init, RMSNorm, SwiGLU, RoPE, GQA, KV cache, mixture of experts, reasoning (SFT with think-tags, then GRPO) and RAG. Each topic has a picture, small worked math, links to papers and code, a skeleton tied to the exact file and lines in your repo, a hint, a full solution, and a check script that prints PASS. The same skeletons, solutions and checks are also in code/ as plain files.</p>
+<p><b>When to use it.</b> Open it when you are ready to change your model, and go in the order the page gives. Topic 1 fixes the empty weight-init function found on your laptop. Try the skeleton first, open the hint second, the solution last.</p>
+<div class="btns"><a class="btn primary" href="04_learn_and_build/study_pack.html">Open the study pack</a><a class="btn" href="04_learn_and_build/code/">Browse skeletons, solutions and checks</a></div></div></section><section class="card ref"><div class="num">05</div><div class="body">
+<div class="top"><h2>Setup and training results</h2><span class="badge">REFERENCE</span></div>
+<p class="path">docs_local\05_setup_and_training_results\</p>
+<p><b>What it is.</b> What was already run on your laptop. The setup guide has the exact commands to rebuild the environment with CUDA PyTorch, run inference on the GPU (with the config that matches the checkpoint) and run a training smoke test, plus every problem and its fix. The training output page has the real logs, loss chart, memory, timing and text samples from the two test runs.</p>
+<p><b>When to use it.</b> Use the setup guide whenever you need to repeat or repair the environment. Use the training output to compare your own runs against known-good numbers.</p>
+<div class="btns"><a class="btn primary" href="05_setup_and_training_results/SETUP_GUIDE.html">Open the setup guide</a><a class="btn" href="05_setup_and_training_results/TRAINING_OUTPUT.html">Open the training output</a><a class="btn" href="05_setup_and_training_results/raw_logs_and_data/">Raw logs and data</a></div></div></section><section class="card plan"><div class="num">06</div><div class="body">
+<div class="top"><h2>A practical tool to build</h2><span class="badge">IDEA</span></div>
+<p class="path">docs_local\06_practical_product\</p>
+<p><b>What it is.</b> What you could build after the proof of concept: "Ask my files", which answers questions from your own PDFs, notes and code. Starts with whether it is feasible on this laptop, then the datasets, training time for 1B and 2B, how to prove it works, and the limits.</p>
+<p><b>When to use it.</b> When you decide what to train after the 4-block plan.</p>
+<div class="btns"><a class="btn primary" href="06_practical_product/practical_product.html">Open the tool idea</a></div></div></section><section class="card plan" style="--c:#c0362c"><div class="num">07</div><div class="body">
+<div class="top"><h2>Mistakes in the backup project</h2><span class="badge">READ FIRST</span></div>
+<p class="path">docs_local\07_mistakes\</p>
+<p><b>What it is.</b> What went wrong in the backup project (RAG shortcut, reasoning shortcut, weak baselines, GRPO v2 bugs, overstated RESULTS.html) and why each happened, with the RAG checks.</p>
+<p><b>When to use it.</b> Before trusting any number in the backup project's RESULTS.html.</p>
+<div class="btns"><a class="btn primary" href="07_mistakes/backup_project_mistakes.html">Open the mistakes page</a></div></div></section><section class="card plan" style="--c:#0969da"><div class="num">08</div><div class="body">
+<div class="top"><h2>Every run, labeled</h2><span class="badge">RUNS</span></div>
+<p class="path">docs_local\08_run_labels\</p>
+<p><b>What it is.</b> Every run of the backup project in time order, each with a colored verdict (OK, SHORTCUT, GUESSING, BUGGY CODE, NO GAIN, CRASHED ...), what was run, the result and why. Built from the label file next to each log and checkpoint; also lists runs that have no label yet.</p>
+<p><b>When to use it.</b> Whenever you open an old log or checkpoint and want to know why it exists and whether to trust it.</p>
+<div class="btns"><a class="btn primary" href="08_run_labels/run_labels.html">Open the run list</a></div></div></section><section class="card arch"><div class="num">99</div><div class="body">
+<div class="top"><h2>Archive: math mirror</h2><span class="badge">ARCHIVE</span></div>
+<p class="path">docs_local\99_archive_math_mirror\</p>
+<p><b>What it is.</b> Earlier per-file math notes, one .md file per source file (attention, feed-forward, tokenizer, data and so on), from the math_mirror draft pull request. The page inside the latest zip is the same as 01. The first version covered inference only.</p>
+<p><b>When to use it.</b> Only if you want line-by-line notes for one source file. Otherwise ignore this folder.</p>
+<div class="btns"><a class="btn primary" href="99_archive_math_mirror/math_mirror_latest_unzipped/math_mirror/">Browse the unzipped notes</a><a class="btn" href="99_archive_math_mirror/math_mirror_latest.zip">Latest zip</a><a class="btn" href="99_archive_math_mirror/math_mirror_first_version_page_inference_only.html">First-version page (inference only)</a></div></div></section>
+<h3>Running the check scripts</h3>
+<p>From <code>M:\College\Study\lab3-mmoza</code> in PowerShell (shows how a topic's check runs; it prints PASS when your change is right):</p>
+<pre style="background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 14px;overflow-x:auto"><code>$env:PYTHONPATH = "."
+.\.venv\Scripts\python.exe docs_local\04_learn_and_build\code\checks_run_to_verify\check_01_init.py</code></pre>
+<footer>
+<p>Notes on these copies: the guide pages link to each other, so the links were changed to point at the folders above. The roadmap and study pack used to link to online versions of the two guides and each other; those links now open the local copies. <code>apply.py</code> was edited to look for its solutions in <code>solutions_peek_after_trying</code>. Nothing here is tracked by git.</p>
+<p>Online versions (sign-in needed): <a href="https://claude.ai/artifact/FrnQGD8RSqDRSTtDYr43zF">math guide</a> · <a href="https://claude.ai/artifact/MwQo2J6WFbSnanTAS8w22p">code highway</a> · <a href="https://claude.ai/artifact/U3ob9r8esJcSNBLHgCjCuC">roadmap</a> · <a href="https://claude.ai/artifact/Rc5R1iDTZKBoU14uP1GBvb">study pack</a></p>
+</footer></main></body></html>

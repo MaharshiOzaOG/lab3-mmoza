@@ -1,0 +1,147 @@
+{
+  "checkpoint": "checkpoints\\base_quick\\best_model.pt",
+  "questions": 120,
+  "retrieval_recall@3": 1.0,
+  "accuracy": {
+    "closed_book": 0.0,
+    "rag": 0.0,
+    "oracle": 0.0
+  },
+  "rag_accuracy_by_type": {
+    "pet name": 0.0,
+    "town": 0.0,
+    "food": 0.0,
+    "friend": 0.0,
+    "color": 0.0,
+    "pet animal": 0.0
+  },
+  "examples": [
+    {
+      "question": "What is the name of Sue Birch's pet?",
+      "answer": "Muffin",
+      "closed_book": "\"I'm a pet pet. I'm a pet pet.\"",
+      "rag": "\"Ting is a pet. It is a pet. It is a pet",
+      "oracle": "\"I'm a pony. I have a pony. It is a very special"
+    },
+    {
+      "question": "Where does Sara Hart live?",
+      "answer": "Button Bay",
+      "closed_book": "\"I am a little girl. I live in a big house.\"",
+      "rag": "Aly is a baby bird. Aly is a baby bird. Aly",
+      "oracle": "\"Sara, I am going to eat pizza. It is so yummy!\""
+    },
+    {
+      "question": "What does Eli Snow like to eat?",
+      "answer": "soup",
+      "closed_book": "\"I want to eat something yummy!\"",
+      "rag": "\"If you eat your food, you will have to eat it. It is",
+      "oracle": "\"I like to eat soup. It is yummy!\""
+    },
+    {
+      "question": "Where does Zoe Ash live?",
+      "answer": "Acorn Village",
+      "closed_book": "\"I live in a big house with a big garden. It's so big",
+      "rag": "\"Zero is a baby. It is a baby bird. It is a",
+      "oracle": "\"Zero is a big, red cheese. It is a very tasty cheese"
+    },
+    {
+      "question": "Where does Bob Ash live?",
+      "answer": "Maple Town",
+      "closed_book": "\"I live in a big house with a big garden. It's so big",
+      "rag": "Bob is a baby bird. Bob is a baby bird. He is a baby",
+      "oracle": "\"Bob is a baby. He is very young and he is very young."
+    },
+    {
+      "question": "What is the name of Max Cole's pet?",
+      "answer": "Spot",
+      "closed_book": "\"Max, I have a pet. It's so cute!\"",
+      "rag": "Max is a baby elephant. Max is a baby elephant. Max is a baby",
+      "oracle": "\"Max, I have a pet rabbit. It's a rabbit.\""
+    },
+    {
+      "question": "Who is Ben Lake's best friend?",
+      "answer": "Eli Fox",
+      "closed_book": "\"I'm a little boy. I'm so excited to show you something special",
+      "rag": "Woof Take, Ben. Woof Take is a baby elephant.",
+      "oracle": "\"Ben Lake, do you want to be my friend?\""
+    },
+    {
+      "question": "What is the name of Owen Wood's pet?",
+      "answer": "Muffin",
+      "closed_book": "\"I'm a pet!\"",
+      "rag": "\"Sker Tack Tack Tack Tack Tack Tack",
+      "oracle": "\"I'm a fox. I'm a fox.\""
+    },
+    {
+      "question": "What is Owen Reed's favorite color?",
+      "answer": "red",
+      "closed_book": "\"I'm going to make a special treat!\"",
+      "rag": "\"Sker, I have a surprise for you. It is a new",
+      "oracle": "\"Squirrel, can you help me find out?\""
+    },
+    {
+      "question": "What is the name of Finn Dale's pet?",
+      "answer": "Buddy",
+      "closed_book": "\"I'm going to take a bath!\"",
+      "rag": "\"Lizzy, I have a pet rabbit. It is a rabbit called T",
+      "oracle": "\"I'm a rabbit called Lucky. It's a rabbit called Lucky. It"
+    },
+    {
+      "question": "Where does Emma Fox live?",
+      "answer": "Honey Farm",
+      "closed_book": "\"I'm a fox. I'm looking for a place to belong.\"",
+      "rag": "ABT! Emma is a baby rabbit. Emma is a baby rabbit.",
+      "oracle": "\"Emma, I have a surprise for you. It is a big, white"
+    },
+    {
+      "question": "Where does Dan Hill live?",
+      "answer": "Tulip Park",
+      "closed_book": "\"I am going to visit the west!\"",
+      "rag": "Fill, Fill Till is a special kind of fruit. Fill",
+      "oracle": "\"I live in a big house with lots of other animals. I am a"
+    }
+  ],
+  "new_document_test": {
+    "questions": 240,
+    "rag_accuracy": 0.0,
+    "closed_book_accuracy": 0.0,
+    "examples": [
+      {
+        "question": "What is the name of Zara Quill's pet?",
+        "answer": "Buddy",
+        "rag": "\"Time to eat, Zu. Time to eat.\"",
+        "closed_book": "\"I'm a pet pet. I'm a pet pet.\""
+      },
+      {
+        "question": "What kind of pet does Zara Quill have?",
+        "answer": "bunny",
+        "rag": "\"Tell, Zu. Time to eat, or you will get",
+        "closed_book": "\"I'm going to take a bath!\""
+      },
+      {
+        "question": "What is Zara Quill's favorite color?",
+        "answer": "orange",
+        "rag": "\"Long is when you eat your food. It is good for you.",
+        "closed_book": "\"I'm going to make a special treat!\""
+      },
+      {
+        "question": "What does Zara Quill like to eat?",
+        "answer": "pizza",
+        "rag": "\"Squill, I have to go to the doctor. He will make",
+        "closed_book": "\"I want to eat something yummy!\""
+      },
+      {
+        "question": "Where does Zara Quill live?",
+        "answer": "Maple Town",
+        "rag": "\"Tell, I will be a real rabbit and I will be a real",
+        "closed_book": "\"I am going to visit her!\""
+      },
+      {
+        "question": "Who is Zara Quill's best friend?",
+        "answer": "Hugo Plum",
+        "rag": "\"I am a rabbit who lives in a big tree. I am a rabbit",
+        "closed_book": "\"I'm a little girl. I'm going to teach you something new.\""
+      }
+    ]
+  }
+}

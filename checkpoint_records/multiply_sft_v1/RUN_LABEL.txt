@@ -1,0 +1,4 @@
+Run:      multiply_sft_v1
+Verdict:  STOPPED - cancelled before it started. Maharshi: no training on the old model; train the new MoE model only.
+When:     cancelled 2026-12-22 09:27
+Files:    runs\multiply_v1\START.ps1 (kept, not run)

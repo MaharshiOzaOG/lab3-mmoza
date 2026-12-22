@@ -1,0 +1,20 @@
+{
+ "run1": {
+  "greedy": "Once upon a time, there was a little girl named Lily. She was a little girl named. She was a big. She was so happy.\n\n\n\n\n\n\n\n\n\n\n\n\n\n",
+  "next_token_entropy_nats": 0.45,
+  "top_prob": 0.876,
+  "emb_std": 0.998
+ },
+ "run2": {
+  "greedy": "Once upon a time, there was a little named named... a a a to to.. One. One. day. a a a a a\n\n\n\n\n\n\n\n\n\n\n\n",
+  "next_token_entropy_nats": 3.53,
+  "top_prob": 0.392,
+  "emb_std": 0.027
+ },
+ "submission": {
+  "greedy": "Once upon a time, there was a little girl named Lily. She loved to play with her mom. One day, Lily's mom went to play with her mom. She was very happy and saw a big, but",
+  "next_token_entropy_nats": 0.51,
+  "top_prob": 0.815,
+  "emb_std": 0.993
+ }
+}

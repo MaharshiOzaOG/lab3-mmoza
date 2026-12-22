@@ -1,0 +1,14 @@
+RUN LABEL  (added 2026-12-22 by Claude. Nothing here was renamed, moved or edited; only this label file was added.)
+All runs in time order: M:\College\Study\lab3-mmoza\docs_local\08_run_labels\run_labels.html
+Times are US Eastern (laptop time).
+==================================================================================================================
+Run:      reasoning smoke tests (code checks)
+Verdict:  SMOKE TEST - checks that the reasoning code runs; the numbers mean nothing
+When:     2026-12-21 12:42 to 12:49
+What:     A tiny model (tiny.pt) and an early base save (base_step2000.pt) put through reasoning SFT and GRPO for
+          a few steps, on small question sets (data\, data3k\).
+Why:      Make sure the SFT and GRPO code runs before the real run.
+Code:     scripts\make_reasoning_data.py, scripts\train_reasoning_sft.py, scripts\train_reasoning_rl.py (v1),
+          src\training\rl\
+Result:   No log was saved, only checkpoints.
+Files:    runs\reasoning_smoke\

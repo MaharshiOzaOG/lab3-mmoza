@@ -1,0 +1,18 @@
+Run:      moe_data_v2_audit (independent audit of MoE data v2, before any training)
+Verdict:  GO - data v2 is clean enough to train on
+When:     2026-12-22 (run 14:53 UTC, ~3 min)
+What:     Read-only checks of output\moe_task_mix_v2, moe_sft_mix_v2, moe_base_mix_v2 (+ packed). Changed no data.
+Code:     audit.py (my own checks, from scratch), builder_checker_on_v1.py (builder's checker pointed at v1 = break test)
+Run by:   run_audit.ps1 -> audit.log, builder_checker_on_v1.log, results.json
+Result:   Lengths: 0 rows over 512 anywhere (max 500), packed file matches (58,701,112 tokens).
+          Leaks: 0 held-out names/words, 0 dev/test questions or stories, 0 multiply pairs/held numbers, 0 kept-out mixes,
+          0 dev/test overlap, swapped test correct, new pair/triple never in training.
+          Break tests: builder's checker on v1 FAILS (411 + 46 + 3,036 rows with held-out words), my check finds the same;
+          planted long row caught. So both checkers can see leaks.
+          Dumb guesses (dev/test): count "lines that have the word" 64-69%, who "a name said once" 46-48%,
+          where 38-40%, word math 12-14%, multiply 15-18%. None above the flag line.
+Notes:    The one FAIL in audit.log ("blocks whose task type I could not read: 15000") is a bug in my script:
+          those are the 15,000 plain stories in fine-tuning (empty prompt). Not a data problem.
+          1,388 fine-tuning stories also appear in base text (TinyStories has repeats). Harmless: stories, not test data.
+          Base stories contain normal English counting test words (e.g. "acorn") in 133,796 rows; 0 made-up test words.
+Must do:  When scoring, compare to these dumb guesses: count must beat 69%, who must beat 48%.

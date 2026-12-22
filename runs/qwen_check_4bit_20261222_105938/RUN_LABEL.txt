@@ -1,0 +1,4 @@
+What: MY code running Qwen3-1.7B with 4-bit (NF4, bitsandbytes) Linear layers on the RTX 3050, vs float32 truth and HF 4-bit.
+Why: Maharshi asked for my code on the GPU, small enough for 4 GB.
+Result: answer '19' (truth '19'), same top-1 as truth 84% (HF 4-bit 84%), GPU peak 1.4 GB, 6.1 tokens/s (HF 4-bit 4.8).
+Verdict: valid: my code runs Qwen3 in 4-bit on the GPU

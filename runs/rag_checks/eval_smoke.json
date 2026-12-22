@@ -1,0 +1,38 @@
+{
+  "checkpoint": "runs\\rag_checks\\sft_smoke\\best_model.pt",
+  "questions": 3,
+  "retrieval_recall@3": 1.0,
+  "accuracy": {
+    "closed_book": 0.0,
+    "rag": 0.0,
+    "oracle": 0.0
+  },
+  "rag_accuracy_by_type": {
+    "pet name": 0.0,
+    "town": 0.0,
+    "food": 0.0
+  },
+  "examples": [
+    {
+      "question": "What is the name of Sue Birch's pet?",
+      "answer": "Muffin",
+      "closed_book": "\"I'm a very special toy. I'm a very special toy!\"",
+      "rag": "\"I'm sorry, I'm sorry. I'm sorry I'm sorry.\"",
+      "oracle": "\"I'm a very good cat!\""
+    },
+    {
+      "question": "Where does Sara Hart live?",
+      "answer": "Button Bay",
+      "closed_book": "\"I'm going to go to the park. I want to go to the",
+      "rag": "Bon Bon Bon Bon Bon Bon Bon Bon",
+      "oracle": "Bon Bon Bon Bon Bon Bon Bon Bon"
+    },
+    {
+      "question": "What does Eli Snow like to eat?",
+      "answer": "soup",
+      "closed_book": "\"I'm a little girl. I'm a little scared. She wanted to",
+      "rag": "Bon Bon Bon Bon Bon Bon Bon Bon",
+      "oracle": "Bisy Bon Bon Bon Bon Bon Bon B"
+    }
+  ]
+}

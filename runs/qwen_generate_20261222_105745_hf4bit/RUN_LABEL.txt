@@ -1,0 +1,4 @@
+What: one Qwen3-1.7B answer, backend=hf4bit (Hugging Face 4-bit, GPU).
+Why: show the thinking model works. Question: 'What is 17 * 23?', thinking=on, seed 0.
+Result: 800 tokens in 161 s. Answer saved in answer.txt.
+Verdict: read answer.txt (one sample, not a score).

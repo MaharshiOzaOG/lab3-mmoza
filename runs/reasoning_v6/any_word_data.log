@@ -1,0 +1,11 @@
+5167 words to ask about, 224 words kept out for the final test
+train 100000 questions, answers: {0: 24971, 1: 25201, 2: 24847, 3: 24981} 5167 different words
+dev 2000 questions, answers: {0: 484, 1: 497, 2: 525, 3: 494} 1657 different words
+test 4000 questions, answers: {0: 964, 1: 996, 2: 1021, 3: 1019} 2803 different words
+1. Once upon a time there was an phil tail.
+2. It was big and long, and wiggled around like walk.
+3. One day, a little girl saw the tail and tried to grab it.
+4. She held on tight sturdy gave serve a twist.
+5. Suddenly, the tail transformed into a friendly arrows!
+Question: How many times does the word "walk" appear?
+<think> line 1 has 0, total 0. line 2 has 1, total 1. line 3 has 0, total 1. line 4 has 0, total 1. line 5 has 0, total 1. </think> Answer: 1

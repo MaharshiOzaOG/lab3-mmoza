@@ -197,6 +197,10 @@ def main():
         norm_position=config["model"].get("norm_position", "pre"),
         ffn_type=config["model"].get("ffn_type", "standard"),
         activation=config["model"].get("activation", "gelu"),
+        num_experts=config["model"].get("num_experts", 8),  # FEATURE: MoE settings
+        top_k_experts=config["model"].get("top_k_experts", 2),
+        num_shared_experts=config["model"].get("num_shared_experts", 1),  # MOE STEP 1
+        expert_type=config["model"].get("expert_type", "plain"),
         pad_token_id=tokenizer.pad_token_id,
         bos_token_id=tokenizer.bos_token_id,
         eos_token_id=tokenizer.eos_token_id,
@@ -257,10 +261,12 @@ def main():
         "use_wandb": config["training"].get("use_wandb", False),
         "checkpoint_dir": config["training"]["checkpoint_dir"],
         "log_interval": config["training"].get("log_interval", 10),
+        "eval_every_steps": config["training"].get("eval_every_steps", 0),  # BACKUP ADD: mid-epoch validation + checkpoint
         "scheduler_type": config["training"]["scheduler_type"],
         "warmup_steps": config["training"]["warmup_steps"],
         "total_steps": len(train_dataloader) * config["training"]["num_epochs"],
         "pad_token_id": tokenizer.pad_token_id,
+        "moe_aux_coef": config["training"].get("moe_aux_coef", 0.01),  # FEATURE: weight of the MoE load-balance loss
         "model_config": model_config.to_dict(),
     }
 

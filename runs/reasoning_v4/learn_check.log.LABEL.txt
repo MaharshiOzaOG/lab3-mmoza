@@ -1,0 +1,16 @@
+RUN LABEL  (added 2026-12-22 by Claude. Nothing here was renamed, moved or edited; only this label file was added.)
+All runs in time order: M:\College\Study\lab3-mmoza\docs_local\08_run_labels\run_labels.html
+Times are US Eastern (laptop time).
+==================================================================================================================
+Run:      counting-or-guessing check (learn_check)
+Verdict:  AUDIT - proves the SFT and v3 models guess from the word
+When:     2026-12-21 23:38
+What:     Part 1 of runs\reasoning_v4\learn_check.ps1, on 1,000 dev questions: the SFT model and v3 short2. It was
+          stopped by hand partway through the second model, to free the GPU for the fair questions, so part 2
+          (more SFT into checkpoints\reasoning_more_sft_control) never ran.
+Code:     runs\reasoning_checks\check_word_guess.py
+Result:   Guess (0 if the word is not there, else its usual number): 67.8%. SFT: 65.0% overall; 74.2% when the
+          count is the word's usual one, 22.7% when it is not; taking one copy of the word out lowers its answer
+          only 2.6% of the time. v3 short2: 66.0% overall; 77.1% vs 22.4%.
+Note:     The reasoning thread's own label for this folder is runs\reasoning_v4\RUN_LABEL.txt.
+Files:    runs\reasoning_v4\learn_check.log; runs\reasoning_v4\learn_check.ps1

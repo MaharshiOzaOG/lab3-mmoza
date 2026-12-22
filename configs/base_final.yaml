@@ -1,0 +1,43 @@
+# BACKUP: BIGGER base model (NOT run yet, about 5 hours). ~27M params, 150M tokens of TinyStories.
+# Estimate from the quick run: 384d/6 layers did ~19k tokens/s; this one is ~2.2x slower.
+# Modern "LLaMA-style" choices, all from the optional features:
+#   RoPE positions, RMSNorm, SwiGLU feed-forward, grouped-query attention (8 query heads share 2 key/value heads).
+model:
+  d_model: 512
+  num_layers: 8
+  num_heads: 8
+  d_ff: 1408              # SwiGLU makes 2 x 1408 then multiplies the halves (about a 2048 GELU FFN)
+  max_seq_len: 512
+  dropout: 0.0            # 1 pass over 61M tokens: no overfitting risk, so no dropout
+  attention_type: "gqa"
+  num_kv_heads: 2
+  pos_encoding_type: "rope"
+  norm_type: "rmsnorm"
+  norm_position: "pre"
+  ffn_type: "swiglu"
+  activation: "silu"
+
+data:
+  data_path: "output/packed/tinystories_full"
+  tokenizer_path: "assets/tokenizers/english_bytebpe_8k.json"
+  split_ratio: [0.36, 0.005, 0.635]   # use 36% of the 2.05M stories (~150M tokens) to fit ~5 hours
+  split_seed: 42
+  add_special_tokens: true
+
+training:
+  batch_size: 8           # 24 overflowed the 4 GB card into slow shared memory (6 -> 1 step/s)
+  learning_rate: 8.0e-4
+  weight_decay: 0.1
+  num_epochs: 1
+  seed: 42
+  max_grad_norm: 1.0
+  gradient_accumulation_steps: 3   # 8 x 3 = 24 stories per update, same as before
+  scheduler_type: "warmup_cosine"
+  warmup_steps: 500
+  use_amp: true
+  use_wandb: false
+  use_bucketed_dataloader: true
+  log_interval: 50
+  eval_every_steps: 1000
+  checkpoint_dir: "checkpoints/base_final"
+  num_workers: 0

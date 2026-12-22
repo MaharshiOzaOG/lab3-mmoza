@@ -1,0 +1,30 @@
+output/reasoning_v6_short: 45280 training questions (+ 20000 from the first SFT), 2264 dev, 4528 test
+
+1. OVERLAP of dev with training
+   same question:              0 of 2264
+   same story:                 0 of 2264
+   3 same lines in a row:      2 of 2264
+   answer or a step is wrong:  0 of 2264
+
+1. OVERLAP of test with training
+   same question:              0 of 4528
+   same story:                 0 of 4528
+   3 same lines in a row:      8 of 4528
+   answer or a step is wrong:  0 of 4528
+
+2. SHORTCUTS on dev: score of a guess that only knows ...   (pure guessing: 25.0%)
+   the word                               25.0%
+   the word + number of lines             25.0%
+   lines + story length                   29.5%
+   is the word there at all               50.0%
+   is the word there + lines + length     54.5%
+   which lines have the word (yes or no)  75.0%
+
+2. SHORTCUTS on test: score of a guess that only knows ...   (pure guessing: 25.0%)
+   the word                               25.0%
+   the word + number of lines             25.0%
+   lines + story length                   29.1%
+   is the word there at all               50.0%
+   is the word there + lines + length     54.1%
+   which lines have the word (yes or no)  75.0%
+DONE

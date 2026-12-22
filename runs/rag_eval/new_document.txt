@@ -1,0 +1,79 @@
+Zara Quill is a child who lives in Maple Town. The best friend of Zara Quill is Hugo Plum. The favorite color of Zara Quill is orange. Zara Quill likes to eat pizza. Zara Quill has a pet bunny named Buddy.
+
+Zara Thorn is a child who lives in Maple Town. The favorite color of Zara Thorn is black. Zara Thorn has a pet turtle named Lucky. The best friend of Zara Thorn is Nora Plum. Zara Thorn likes to eat bananas.
+
+Zara Plum is a child who lives in Maple Town. The best friend of Zara Plum is Nora Plum. Zara Plum likes to eat pancakes. The favorite color of Zara Plum is purple. Zara Plum has a pet bird named Daisy.
+
+Zara Copper is a child who lives in Acorn Village. Zara Copper has a pet fish named Rex. The favorite color of Zara Copper is red. The best friend of Zara Copper is Hugo Thorn. Zara Copper likes to eat carrots.
+
+Zara Fern is a child who lives in Teapot Town. The best friend of Zara Fern is Oscar Fern. Zara Fern has a pet turtle named Buddy. The favorite color of Zara Fern is red. Zara Fern likes to eat bananas.
+
+Hugo Quill is a child who lives in Pebble Bay. Hugo Quill likes to eat cookies. Hugo Quill has a pet dog named Buddy. The favorite color of Hugo Quill is green. The best friend of Hugo Quill is Zara Thorn.
+
+Hugo Thorn is a child who lives in Tulip Park. Hugo Thorn likes to eat pizza. Hugo Thorn has a pet turtle named Socks. The best friend of Hugo Thorn is Wren Thorn. The favorite color of Hugo Thorn is white.
+
+Hugo Plum is a child who lives in Maple Town. Hugo Plum has a pet bunny named Pepper. Hugo Plum likes to eat ice cream. The favorite color of Hugo Plum is black. The best friend of Hugo Plum is Iris Fern.
+
+Hugo Copper is a child who lives in Teapot Town. Hugo Copper has a pet mouse named Socks. The best friend of Hugo Copper is Oscar Thorn. Hugo Copper likes to eat apples. The favorite color of Hugo Copper is purple.
+
+Hugo Fern is a child who lives in Button Bay. The best friend of Hugo Fern is Milo Fern. The favorite color of Hugo Fern is black. Hugo Fern has a pet mouse named Ziggy. Hugo Fern likes to eat bread.
+
+Iris Quill is a child who lives in Puddle Port. The best friend of Iris Quill is Zara Plum. Iris Quill likes to eat pancakes. The favorite color of Iris Quill is purple. Iris Quill has a pet mouse named Ziggy.
+
+Iris Thorn is a child who lives in Button Bay. Iris Thorn likes to eat bread. The best friend of Iris Thorn is Felix Plum. The favorite color of Iris Thorn is white. Iris Thorn has a pet bird named Buddy.
+
+Iris Plum is a child who lives in Willow Creek. Iris Plum likes to eat carrots. Iris Plum has a pet frog named Pepper. The favorite color of Iris Plum is black. The best friend of Iris Plum is Zara Fern.
+
+Iris Copper is a child who lives in Acorn Village. Iris Copper has a pet duck named Muffin. The favorite color of Iris Copper is brown. Iris Copper likes to eat bananas. The best friend of Iris Copper is Zara Thorn.
+
+Iris Fern is a child who lives in Honey Farm. Iris Fern has a pet pony named Buddy. The best friend of Iris Fern is Nora Copper. Iris Fern likes to eat apples. The favorite color of Iris Fern is purple.
+
+Felix Quill is a child who lives in Honey Farm. Felix Quill has a pet turtle named Lucky. The best friend of Felix Quill is Zara Copper. The favorite color of Felix Quill is black. Felix Quill likes to eat cheese.
+
+Felix Thorn is a child who lives in Button Bay. Felix Thorn has a pet bunny named Teddy. The best friend of Felix Thorn is Wren Thorn. Felix Thorn likes to eat pancakes. The favorite color of Felix Thorn is yellow.
+
+Felix Plum is a child who lives in Willow Creek. The best friend of Felix Plum is Wren Quill. Felix Plum has a pet bird named Lucky. The favorite color of Felix Plum is white. Felix Plum likes to eat carrots.
+
+Felix Copper is a child who lives in Maple Town. The best friend of Felix Copper is Zara Thorn. Felix Copper likes to eat soup. Felix Copper has a pet dog named Daisy. The favorite color of Felix Copper is white.
+
+Felix Fern is a child who lives in Tulip Park. Felix Fern has a pet frog named Sunny. The favorite color of Felix Fern is orange. Felix Fern likes to eat bread. The best friend of Felix Fern is Oscar Plum.
+
+Nora Quill is a child who lives in Maple Town. Nora Quill likes to eat pancakes. Nora Quill has a pet cat named Patch. The best friend of Nora Quill is Nora Copper. The favorite color of Nora Quill is blue.
+
+Nora Thorn is a child who lives in Acorn Village. The favorite color of Nora Thorn is orange. Nora Thorn has a pet cat named Buddy. Nora Thorn likes to eat apples. The best friend of Nora Thorn is Milo Quill.
+
+Nora Plum is a child who lives in Sandy Beach. The best friend of Nora Plum is Nora Quill. Nora Plum has a pet cat named Lucky. The favorite color of Nora Plum is orange. Nora Plum likes to eat apples.
+
+Nora Copper is a child who lives in Tulip Park. The best friend of Nora Copper is Oscar Plum. Nora Copper likes to eat bananas. The favorite color of Nora Copper is black. Nora Copper has a pet duck named Fluffy.
+
+Nora Fern is a child who lives in Cozy Cove. The best friend of Nora Fern is Hugo Fern. Nora Fern likes to eat cake. The favorite color of Nora Fern is orange. Nora Fern has a pet dog named Rex.
+
+Oscar Quill is a child who lives in Cozy Cove. The best friend of Oscar Quill is Nora Fern. Oscar Quill has a pet fish named Buddy. Oscar Quill likes to eat pancakes. The favorite color of Oscar Quill is red.
+
+Oscar Thorn is a child who lives in Clover Meadow. The best friend of Oscar Thorn is Nora Copper. Oscar Thorn has a pet bunny named Daisy. The favorite color of Oscar Thorn is pink. Oscar Thorn likes to eat carrots.
+
+Oscar Plum is a child who lives in Willow Creek. Oscar Plum has a pet mouse named Pepper. Oscar Plum likes to eat cake. The favorite color of Oscar Plum is black. The best friend of Oscar Plum is Iris Quill.
+
+Oscar Copper is a child who lives in Teapot Town. The favorite color of Oscar Copper is red. The best friend of Oscar Copper is Hugo Copper. Oscar Copper likes to eat cheese. Oscar Copper has a pet turtle named Ziggy.
+
+Oscar Fern is a child who lives in Puddle Port. The favorite color of Oscar Fern is white. Oscar Fern has a pet dog named Shadow. Oscar Fern likes to eat cheese. The best friend of Oscar Fern is Oscar Copper.
+
+Wren Quill is a child who lives in Tulip Park. Wren Quill likes to eat pancakes. The best friend of Wren Quill is Nora Quill. Wren Quill has a pet turtle named Spot. The favorite color of Wren Quill is green.
+
+Wren Thorn is a child who lives in Clover Meadow. The best friend of Wren Thorn is Wren Copper. Wren Thorn has a pet mouse named Lucky. Wren Thorn likes to eat bananas. The favorite color of Wren Thorn is green.
+
+Wren Plum is a child who lives in Pebble Bay. Wren Plum has a pet mouse named Shadow. The best friend of Wren Plum is Nora Thorn. The favorite color of Wren Plum is yellow. Wren Plum likes to eat grapes.
+
+Wren Copper is a child who lives in Pebble Bay. Wren Copper likes to eat soup. Wren Copper has a pet bunny named Bingo. The best friend of Wren Copper is Nora Quill. The favorite color of Wren Copper is yellow.
+
+Wren Fern is a child who lives in Tulip Park. The best friend of Wren Fern is Iris Plum. Wren Fern likes to eat cake. The favorite color of Wren Fern is black. Wren Fern has a pet turtle named Fluffy.
+
+Milo Quill is a child who lives in Clover Meadow. The best friend of Milo Quill is Milo Plum. Milo Quill has a pet fish named Spot. Milo Quill likes to eat pizza. The favorite color of Milo Quill is yellow.
+
+Milo Thorn is a child who lives in Honey Farm. Milo Thorn has a pet cat named Patch. Milo Thorn likes to eat cake. The favorite color of Milo Thorn is purple. The best friend of Milo Thorn is Nora Thorn.
+
+Milo Plum is a child who lives in Clover Meadow. Milo Plum likes to eat cookies. The favorite color of Milo Plum is black. The best friend of Milo Plum is Wren Quill. Milo Plum has a pet mouse named Daisy.
+
+Milo Copper is a child who lives in Puddle Port. Milo Copper has a pet turtle named Spot. The favorite color of Milo Copper is pink. Milo Copper likes to eat cheese. The best friend of Milo Copper is Milo Thorn.
+
+Milo Fern is a child who lives in Puddle Port. Milo Fern likes to eat pancakes. Milo Fern has a pet frog named Muffin. The best friend of Milo Fern is Hugo Copper. The favorite color of Milo Fern is yellow.

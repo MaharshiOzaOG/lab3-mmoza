@@ -1,0 +1,16 @@
+RUN LABEL  (added 2026-12-22 by Claude. Nothing here was renamed, moved or edited; only this label file was added.)
+All runs in time order: M:\College\Study\lab3-mmoza\docs_local\08_run_labels\run_labels.html
+Times are US Eastern (laptop time).
+==================================================================================================================
+Run:      reasoning_quick_rl_v2_tuneC (GRPO v2, final-answer reward only)
+Verdict:  NO GAIN - dev 65.0% -> 62.6%
+When:     2026-12-21 22:03 (finished; about 15 min)
+What:     GRPO v2, 200 steps, lr 1e-4, reward weights: final answer 1.0, steps 0 (like v1).
+Code:     scripts\train_reasoning_rl_v2.py (copy as it ran: runs\reasoning_v2\code_snapshot_v2\), started by
+          runs\reasoning_v2\tune.ps1
+Data:     output\reasoning\rl_train.jsonl; dev set output\reasoning\dev1000.jsonl (1,000). Dev only, no test.
+From:     checkpoints\reasoning_quick_sft\best_model.pt (the guessing SFT model)
+Result:   Dev 64.9% (step 100) -> 62.6% (step 200).
+Because:  With no step reward most v2 bugs did not apply, and it still did not beat SFT. The start model was
+          guessing.
+Files:    runs\reasoning_v2\tune.log (RUN C); checkpoints\reasoning_quick_rl_v2_tuneC\

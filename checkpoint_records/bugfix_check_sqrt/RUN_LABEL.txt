@@ -1,0 +1,18 @@
+RUN LABEL  (added 2026-12-22 by Claude. Nothing here was renamed, moved or edited; only this label file was added.)
+All runs in time order: M:\College\Study\lab3-mmoza\docs_local\08_run_labels\run_labels.html
+Times are US Eastern (laptop time).
+==================================================================================================================
+Run:      bugfix_check_sqrt (token scaling test)
+Verdict:  OK - multiplying the token vectors by sqrt(d_model) helps a lot
+When:     2026-12-21 12:30 (finished; about 2 min)
+What:     Same tiny model as bugfix_check_init (sine/cosine positions), now with the token vectors multiplied by
+          sqrt(256) = 16 before the position signal is added.
+Why:      The 0.02-sized token vectors were drowned by the +-1 sine/cosine position signal.
+Code:     backup src\ with BACKUP FIX 1 + 3. Settings: runs\scratch\sqrt.yaml. Quick test script:
+          runs\scratch\smoke_sqrt_scale.py
+Data:     output\packed\tinystories_smoke_3k
+Result:   Val loss 4.157 (was 5.667 without the scaling).
+Because:  Only the scaling changed.
+Note:     base_quick and all later models use RoPE, where this scaling is not used.
+Files:    runs\scratch\sqrt.log; runs\scratch\sqrt.yaml; runs\scratch\smoke_sqrt_scale.py;
+          checkpoints\bugfix_check_sqrt\

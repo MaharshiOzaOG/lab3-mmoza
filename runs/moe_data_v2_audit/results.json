@@ -1,0 +1,301 @@
+{
+ "results": {
+  "len sft train": {
+   "mean": 173.0103,
+   "max": 500,
+   "over512": 0
+  },
+  "sft train: rows over 512 tokens": 0,
+  "len sft dev": {
+   "mean": 192.71757575757576,
+   "max": 499,
+   "over512": 0
+  },
+  "sft dev: rows over 512 tokens": 0,
+  "len mix train": {
+   "mean": 288.7182,
+   "max": 500,
+   "over512": 0
+  },
+  "mix train: rows over 512 tokens": 0,
+  "len mix dev": {
+   "mean": 326.278,
+   "max": 499,
+   "over512": 0
+  },
+  "mix dev: rows over 512 tokens": 0,
+  "len mix new_pair": {
+   "mean": 362.208,
+   "max": 478,
+   "over512": 0
+  },
+  "mix new_pair: rows over 512 tokens": 0,
+  "len mix new_triple": {
+   "mean": 396.566,
+   "max": 490,
+   "over512": 0
+  },
+  "mix new_triple: rows over 512 tokens": 0,
+  "len mix seen": {
+   "mean": 334.195,
+   "max": 500,
+   "over512": 0
+  },
+  "mix seen: rows over 512 tokens": 0,
+  "len mix swapped": {
+   "mean": 335.058,
+   "max": 500,
+   "over512": 0
+  },
+  "mix swapped: rows over 512 tokens": 0,
+  "len base": {
+   "mean": 200.49426535784303,
+   "max": 500,
+   "over512": 0
+  },
+  "base: rows over 512 tokens": 0,
+  "break test: planted long row NOT caught": 0,
+  "packed: rows over 512 / count or token mismatch": 0,
+  "packed: train/val index overlap": 0,
+  "sft train: rows with held-out name/word": 0,
+  "sft train: dev/test questions (whole or as mix block)": 0,
+  "sft train: dev/test STORY reused with another question": 0,
+  "sft train: counting questions asking a dev/test word": 0,
+  "sft train: multiply dev/test pairs (either order)": 0,
+  "sft train: multiply held-out numbers": 0,
+  "sft train: kept-out mixes (types read from text)": 0,
+  "sft train: blocks whose task type I could not read": 15000,
+  "sft train: stories with counting dev/test word": 0,
+  "mix train: rows with held-out name/word": 0,
+  "mix train: dev/test questions (whole or as mix block)": 0,
+  "mix train: dev/test STORY reused with another question": 0,
+  "mix train: counting questions asking a dev/test word": 0,
+  "mix train: multiply dev/test pairs (either order)": 0,
+  "mix train: multiply held-out numbers": 0,
+  "mix train: kept-out mixes (types read from text)": 0,
+  "mix train: blocks whose task type I could not read": 0,
+  "mix train: stories with counting dev/test word": 0,
+  "base: rows with held-out name/word": 0,
+  "base: dev/test questions (whole or as mix block)": 0,
+  "base: dev/test STORY reused with another question": 0,
+  "base: counting questions asking a dev/test word": 0,
+  "base: multiply dev/test pairs (either order)": 0,
+  "base: multiply held-out numbers": 0,
+  "base: kept-out mixes (types read from text)": 0,
+  "base: blocks whose task type I could not read": 0,
+  "base: stories with counting dev/test word": 133796,
+  "dev blocks also in test blocks": 0,
+  "fine-tuning stories also in base text (info)": 1388,
+  "test/dev mix prompts found in training mixes": 0,
+  "duplicate prompts inside mix train": 0,
+  "swapped rows that are not seen rows reversed": 0,
+  "swapped rows identical to original (palindrome order, useless)": 0,
+  "mix new_pair: rows not exactly ['where', 'wordmath']": 0,
+  "mix new_triple: rows not exactly ['count', 'who', 'wordmath']": 0,
+  "train mix task sets": {
+   "wordmath": 2216,
+   "count+who": 2486,
+   "count+wordmath": 2427,
+   "multiply+who": 4949,
+   "where+who": 5009,
+   "multiply+who+wordmath": 1158,
+   "count+where": 2553,
+   "multiply": 2032,
+   "multiply+where+who": 1039,
+   "multiply+where": 4490,
+   "count+multiply": 2367,
+   "count": 695,
+   "multiply+wordmath": 5002,
+   "count+multiply+wordmath": 436,
+   "who+wordmath": 4976,
+   "count+where+who": 438,
+   "where": 2110,
+   "count+multiply+who": 421,
+   "who": 2139,
+   "count+multiply+where": 352
+  },
+  "dumb guesses": {
+   "mix dev count": {
+    "most common train answer": 0.228,
+    "answer 0": 0.228,
+    "lines that have the word": 0.663
+   },
+   "mix dev multiply": {
+    "most common train answer": 0.0,
+    "first number x last digit only": 0.153
+   },
+   "mix dev where": {
+    "most common train answer": 0.0,
+    "last place said": 0.365,
+    "most said place": 0.375,
+    "first place said": 0.3,
+    "last move of any object": 0.355,
+    "where it was first put": 0.355
+   },
+   "mix dev who": {
+    "most common train answer": 0.0,
+    "first name said": 0.225,
+    "last name said": 0.143,
+    "most said name": 0.041,
+    "first name of the last clue": 0.266,
+    "a name said once": 0.485,
+    "first name of a clue with the same word": 0.423
+   },
+   "mix dev wordmath": {
+    "most common train answer": 0.039,
+    "last number": 0.091,
+    "first number": 0.052,
+    "biggest number": 0.078,
+    "sum of all numbers": 0.0,
+    "the other person's number": 0.022,
+    "only adding": 0.13,
+    "'gives' always takes away": 0.1
+   },
+   "mix seen count": {
+    "most common train answer": 0.253,
+    "answer 0": 0.253,
+    "lines that have the word": 0.695
+   },
+   "mix seen multiply": {
+    "most common train answer": 0.0,
+    "first number x last digit only": 0.178
+   },
+   "mix seen where": {
+    "most common train answer": 0.0,
+    "last place said": 0.399,
+    "most said place": 0.337,
+    "first place said": 0.293,
+    "last move of any object": 0.402,
+    "where it was first put": 0.307
+   },
+   "mix seen who": {
+    "most common train answer": 0.0,
+    "first name said": 0.194,
+    "last name said": 0.191,
+    "most said name": 0.037,
+    "first name of the last clue": 0.213,
+    "a name said once": 0.481,
+    "first name of a clue with the same word": 0.341
+   },
+   "mix seen wordmath": {
+    "most common train answer": 0.056,
+    "last number": 0.089,
+    "first number": 0.072,
+    "biggest number": 0.063,
+    "sum of all numbers": 0.002,
+    "the other person's number": 0.038,
+    "only adding": 0.067,
+    "'gives' always takes away": 0.119
+   },
+   "mix new_pair where": {
+    "most common train answer": 0.0,
+    "last place said": 0.37,
+    "most said place": 0.388,
+    "first place said": 0.318,
+    "last move of any object": 0.374,
+    "where it was first put": 0.322
+   },
+   "mix new_pair wordmath": {
+    "most common train answer": 0.082,
+    "last number": 0.08,
+    "first number": 0.08,
+    "biggest number": 0.048,
+    "sum of all numbers": 0.002,
+    "the other person's number": 0.042,
+    "only adding": 0.1,
+    "'gives' always takes away": 0.138
+   },
+   "mix new_triple count": {
+    "most common train answer": 0.258,
+    "answer 0": 0.258,
+    "lines that have the word": 0.65
+   },
+   "mix new_triple who": {
+    "most common train answer": 0.0,
+    "first name said": 0.184,
+    "last name said": 0.18,
+    "most said name": 0.042,
+    "first name of the last clue": 0.198,
+    "a name said once": 0.462,
+    "first name of a clue with the same word": 0.302
+   },
+   "mix new_triple wordmath": {
+    "most common train answer": 0.05,
+    "last number": 0.072,
+    "first number": 0.084,
+    "biggest number": 0.068,
+    "sum of all numbers": 0.0,
+    "the other person's number": 0.05,
+    "only adding": 0.084,
+    "'gives' always takes away": 0.14
+   },
+   "sft dev count": {
+    "most common train answer": 0.223,
+    "answer 0": 0.223,
+    "lines that have the word": 0.645
+   },
+   "sft dev multiply": {
+    "most common train answer": 0.0,
+    "first number x last digit only": 0.16
+   },
+   "sft dev where": {
+    "most common train answer": 0.0,
+    "last place said": 0.381,
+    "most said place": 0.372,
+    "first place said": 0.33,
+    "last move of any object": 0.377,
+    "where it was first put": 0.357
+   },
+   "sft dev who": {
+    "most common train answer": 0.0,
+    "first name said": 0.24,
+    "last name said": 0.172,
+    "most said name": 0.049,
+    "first name of the last clue": 0.211,
+    "a name said once": 0.462,
+    "first name of a clue with the same word": 0.405
+   },
+   "sft dev wordmath": {
+    "most common train answer": 0.033,
+    "last number": 0.076,
+    "first number": 0.062,
+    "biggest number": 0.082,
+    "sum of all numbers": 0.0,
+    "the other person's number": 0.04,
+    "only adding": 0.142,
+    "'gives' always takes away": 0.129
+   }
+  },
+  "task per position": {
+   "1": {
+    "multiply": 7300,
+    "wordmath": 5748,
+    "where": 5540,
+    "who": 7550,
+    "count": 3862
+   },
+   "2": {
+    "where": 5593,
+    "count": 3830,
+    "multiply": 7392,
+    "who": 7553,
+    "wordmath": 5632
+   },
+   "3": {
+    "multiply": 1793,
+    "count": 665,
+    "who": 1949,
+    "wordmath": 1306,
+    "where": 1209
+   }
+  },
+  "v1 word hits": 3493,
+  "break test: v1 word hits NOT found": 0
+ },
+ "fails": [
+  "sft train: blocks whose task type I could not read"
+ ],
+ "warns": [
+  "fine-tuning stories also in base text (info)"
+ ]
+}

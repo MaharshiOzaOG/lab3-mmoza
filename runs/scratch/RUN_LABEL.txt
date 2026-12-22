@@ -1,0 +1,46 @@
+RUN LABEL  (added 2026-12-22 by Claude. Nothing here was renamed, moved or edited; only this label file was added.)
+All runs in time order: M:\College\Study\lab3-mmoza\docs_local\08_run_labels\run_labels.html
+Times are US Eastern (laptop time).
+==================================================================================================================
+Run:      bugfix_check_sqrt (token scaling test)
+Verdict:  OK - multiplying the token vectors by sqrt(d_model) helps a lot
+When:     2026-12-21 12:30 (finished; about 2 min)
+What:     Same tiny model as bugfix_check_init (sine/cosine positions), now with the token vectors multiplied by
+          sqrt(256) = 16 before the position signal is added.
+Why:      The 0.02-sized token vectors were drowned by the +-1 sine/cosine position signal.
+Code:     backup src\ with BACKUP FIX 1 + 3. Settings: runs\scratch\sqrt.yaml. Quick test script:
+          runs\scratch\smoke_sqrt_scale.py
+Data:     output\packed\tinystories_smoke_3k
+Result:   Val loss 4.157 (was 5.667 without the scaling).
+Because:  Only the scaling changed.
+Note:     base_quick and all later models use RoPE, where this scaling is not used.
+Files:    runs\scratch\sqrt.log; runs\scratch\sqrt.yaml; runs\scratch\smoke_sqrt_scale.py;
+          checkpoints\bugfix_check_sqrt\
+------------------------------------------------------------------------------------------------------------------
+Run:      speedtest (speed check for the base_quick settings)
+Verdict:  STOPPED - speed check only, stopped on purpose
+When:     2026-12-21 12:35 (about 2 min)
+What:     The base_quick model (384 wide, 6 layers, RoPE + RMSNorm + SwiGLU + GQA) with batch 24, run for a few
+          minutes.
+Why:      To see how fast one training step is on the 4 GB GPU before the real run.
+Code:     Settings: runs\scratch\speedtest.yaml
+Data:     output\packed\tinystories_300k
+Result:   About 6.4 steps per second early on; stopped after 763 of 11,967 steps. No checkpoint was saved.
+Because:  Not meant to finish. Its loss numbers mean nothing.
+Files:    runs\scratch\speedtest.log; runs\scratch\speedtest.yaml
+------------------------------------------------------------------------------------------------------------------
+Run:      language_model.py copy from before the EOS fix
+Verdict:  SCRATCH - a code copy, kept to show what changed
+When:     2026-12-21 20:48
+What:     src\model\language_model.py as it was before a fix in generate().
+Result:   Before: generation stopped early only if every row wrote EOS at the same step. After: it remembers each
+          row that wrote EOS and stops when all of them have.
+Note:     Runs before 20:48 used the old version. For one question at a time both versions give the same text.
+Files:    runs\scratch\language_model_before_eos_fix.py.bak
+------------------------------------------------------------------------------------------------------------------
+Run:      argtest (PowerShell argument test)
+Verdict:  SCRATCH - no model was run
+When:     2026-12-21 20:52
+What:     Checked that arguments like --ckpt pass through the visible-window runner unchanged. It only runs
+          `echo`.
+Files:    runs\scratch\argtest.log; runs\scratch\argtest3.log

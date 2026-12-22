@@ -1,0 +1,45 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark"><title>Audit before training: v8 counting data</title>
+<style>
+:root{color-scheme:dark;--bg:#16181c;--fg:#e6e6e3;--muted:#a0a4ab;--line:#2f333a;--card:#1d2026;--ok:#1a7f37;--bad:#cf222e;--warn:#b07800}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15.5px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1000px;margin:0 auto;padding:34px 22px 80px}h1{font-size:26px;margin:0 0 4px}h2{font-size:19px;margin:30px 0 10px}
+.sub{color:var(--muted)}code{font:13px ui-monospace,Consolas,monospace}
+.verdict{border:2px solid var(--ok);border-radius:12px;padding:14px 18px;background:var(--card)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.tile{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--c);border-radius:10px;padding:10px 14px}
+.tile .n{font-size:24px;font-weight:700}.tile .t{color:var(--muted);font-size:14px}
+table{border-collapse:collapse;width:100%;background:var(--card);font-size:14.5px}th,td{border-bottom:1px solid var(--line);padding:7px 10px;text-align:left}th{color:var(--muted)}
+pre{white-space:pre-wrap;font:12.5px ui-monospace,Consolas,monospace;background:#0f1115;padding:10px;border-radius:8px}
+</style></head><body><main>
+<h1>Audit before training: v8 counting data</h1>
+<p class="sub">2026-12-22, about 2:10 to 2:25 AM US Eastern. Read only, checked on a cloud CPU, with my own scripts. The earlier audit is on <code>reasoning_audit.html</code>.</p>
+<div class="verdict"><b>GO, after one fix:</b> drop the stories that have broken characters (6,467 training questions, 4.4%), then run <code>check_v8.py</code> again. The other fixes below are recommended but don't block training.</div>
+
+<h2>What is clean</h2>
+<div class="grid">
+<div class="tile" style="--c:var(--ok)"><div class="n">0</div><div class="t">wrong answers in dev or any test (9,000 questions, recounted)</div></div>
+<div class="tile" style="--c:var(--ok)"><div class="n">0</div><div class="t">test or dev words asked in ANY earlier training file of the chain (old reasoning, fair, fair_long, v6_short) or in v8 training</div></div>
+<div class="tile" style="--c:var(--ok)"><div class="n">1 of 2,250</div><div class="t">test stories that share half their 5-word runs with a training story</div></div>
+<div class="tile" style="--c:var(--ok)"><div class="n">402</div><div class="t">longest question + steps in tokens. The model holds 512, so 10-line stories fit.</div></div>
+</div>
+
+<h2>Dumb rules (learned on train, scored on each test)</h2>
+<table><tr><th>Rule</th><th>Score</th><th>Shortcut?</th></tr>
+<tr><td>Word there or not</td><td>50%</td><td>No: half the questions have the word.</td></tr>
+<tr><td>Word there + how many words appear 1, 2, 3... times</td><td>46-50%</td><td>No: the v7 "odd word" trick is gone.</td></tr>
+<tr><td>Word there + capitalised somewhere</td><td>52-58%</td><td>No.</td></tr>
+<tr><td>In how many lines is the word (yes or no per line)</td><td>64-72%</td><td><b>Not a shortcut.</b> It still has to find the asked word in every line. It only skips counting inside one line. 59-78% of answers of 2 or more have 2 copies in one line, which this rule gets wrong. Report those questions as their own score.</td></tr>
+<tr><td>Letters match anywhere ("cat" also inside "catch")</td><td>96-100%</td><td><b>Not tested.</b> No test puts the word inside a longer word.</td></tr>
+</table>
+
+<h2>Flags</h2>
+<table><tr><th></th><th>Flag</th><th>Fix</th></tr>
+<tr><td style="color:#ff7b72">Required</td><td>Broken characters from TinyStories in 4.4% of training (dev 8%, tests up to 9%), for example <code>Letâ€™s</code>. They change what counts as a word: "Let's" counts as "let", but "Letâ€™s" does not. Both of my 2 answer disagreements come from this.</td><td>Drop (or repair) every story that is not plain ASCII.</td></tr>
+<tr><td style="color:#e3b341">Recommended</td><td>No test has the word inside longer words.</td><td>Add a test: "cat" with "cats" and "catch" in the story.</td></tr>
+<tr><td style="color:#e3b341">Recommended</td><td>Pieces of short forms are asked as words: didn, wasn, ll, ve... (347 questions).</td><td>Leave them out as asked words.</td></tr>
+<tr><td style="color:#e3b341">Note</td><td>v7 training asks 157 to 184 of these test words.</td><td>Start from <code>reasoning_sft_v6_same_time</code> as planned. Never start from a v7 checkpoint.</td></tr>
+<tr><td style="color:#e3b341">Note</td><td>Test words appear (never asked) inside 85-95% of earlier training stories, and the base model read all of TinyStories.</td><td>Fine for "count a word never asked". The made-up and encyclopedia tests cover truly unseen words.</td></tr>
+</table>
+<p class="sub">Their weak spots 1, 4 and 5 (natural text only in 3 to 5 lines, few answers of 4 or 5, the encyclopedia test being a big jump) are real. They are reasons to report those tests apart, not reasons to stop.</p>
+</main></body></html>

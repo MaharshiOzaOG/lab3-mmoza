@@ -1,0 +1,17 @@
+Run:      independent audit of the counting SFT and GRPO, plus a pre-training audit of v7 any-word data
+Verdict:  AUDIT - data and code clean; skill limited to trained words (new words 23-25%, guess 25%); GRPO no-go until data fixed
+When:     2026-12-22 01:32 to 02:30 (US Eastern)
+What:     New scripts (checks\*.py) re-derive every number: recount of 314,662 questions, overlap/near-duplicates,
+          dumb rules, loss masking and dev/test use (read), own greedy decoder vs batched eval, accuracy on FRESH
+          test slices (index 2000+, never used by the other thread), own break-it tests, forced-wrong-step test.
+Why:      Maharshi asked for a third-party check that SFT works with no shortcuts or copying.
+Code:     checks\common.py, data_checks.py, model_checks.py, v7_checks.py (run on a CPU copy in the cloud)
+Data:     output\reasoning_fair, reasoning_v6_short, reasoning_fair_long, reasoning_fair_new_words, reasoning_v7_any_word, reasoning
+From:     checkpoints\reasoning_sft_fair\step_6000.pt, reasoning_sft_v6_same_time\best_model.pt, reasoning_rl_v6_short1\best_model.pt
+Result:   Trained words, new stories: 78-98%. Never-asked words: 23-25%. Made-up word: 3-4%. One copy in CAPITALS: 4-5%.
+          4-5 copies: 0%. Eval generates from the prompt (36/36 identical to a plain decoder). Prompt not trained on.
+          v7 flags: asked word never natural; decoys never repeat ("present + most repeated odd word" 83-89%);
+          handmade words were asked thousands of times earlier; v7 test words = train words; "zoom" leak.
+Because:  Training only ever asked ~100-200 words, so the model learned those words, not "match any word".
+Files:    data_checks.json/.log, model_checks.json/.log, v7_checks.json; page: lab3-mmoza\docs_local\10_reasoning_audit\reasoning_audit.html
+          cloud_copy_inputs.tar.gz = the exact code and data copied to the cloud for this audit (scratch copy)

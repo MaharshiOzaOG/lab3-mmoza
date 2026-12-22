@@ -1,0 +1,24 @@
+{
+  "submission_name": "lab3_small_3ep_baseline",
+  "prompt": "Once upon a time",
+  "generated_text": "Once upon a time and a big. The bird, was very happy. He loved to the kitchen. One day, the big and saw a great and Lily.\n\n\"It is you Joe Joe, it. He walked!\" Tom and saw a big bag it was so much.\n\n\n\"No, and a girl smiled",
+  "response_text": " and a big. The bird, was very happy. He loved to the kitchen. One day, the big and saw a great and Lily.\n\n\"It is you Joe Joe, it. He walked!\" Tom and saw a big bag it was so much.\n\n\n\"No, and a girl smiled",
+  "num_generated_tokens": 64,
+  "wall_time_sec": 1.88467329996638,
+  "seconds_per_generated_token": 0.029448020311974688,
+  "tokens_per_second": 33.9581401196386,
+  "parameter_count": 5256704,
+  "artifact_size_bytes": 64291346,
+  "device": "cuda",
+  "dtype": "float32",
+  "max_new_tokens": 64,
+  "temperature": 0.8,
+  "top_k": 50,
+  "top_p": 1.0,
+  "seed": 42,
+  "extra": {
+    "checkpoint": "best_model.pt",
+    "tokenizer": "tokenizer.json",
+    "config": "model_config.json"
+  }
+}

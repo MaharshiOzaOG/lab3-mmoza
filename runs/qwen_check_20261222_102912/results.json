@@ -1,0 +1,172 @@
+{
+  "plain_prompt": "The capital of France is",
+  "chat_prompt": "<|im_start|>user\nWhat is 12 + 7? Reply with just the number.<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
+  "runs": {
+    "all fixes": {
+      "top5": [
+        [
+          " Paris",
+          0.5272
+        ],
+        [
+          " a",
+          0.0363
+        ],
+        [
+          "...",
+          0.0312
+        ],
+        [
+          " located",
+          0.0263
+        ],
+        [
+          " ______",
+          0.0262
+        ]
+      ],
+      "chat_answer": "19",
+      "max_logit_diff": 6e-05,
+      "same_top1_every_position": true
+    },
+    "no_qk_norm": {
+      "top5": [
+        [
+          ":",
+          0.0227
+        ],
+        [
+          "#",
+          0.005
+        ],
+        [
+          "__",
+          0.0043
+        ],
+        [
+          "ab",
+          0.004
+        ],
+        [
+          ".",
+          0.0038
+        ]
+      ],
+      "chat_answer": "ș � � –\n \n\n  称,ryan",
+      "max_logit_diff": 44.66341,
+      "same_top1_every_position": false
+    },
+    "rope_10000": {
+      "top5": [
+        [
+          " Paris",
+          0.618
+        ],
+        [
+          " a",
+          0.0412
+        ],
+        [
+          " located",
+          0.024
+        ],
+        [
+          " in",
+          0.0216
+        ],
+        [
+          "...",
+          0.021
+        ]
+      ],
+      "chat_answer": "19",
+      "max_logit_diff": 8.66509,
+      "same_top1_every_position": false
+    },
+    "swap_up_gate": {
+      "top5": [
+        [
+          "在",
+          0.0437
+        ],
+        [
+          "A",
+          0.0386
+        ],
+        [
+          "ed",
+          0.0369
+        ],
+        [
+          "In",
+          0.027
+        ],
+        [
+          "es",
+          0.0245
+        ]
+      ],
+      "chat_answer": "在在在在在在在在在在在在",
+      "max_logit_diff": 44.55103,
+      "same_top1_every_position": false
+    },
+    "my_tokenizer": {
+      "top5": [
+        [
+          "\n\n",
+          0.1151
+        ],
+        [
+          " ",
+          0.044
+        ],
+        [
+          ",",
+          0.016
+        ],
+        [
+          "1",
+          0.0145
+        ],
+        [
+          " \n",
+          0.012
+        ]
+      ],
+      "chat_answer": "\u0007\u0007\u0007\u0007\u0007\u0007\u0007\u0007\u0007\u0007\u0007\u0007"
+    }
+  },
+  "reference": {
+    "top5": [
+      [
+        " Paris",
+        0.5272
+      ],
+      [
+        " a",
+        0.0363
+      ],
+      [
+        "...",
+        0.0312
+      ],
+      [
+        " located",
+        0.0263
+      ],
+      [
+        " ______",
+        0.0262
+      ]
+    ],
+    "chat_answer": "19"
+  },
+  "verdict": {
+    "match": true,
+    "breaks_that_changed_the_answer": [
+      "no_qk_norm",
+      "swap_up_gate",
+      "my_tokenizer"
+    ]
+  }
+}

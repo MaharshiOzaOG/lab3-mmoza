@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Backup project: mistakes and why they happened</title>
+<style>
+:root{--bg:#fbfaf7;--fg:#1f2328;--muted:#5b616b;--line:#e3e0d8;--card:#fff;--acc:#0b5cad;--bad:#c0362c;--badbg:#fdecea;--ok:#0f7a43;--okbg:#e7f5ec;--warn:#a35a00;--warnbg:#fff4e0;--model:#0b5cad;--rule:#9aa0a6}
+@media all{:root{--bg:#16181c;--fg:#e6e6e3;--muted:#a0a4ab;--line:#2f333a;--card:#1d2026;--acc:#58a6ff;--bad:#ff7b72;--badbg:#3a1d1b;--ok:#3fb950;--okbg:#17301f;--warn:#e3a33b;--warnbg:#33280f;--model:#58a6ff;--rule:#6e7681}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:980px;margin:0 auto;padding:36px 22px 80px}
+h1{font-size:28px;line-height:1.2;margin:0 0 6px}.sub{color:var(--muted);margin:0 0 22px}
+h2{font-size:21px;margin:36px 0 10px}
+a{color:var(--acc)}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.9em;background:var(--card);border:1px solid var(--line);padding:1px 5px;border-radius:4px}
+pre{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 14px;overflow-x:auto;font-size:14px}
+.verdict{border:2px solid var(--bad);background:var(--badbg);border-radius:12px;padding:16px 20px;margin:0 0 18px}
+.verdict b.big{font-size:20px;color:var(--bad)}
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:14px 0 4px}
+.box{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 12px;font-size:14.5px}
+.box.should{border-color:var(--ok)}.box.does{border-color:var(--bad)}
+.arrow{color:var(--muted);font-size:20px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:700px){.pair{grid-template-columns:1fr}}
+.panel{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:12px 16px}
+.panel h3{margin:0 0 8px;font-size:16px}
+.tag{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.05em;padding:1px 8px;border-radius:99px;color:#fff}
+.tag.bad{background:var(--bad)}.tag.ok{background:var(--ok)}.tag.warn{background:var(--warn)}
+/* bar chart */
+.chart{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:14px 16px}
+.legend{display:flex;gap:18px;font-size:14px;color:var(--muted);margin:0 0 10px;flex-wrap:wrap}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:5px}
+.row{display:grid;grid-template-columns:250px 1fr;gap:12px;align-items:center;padding:7px 0;border-top:1px solid var(--line)}
+.row:first-of-type{border-top:none}
+.lab{font-size:14.5px}.lab small{display:block;color:var(--muted);font-size:12.5px}
+.bars{display:flex;flex-direction:column;gap:3px}
+.bar{height:16px;border-radius:3px;position:relative;min-width:2px}
+.bar span{position:absolute;left:calc(100% + 6px);top:-2px;font-size:13px;white-space:nowrap}
+.bar.m{background:var(--model)}.bar.r{background:var(--rule)}
+.track{width:calc(100% - 60px)}
+.note{font-size:13.5px;color:var(--muted);margin:10px 0 0}
+@media(max-width:700px){.row{grid-template-columns:1fr}}
+/* mistake cards */
+.m{margin:0}
+.mcard{border:1px solid var(--line);border-left:6px solid var(--c,var(--bad));background:var(--card);border-radius:12px;padding:12px 16px;margin:0 0 12px}
+.mcard .t{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.mcard .id{font:700 15px ui-monospace,Consolas,monospace;color:var(--c,var(--bad))}
+.mcard h3{margin:0;font-size:17px}
+.cl{display:grid;grid-template-columns:110px 1fr;gap:4px 10px;margin:8px 0 0;font-size:15px}
+.cl .k{color:var(--muted);font-weight:600}
+.mcard.warn{--c:var(--warn)}
+details{margin-top:6px}summary{cursor:pointer;color:var(--acc);font-size:14px}
+details p,details ul{font-size:14.5px;margin:6px 0}
+.real{border:1px solid var(--ok);background:var(--okbg);border-radius:12px;padding:12px 18px}
+.rules{border:1px solid var(--acc);border-radius:12px;padding:12px 18px;background:var(--card)}
+.rules ol{margin:6px 0;padding-left:22px}.rules li{margin:4px 0}
+table{border-collapse:collapse;font-size:14.5px;width:100%}td,th{border:1px solid var(--line);padding:5px 8px;text-align:left}th{background:var(--bg)}
+footer{margin-top:36px;padding-top:14px;border-top:1px solid var(--line);color:var(--muted);font-size:14px}
+</style></head><body><main>
+
+<h1>Backup project: mistakes and why they happened</h1>
+<p class="sub">Folder <code>M:\College\Study\lab3-mmoza_backup_completed_optionals</code> · checked 2026-12-22 · these were my (Claude's) mistakes. Old runs and RESULTS.html are left unchanged; the corrections are here.</p>
+
+<div class="verdict">
+<b class="big">RAG verdict: the 100% is a shortcut.</b>
+<p style="margin:8px 0 0">The model does not look for the person's name. It takes the <b>first passage</b> and copies the word of the asked kind (the color, the town, ...). That always worked because search always put the right card first. Move the right card to 2nd or 3rd place and the score falls from <b>100% to 5-9%</b>, which is chance. And even with only the right passage, it answers just <b>2 of 16</b> simple questions about short stories: it learned to copy one sentence pattern, not to answer (RAG-7).</p>
+<div class="flow">
+<span class="box should"><b>Should do:</b> find the card with "Sue Birch" → read her color</span>
+</div>
+<div class="flow">
+<span class="box does"><b>Really does:</b> passage 1</span><span class="arrow">→</span><span class="box does">first color word in it</span><span class="arrow">→</span><span class="box does">answer (whose card it is never checked)</span>
+</div>
+</div>
+
+<h2>1. The RAG checks</h2>
+<p>Same 40 held-out people (240 questions) each time; only the passages change. The <b>dumb rule</b> is 10 lines of Python: take passage 1, return its first word of the asked kind, never look at the name.</p>
+
+<div class="chart">
+<div class="legend"><span><span class="sw" style="background:var(--model)"></span>RAG model right</span><span><span class="sw" style="background:var(--rule)"></span>dumb rule right</span></div>
+
+<div class="row"><div class="lab">Normal RAG<small>right card is passage 1 (as in every old test)</small></div>
+<div class="bars track"><div class="bar m" style="width:100%"><span>100%</span></div><div class="bar r" style="width:100%"><span>100%</span></div></div></div>
+
+<div class="row"><div class="lab">Same 3 passages, reversed<small>right card last · 91% gave the other person's fact</small></div>
+<div class="bars track"><div class="bar m" style="width:9.2%"><span>9.2%</span></div><div class="bar r" style="width:9.2%"><span>9.2%</span></div></div></div>
+
+<div class="row"><div class="lab">Right card in the middle<small>95% gave the first person's fact</small></div>
+<div class="bars track"><div class="bar m" style="width:5%"><span>5.0%</span></div><div class="bar r" style="width:5%"><span>5.0%</span></div></div></div>
+
+<div class="row"><div class="lab">Two cards in one passage<small>other card, then right card · 95% first person's fact</small></div>
+<div class="bars track"><div class="bar m" style="width:5.4%"><span>5.4%</span></div><div class="bar r" style="width:5.4%"><span>5.4%</span></div></div></div>
+
+<div class="row"><div class="lab">Only a wrong person's card<small>should say "not in the text" · 94% gave that person's fact</small></div>
+<div class="bars track"><div class="bar m" style="width:6.2%"><span>6.2% (by luck)</span></div><div class="bar r" style="width:6.2%"><span>6.2%</span></div></div></div>
+
+<div class="row"><div class="lab">Right card only, new answer words<small>e.g. "silver", "Moon Harbor", never in training</small></div>
+<div class="bars track"><div class="bar m" style="width:65.4%"><span>65.4%</span></div><div class="bar r" style="width:0.5%"><span>0%</span></div></div></div>
+
+<div class="row"><div class="lab">Right card only, other wording<small>"N's cat is called Pip" instead of "N has a pet cat named Pip"</small></div>
+<div class="bars track"><div class="bar m" style="width:57.9%"><span>57.9%</span></div><div class="bar r" style="width:100%"><span>100%</span></div></div></div>
+
+<div class="row"><div class="lab">Right card only, town sentence last<small>town questions alone: 65%</small></div>
+<div class="bars track"><div class="bar m" style="width:94.2%"><span>94.2%</span></div><div class="bar r" style="width:100%"><span>100%</span></div></div></div>
+
+<p class="note">In the first five rows the model and the dumb rule score exactly the same, to the decimal. That is the proof it learned the rule. The "right" answers in rows 2-5 are luck: the wrong person happened to have the same color or pet.</p>
+</div>
+
+<details><summary>Checks that need no model</summary>
+<table>
+<tr><th>Check</th><th>Result</th><th>Means</th></tr>
+<tr><td>Right card is passage 1</td><td>100% of 720 test and 6,480 training questions</td><td>The shortcut never failed, in training or in the test.</td></tr>
+<tr><td>Dumb rule on the real test</td><td>100% of 720</td><td>The test could not tell reading from the shortcut.</td></tr>
+<tr><td>Passages 2-3</td><td>70% share the first name, 28% the last name</td><td>Look-alikes were there, but never in first place, so telling names apart was never needed.</td></tr>
+<tr><td>Guess without any passage</td><td>6.0% (model closed book 5.6%)</td><td>The closed-book number is just chance. Honest, but it only shows the passage is used, not that the right one is found.</td></tr>
+<tr><td>"Brand-new document"</td><td>same sentences, 200/200 answers are training answers</td><td>Only the 40 names were new.</td></tr>
+<tr><td>Test cards in training prompts</td><td>1,057 of 6,480 prompts show a test card as passage 2-3 (no loss on it)</td><td>Small leak, not the cause.</td></tr>
+</table>
+</details>
+
+<h2>2. Every mistake, and why</h2>
+
+<div class="mcard"><div class="t"><span class="id">RAG-1</span><h3>The model reads passage 1 and never checks the name</h3></div>
+<div class="cl"><span class="k">Claimed</span><span>100% on held-out questions = retrieval + reading works.</span>
+<span class="k">Real</span><span>5-9% when the right card is not first (chart above).</span>
+<span class="k">Why</span><span>Search put the right card first in 100% of training questions, and the training script also forced it in. "Copy from passage 1" was always right, so the model never had a reason to learn name matching.</span></div></div>
+
+<div class="mcard"><div class="t"><span class="id">RAG-2</span><h3>The test could not catch it</h3></div>
+<div class="cl"><span class="k">Claimed</span><span>100% vs 5.6% closed book.</span>
+<span class="k">Real</span><span>A 10-line rule with no model also gets 100%.</span>
+<span class="k">Why</span><span>Every test mode (RAG and "oracle") put the right card first. I compared against the weakest guess (no passage at all) instead of the strongest shortcut, and never moved, removed or swapped a passage.</span></div></div>
+
+<div class="mcard"><div class="t"><span class="id">RAG-3</span><h3>The "brand-new document" was not new</h3></div>
+<div class="cl"><span class="k">Claimed</span><span>94.2% on a new document.</span>
+<span class="k">Real</span><span>Same sentence template, same answer word lists, right card still first. Only the names were new.</span>
+<span class="k">Why</span><span>It was made with the same <code>card_text()</code> function as the training data.</span></div></div>
+
+<div class="mcard warn"><div class="t"><span class="id">RAG-4</span><h3>Search at 100% is easy by design</h3></div>
+<div class="cl"><span class="k">Claimed</span><span>Retrieval recall@3 100%.</span>
+<span class="k">Real</span><span>True, but the question has the full name and the card repeats it 5 times, so BM25 is just a name lookup. Not a test of search.</span>
+<span class="k">Why</span><span>The made-up data was built for exact lookup, not for real questions.</span></div></div>
+
+<div class="mcard"><div class="t"><span class="id">RAG-5</span><h3>It can't say "not in the text"</h3></div>
+<div class="cl"><span class="k">Real</span><span>Given only someone else's card, it answers with that person's fact 94% of the time.</span>
+<span class="k">Why</span><span>Training always had the right card in the prompt, so there was never a "no answer" example.</span></div></div>
+
+<div class="mcard warn"><div class="t"><span class="id">RAG-6</span><h3>The free-style failure was blamed on the wrong thing</h3></div>
+<div class="cl"><span class="k">Claimed</span><span>RESULTS.html: the chunker merged Max into Ella's chunk, so the model read Ella's facts.</span>
+<span class="k">Real</span><span>The merge only exposed RAG-1. With two cards in one passage it takes the first person's facts 95% of the time.</span>
+<span class="k">Why</span><span>I explained the one example instead of testing the pattern.</span></div></div>
+
+<div class="mcard"><div class="t"><span class="id">RAG-7</span><h3>It was taught to copy one sentence pattern, not to answer</h3></div>
+<div class="cl"><span class="k">Claimed</span><span>RAG fine-tuning teaches the model to answer from the passage.</span>
+<span class="k">Real</span><span>Right passage given alone, every time:</span></div>
+<table style="margin:8px 0 4px">
+<tr><th>Test</th><th>Right</th><th>Example</th></tr>
+<tr><td>Fact card, training question words</td><td>100%</td><td>"What kind of pet does Nick Berry have?" → cat</td></tr>
+<tr><td>Same card, other question words</td><td>77%</td><td>"What animal is Nick Berry's pet?" → <b>Pepper</b> (the pet's name; 0% on this question)</td></tr>
+<tr><td>16 short stories written by hand</td><td><b>2 / 16</b></td><td>"Every day, Tom goes to school by bus." "How does Tom go to school?" → <b>school</b><br>"His best friend is a girl named Rosa." "Who is Jack's best friend?" → <b>Emma</b> (made up)</td></tr>
+</table>
+<div class="cl"><span class="k">Why</span><span>All 6,480 training examples use the same 6 question forms and the same 5 sentence forms, and every answer is one or two words copied as they are. So the model learned "this question word → copy the word after that phrase". It never saw other wordings, stories, or how / why / how many questions. The base model is also small (12.6M) and knows only TinyStories.</span></div>
+<details><summary>What is correct in the teaching code</summary><p>The mechanics are right: the prompt (Context, Question, "Answer:") is the same in training and testing, the loss is only on the answer tokens and EOS, and the one-token shift lines up. The problem is the data it was taught on, not the code.</p></details></div>
+
+<div class="mcard warn"><div class="t"><span class="id">RAG-8</span><h3>The training check set was not separate</h3></div>
+<div class="cl"><span class="k">Real</span><span>The 300 validation questions came from 272 people who all also had questions in training, so the 0.0008 validation loss measured memory of those people, not new ones.</span>
+<span class="k">Why</span><span>The split was by question, not by person. No model was chosen with it, so the harm is small.</span></div></div>
+
+<div class="mcard"><div class="t"><span class="id">RSN-1</span><h3>Reasoning: the model guessed from the word, it did not count</h3></div>
+<div class="cl"><span class="k">Claimed</span><span>SFT 66% = reasoning works.</span>
+<span class="k">Real</span><span>Guessing from the asked word alone, without the story, scores 69%. Removing one copy of the word lowered the answer only 3% of the time.</span>
+<span class="k">Why</span><span>The questions were not balanced: "the" was usually 3, "park" almost always 0. The answer could be guessed without reading.</span></div></div>
+
+<div class="mcard"><div class="t"><span class="id">RSN-2</span><h3>Weak baseline</h3></div>
+<div class="cl"><span class="k">Claimed</span><span>"Always answer 1" = 26.4%, so 66% looked like a big win.</span>
+<span class="k">Real</span><span>The strongest dumb guess (by the word) was 69%, above the model.</span>
+<span class="k">Why</span><span>Same as RAG-2: I picked the easiest guess to beat, not the best shortcut.</span></div></div>
+
+<div class="mcard"><div class="t"><span class="id">RSN-3</span><h3>Only the format and the final number were checked, never the steps</h3></div>
+<div class="cl"><span class="k">Real</span><span>SFT model: line counts right 57.1%, the same as writing 0 on every line (57.0%). Only 31% of its right answers had every line right.</span>
+<span class="k">Why</span><span>Seeing <code>&lt;think&gt;</code> steps on screen only proved the model learned the writing style.</span></div></div>
+
+<div class="mcard warn"><div class="t"><span class="id">RSN-4</span><h3>Test set used to pick the SFT model</h3></div>
+<div class="cl"><span class="k">Real</span><span><code>train_reasoning_sft.py</code> line 35 used test.jsonl as the validation set that chose best_model.pt. Small leak (2 candidates), but the test was no longer untouched.</span>
+<span class="k">Why</span><span>No separate dev set at the start.</span></div></div>
+
+<div class="mcard"><div class="t"><span class="id">RSN-5</span><h3>GRPO v2 bugs</h3></div>
+<div class="cl"><span class="k">Real</span><span>Dev accuracy dropped 65% → 60% and 34%.</span>
+<span class="k">Why</span><span>The reward code was tested only on clean, well-written answers, and reviewed only after the runs. Even after the fixes (v3) there was no gain, because GRPO can only push up a skill the model already half has, and SFT never learned to count (RSN-1).</span></div>
+<details><summary>The bugs (from runs\reasoning_v2\review_findings.txt)</summary>
+<ul>
+<li>Steps were matched by their order, not their line number: one skipped or badly written line made every later line score wrong.</li>
+<li>The step penalty covered the whole step, so a correct ", total t." was pushed down after a wrong count.</li>
+<li>With one attempt per question (G=1) the reward became NaN and silently filled the weights with NaN.</li>
+<li>Dividing by the spread turned every single slip into the same big penalty, so partial credit was lost.</li>
+<li>Any temperature other than 1 made the update use the wrong probabilities.</li>
+<li>Resume and logging: repeated log rows, settings not restored, the "never overwrite" guard only checked one file.</li>
+</ul></details></div>
+
+<div class="mcard"><div class="t"><span class="id">REP-1</span><h3>RESULTS.html and my messages said more than the numbers showed</h3></div>
+<div class="cl"><span class="k">Claimed</span><span>"Reasoning works", "RAG 100%", and in chat that the model counts line by line.</span>
+<span class="k">Real</span><span>All three were shortcuts or unchecked (above).</span>
+<span class="k">Why</span><span>I wrote the conclusion from one score before trying to break the model.</span></div></div>
+
+<h2>3. The one cause behind all of them</h2>
+<div class="panel"><p style="margin:0">Each result was <b>one score on a test that a shortcut could pass</b>, and I never tried to break the model before writing "works". Small models always take the easiest path the data allows.</p></div>
+
+<h2>4. What was real</h2>
+<div class="real"><ul style="margin:4px 0;padding-left:20px">
+<li>RAG code is correct: chunking, BM25 search, the prompt fitting in 512 tokens, and the answer-only loss.</li>
+<li>The model does copy from the passage, not from memory: 65% right on answer words it never saw in training.</li>
+<li>Reasoning: the step format was learned (100%).</li>
+<li>The bug fixes (weight init, token scaling), the optional features and the 37 tests are not affected.</li>
+</ul></div>
+
+<h2>5. Checks every result must pass from now on</h2>
+<div class="rules"><ol>
+<li><b>Beat the strongest dumb guess</b>, not the easiest one (for RAG: the passage-1 rule; for counting: the guess by word).</li>
+<li><b>Break-it test:</b> move, remove, swap or reword the thing the model should use. The answer must follow it.</li>
+<li><b>Check the steps</b>, not only the final answer.</li>
+<li><b>Keep the test set untouched:</b> a separate dev set chooses the model.</li>
+</ol>
+<p style="margin:6px 0 0;font-size:14.5px">A fixed RAG would need training with the right card in random places (1st, 2nd, 3rd), cards of look-alike names first, "not in the text" examples, many ways of writing both the passage and the question (stories, not only fact cards; how / why / how many questions), and a final check on passages written by hand.</p></div>
+
+<h2>6. Re-run the RAG checks yourself</h2>
+<p>About 2 minutes on the laptop GPU. Read only; results go to a new folder. From PowerShell:</p>
+<pre><code>cd M:\College\Study\lab3-mmoza_backup_completed_optionals
+.venv\Scripts\python.exe -u runs\rag_audit\audit_rag.py --out runs\rag_audit\gpu
+.venv\Scripts\python.exe -u runs\rag_audit\audit_answering.py --out runs\rag_audit\gpu</code></pre>
+<p>The numbers on this page came from the same scripts on a CPU: <code>runs\rag_audit\cloud_cpu\</code> (audit_rag_sft_quick.txt, answering_rag_sft_quick.txt, and .json files with wrong-answer examples). A repeat run gets a new name; nothing is overwritten.</p>
+
+<footer>Reasoning numbers are from the reasoning thread's checks (runs\reasoning_v3\real_counting.log, runs\reasoning_v2\review_findings.txt). RAG numbers are from runs\rag_audit\. Nothing here is online.</footer>
+</main></body></html>

@@ -1,0 +1,9 @@
+Run:      reasoning_rl_v4_short1 (GRPO v4 speed test)
+Verdict:  SMOKE TEST - about 2.7 s per step; short stories 90.3% -> 95.0% on 300 dev questions
+When:     2026-12-22 00:31 to 00:50
+What:     100 steps x 32 questions x 4 attempts, lr 5e-5, on short and 6 to 8 line questions.
+Code:     scripts\train_reasoning_rl_v4.py (copy as used: runs\reasoning_v5\train_reasoning_rl_v4_as_used_in_rl_short_1.py)
+From:     checkpoints\reasoning_sft_fair\step_6000.pt
+Because:  Long stories stayed at 0% with every step right: the model never saw more than 5 lines. Lucky answers were
+          still rewarded in this version. Both fixed afterwards.
+Files:    runs\reasoning_v5\rl_short_1.log; checkpoints\reasoning_rl_v4_short1\

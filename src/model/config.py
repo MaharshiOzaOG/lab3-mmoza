@@ -68,12 +68,14 @@ class ModelConfig:
     pos_encoding_type: str = "sinusoidal"  # "sinusoidal", "rope", or "learned"
     norm_type: str = "layernorm"  # "layernorm" or "rmsnorm"
     norm_position: str = "pre"  # "pre" or "post"
-    ffn_type: str = "standard"  # "standard", "glu", "swiglu", "geglu", "moe"
+    ffn_type: str = "standard"  # "standard", "glu", "swiglu", "geglu", "moe", "moe_ds"
     activation: str = "relu"  # "relu", "gelu", "silu"
 
     # MoE specific
     num_experts: int = 8
     top_k_experts: int = 2
+    num_shared_experts: int = 1  # MOE STEP 1: always-on experts ("moe_ds" only)
+    expert_type: str = "plain"   # MOE STEP 1: "plain" (2 matrices) or "swiglu" (same as the dense SwiGLU FFN)
 
     # Special tokens
     pad_token_id: int = 0
@@ -82,6 +84,10 @@ class ModelConfig:
 
     # Training
     tie_word_embeddings: bool = True
+
+    # QWEN: settings needed to run Qwen3 weights (defaults keep the old models unchanged)
+    rope_base: float = 10000.0  # QWEN: Qwen3 uses 1,000,000
+    qk_norm: bool = False       # QWEN: RMSNorm on each q and k head before RoPE (Qwen3: True)
 
     def __post_init__(self):
         """Validate configuration after initialization."""
@@ -115,7 +121,7 @@ class ModelConfig:
         if self.norm_position not in valid_norm_positions:
             raise ValueError(f"norm_position must be one of {valid_norm_positions}")
 
-        valid_ffn_types = ["standard", "glu", "swiglu", "geglu", "moe"]
+        valid_ffn_types = ["standard", "glu", "swiglu", "geglu", "moe", "moe_ds"]  # FEATURE: "moe_ds" = DeepSeek-style MoE
         if self.ffn_type not in valid_ffn_types:
             raise ValueError(f"ffn_type must be one of {valid_ffn_types}")
 
@@ -143,10 +149,14 @@ class ModelConfig:
             "activation": self.activation,
             "num_experts": self.num_experts,
             "top_k_experts": self.top_k_experts,
+            "num_shared_experts": self.num_shared_experts,
+            "expert_type": self.expert_type,
             "pad_token_id": self.pad_token_id,
             "bos_token_id": self.bos_token_id,
             "eos_token_id": self.eos_token_id,
             "tie_word_embeddings": self.tie_word_embeddings,
+            "rope_base": self.rope_base,  # QWEN
+            "qk_norm": self.qk_norm,      # QWEN
         }
 
     @classmethod

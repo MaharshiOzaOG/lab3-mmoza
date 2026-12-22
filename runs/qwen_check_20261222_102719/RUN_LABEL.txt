@@ -1,0 +1,5 @@
+﻿What: first Qwen check run.
+Why: compare my code with Hugging Face's Qwen3.
+Result: Hugging Face reference ran (top-1 ' Paris', chat answer '19'). My code crashed while loading: the name check counted my RoPE table (pos_encoding.inv_freq, computed not loaded) as missing.
+Verdict: invalid (crash, no comparison). Fixed in src\qwen.py: buffers are kept from my own model. Re-run in the next folder.
+

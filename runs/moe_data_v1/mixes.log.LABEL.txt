@@ -1,0 +1,5 @@
+Run:      moe_task_mix_v1, first build
+Verdict:  STOPPED - on purpose, by Claude
+Because:  The story step loaded the tokenizer once per story and would have taken hours. Fixed; built again into output\moe_task_mix_v1.
+          The mixes here were complete, but nothing else was written. Not used.
+Files:    runs\moe_data_v1\mixes.log

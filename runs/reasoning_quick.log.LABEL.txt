@@ -1,0 +1,52 @@
+RUN LABEL  (added 2026-12-22 by Claude. Nothing here was renamed, moved or edited; only this label file was added.)
+All runs in time order: M:\College\Study\lab3-mmoza\docs_local\08_run_labels\run_labels.html
+Times are US Eastern (laptop time).
+==================================================================================================================
+Run:      reasoning data v1 (counting questions)
+Verdict:  DATA - unbalanced: the answer can be guessed from the asked word
+When:     2026-12-21 14:35 (train and test); dev.jsonl and rl_train.jsonl added 20:50; dev1000.jsonl added 21:10
+What:     Count a word in 3-5 story lines. Target: <think> line 1 has a, total t. ... </think> Answer: N. 20,000
+          training and 500 test questions (answers 0-3). Later: dev.jsonl (300) and rl_train.jsonl (30,000) for
+          GRPO v2, dev1000.jsonl (1,000) for tuning.
+Code:     scripts\make_reasoning_data.py; scripts\make_reasoning_rl_data.py (dev, rl_train, dev1000)
+Because:  The answers are not balanced per word: 'the' is usually 3, 'park' is almost always 0. A guess that only
+          checks whether the word is there and then says that word's usual number gets 67.8%, more than the SFT
+          model. The overall answer counts look balanced, which hid this.
+Evidence: runs\reasoning_v4\learn_check.log;
+          M:\College\Study\lab3-mmoza\docs_local\07_mistakes\backup_project_mistakes.html (RSN-1)
+Files:    output\reasoning\
+------------------------------------------------------------------------------------------------------------------
+Run:      reasoning_quick_sft (reasoning SFT v1)
+Verdict:  GUESSING - not real counting: the model guesses the number from the word
+When:     2026-12-21 14:52 (finished; training about 5 min)
+What:     Fine-tuned (SFT) base_quick on 20,000 counting questions with line-by-line <think> steps, 2 epochs.
+Why:      Teach the model to count step by step before GRPO.
+Code:     scripts\train_reasoning_sft.py, src\data\sft_dataset.py, scripts\eval_reasoning.py (started by
+          scripts\run_reasoning.ps1)
+Data:     output\reasoning (unbalanced, see output\reasoning\DATA_LABEL.txt)
+From:     checkpoints\base_quick\best_model.pt
+Result:   Claimed: 66.0% right on 500 test questions, format 100%, against 26.4% for 'always answer 1'.
+Because:  A guess that only checks whether the word is there and then says that word's usual number gets 67.8%,
+          more than the model. When the true count is not the word's usual number, the model is right only 22.7%.
+          Taking one copy of the word out lowers its answer only 2.6% of the time. Its per-line counts are right
+          57.1%, the same as writing 0 on every line (57.0%). Also: test.jsonl was the validation set that picked
+          best_model.pt (scripts\train_reasoning_sft.py line 35), so the test set was not untouched.
+Real:     The <think> step format was learned (100%).
+Evidence: runs\reasoning_v4\learn_check.log; runs\reasoning_v3\real_counting.log;
+          M:\College\Study\lab3-mmoza\docs_local\07_mistakes\backup_project_mistakes.html (RSN-1 to RSN-4)
+Files:    checkpoints\reasoning_quick_sft\; runs\reasoning_quick.log
+------------------------------------------------------------------------------------------------------------------
+Run:      reasoning_quick_rl (GRPO v1)
+Verdict:  NO GAIN - 63.4% after GRPO vs 66.0% before, and it starts from a guessing model
+When:     2026-12-21 16:00 (finished; about 1 hour)
+What:     GRPO on the SFT model, 200 steps, reward = final answer right.
+Code:     scripts\train_reasoning_rl.py (v1), src\training\rl\ (started by scripts\run_reasoning.ps1)
+Data:     output\reasoning\train.jsonl
+From:     checkpoints\reasoning_quick_sft\best_model.pt
+Result:   63.4% on the 500 test questions (SFT was 66.0%). The '0.700' at the very end of the log is a 20-question
+          quick check, not a result.
+Because:  Lower than where it started. GRPO can only push up a skill the model already partly has, and the SFT
+          model was guessing, not counting.
+Evidence: runs\reasoning_quick.log;
+          M:\College\Study\lab3-mmoza\docs_local\07_mistakes\backup_project_mistakes.html (RSN-5)
+Files:    checkpoints\reasoning_quick_rl\; runs\reasoning_quick.log

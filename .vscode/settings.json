@@ -1,0 +1,13 @@
+{
+  "better-comments.tags": [
+    {
+      "tag": "[study]",
+      "color": "#ffffff",
+      "strikethrough": false,
+      "underline": false,
+      "backgroundColor": "#1f6feb",
+      "bold": true,
+      "italic": false
+    }
+  ]
+}

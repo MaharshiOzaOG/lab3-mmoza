@@ -1,0 +1,5 @@
+﻿What: GPU memory of MY 4-bit Qwen3-1.7B at the full 4096-token cap (RTX 3050 4 GB).
+Why: Maharshi wants to know how much room is left for future additions (bigger model, LoRA, ...).
+Result: weights 1.35 GB, peak 2.33 GB (PyTorch held 2.50), free before loading 3.47 GB, headroom ~0.97 GB.
+Verdict: valid: fits on the card with ~1 GB spare at the full 4096 tokens (256-token prompt pieces). Memory measurement only (text quality not judged here).
+

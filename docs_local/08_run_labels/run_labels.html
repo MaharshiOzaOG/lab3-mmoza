@@ -1,0 +1,873 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Every run, in time order</title><style>
+:root{--bg:#fbfaf7;--fg:#1f2328;--muted:#5b616b;--line:#e3e0d8;--card:#fff;--acc:#0b5cad}
+@media all{:root{--bg:#16181c;--fg:#e6e6e3;--muted:#a0a4ab;--line:#2f333a;--card:#1d2026;--acc:#58a6ff}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15.5px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1060px;margin:0 auto;padding:36px 22px 80px}h1{font-size:28px;margin:0 0 4px}.sub{color:var(--muted);margin:0 0 22px}
+a{color:var(--acc)}h2{font-size:20px;margin:34px 0 10px}
+.chip{display:inline-block;color:#fff;font-weight:700;font-size:11.5px;letter-spacing:.05em;padding:2px 9px;border-radius:99px;white-space:nowrap}
+.legend{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:6px 18px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.legend div{font-size:14px;color:var(--muted);display:grid;grid-template-columns:104px 1fr;gap:8px;align-items:start}.legend .chip{text-align:center;margin-top:2px}
+.counts{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}.counts span{font-size:14px}
+.todo{border:2px solid #cf222e;border-radius:12px;padding:12px 16px;background:var(--card);margin-top:18px}.todo h3{margin:0 0 6px;color:#cf222e;font-size:16px}
+.todo code{font:13px ui-monospace,Consolas,monospace}
+.day{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px 16px;margin:10px 0}
+.day b{font-size:15px}.bar{position:relative;height:46px;margin:10px 4px 0;border-top:2px solid var(--line)}
+.tick{position:absolute;top:0;height:8px;border-left:1px solid var(--line);font-size:11px;color:var(--muted);padding-left:3px;transform:translateX(-1px)}
+.tick span{position:absolute;top:8px;left:-12px;width:30px;text-align:center}
+.dot{position:absolute;top:-9px;width:16px;height:16px;border-radius:50%;border:2px solid var(--card);transform:translateX(-8px);display:block}
+.dot:hover{transform:translateX(-8px) scale(1.35)}
+.run{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--c);border-radius:10px;margin:8px 0;padding:0}
+.run summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:62px 118px 1fr;gap:10px;align-items:start;padding:10px 14px}
+.run summary::-webkit-details-marker{display:none}.run .t{font:600 14px ui-monospace,Consolas,monospace;color:var(--muted);padding-top:1px}
+.run .n{font-weight:650}.run .v{color:var(--muted);font-size:14.5px}.run .chip{background:var(--c);justify-self:start;margin-top:2px}
+.run[open] summary{border-bottom:1px solid var(--line)}
+.f{display:grid;grid-template-columns:96px 1fr;gap:4px 12px;padding:10px 16px 14px 86px;font-size:14.5px}
+.f .k{color:var(--muted);font-weight:600}.f .x{min-width:0;overflow-wrap:anywhere}
+.other{margin:0 16px 12px 86px;padding:8px 12px;border:1px dashed var(--line);border-radius:8px;font-size:14px}
+.guess{color:var(--muted);font-weight:400}
+footer{margin-top:36px;padding-top:14px;border-top:1px solid var(--line);color:var(--muted);font-size:14px}
+code{font:13px ui-monospace,Consolas,monospace}
+</style></head><body><main>
+<h1>Every run, in time order</h1>
+<p class="sub">Backup project <code>lab3-mmoza_backup_completed_optionals</code>. Built from the label file next to each run (nothing in the runs was renamed or changed). Times are laptop time (US Eastern). Built 2026-12-22 09:16.</p>
+<div class="legend">
+<div><span class="chip" style="background:#1a7f37">OK</span>real result, you can trust it</div>
+<div><span class="chip" style="background:#cf222e">SHORTCUT</span>the score is real, but the model used a shortcut, not the skill</div>
+<div><span class="chip" style="background:#a40e26">GUESSING</span>the model guessed from a hint instead of doing the task</div>
+<div><span class="chip" style="background:#d1242f">BUGGY CODE</span>the code had bugs during this run, so its numbers can&#x27;t be trusted</div>
+<div><span class="chip" style="background:#b07800">NO GAIN</span>ran fine, but did not beat what it started from</div>
+<div><span class="chip" style="background:#8250df">OVERSTATED</span>a summary that claims more than the numbers show</div>
+<div><span class="chip" style="background:#0969da">AUDIT</span>a check of other runs: this is the evidence</div>
+<div><span class="chip" style="background:#57606a">DATA</span>data that was made or downloaded</div>
+<div><span class="chip" style="background:#8c959f">SMOKE TEST</span>a tiny run to see that the code works; the numbers mean nothing</div>
+<div><span class="chip" style="background:#9a6700">STOPPED</span>stopped on purpose before the end</div>
+<div><span class="chip" style="background:#3d444d">CRASHED</span>error or empty log, no result</div>
+<div><span class="chip" style="background:#bc4c00">BUG RUN</span>ran with a known bug, kept to show the bug</div>
+<div><span class="chip" style="background:#adb5bd">SCRATCH</span>helper test, scripts or a code copy; no model result</div>
+<div><span class="chip" style="background:#1b7c83">IN PROGRESS</span>still running</div>
+</div>
+<div class="counts"><span><span class="chip" style="background:#1a7f37">OK</span> 10</span><span><span class="chip" style="background:#cf222e">SHORTCUT</span> 3</span><span><span class="chip" style="background:#a40e26">GUESSING</span> 1</span><span><span class="chip" style="background:#d1242f">BUGGY CODE</span> 4</span><span><span class="chip" style="background:#b07800">NO GAIN</span> 4</span><span><span class="chip" style="background:#8250df">OVERSTATED</span> 1</span><span><span class="chip" style="background:#0969da">AUDIT</span> 10</span><span><span class="chip" style="background:#57606a">DATA</span> 17</span><span><span class="chip" style="background:#8c959f">SMOKE TEST</span> 3</span><span><span class="chip" style="background:#9a6700">STOPPED</span> 8</span><span><span class="chip" style="background:#3d444d">CRASHED</span> 5</span><span><span class="chip" style="background:#bc4c00">BUG RUN</span> 1</span><span><span class="chip" style="background:#adb5bd">SCRATCH</span> 3</span><span><span class="chip" style="background:#1b7c83">IN PROGRESS</span> 4</span></div>
+<div class="todo"><h3>Not labeled yet (19)</h3>
+<div>Logs, checkpoint folders and data folders that no label talks about. Running jobs show up here until they get a label.</div><ul>
+<li><code><a href="../../../lab3-mmoza_backup_completed_optionals/runs/reasoning_v5/proof_2.json">runs\reasoning_v5\proof_2.json</a></code> <span class="guess">(2026-12-22 00:29)</span></li>
+<li><code><a href="../../../lab3-mmoza_backup_completed_optionals/runs/reasoning_v5/proof_2.log">runs\reasoning_v5\proof_2.log</a></code> <span class="guess">(2026-12-22 00:29)</span></li>
+<li><code><a href="../../../lab3-mmoza_backup_completed_optionals/output/reasoning_v6_long">output\reasoning_v6_long</a></code> <span class="guess">(2026-12-22 00:29)</span></li>
+<li><code><a href="../../../lab3-mmoza_backup_completed_optionals/runs/reasoning_v6/two_in_one_line_new_sft.log">runs\reasoning_v6\two_in_one_line_new_sft.log</a></code> <span class="guess">(2026-12-22 00:31)</span></li>
+<li><code><a href="../../../lab3-mmoza_backup_completed_optionals/runs/reasoning_v5/dev_question_check.txt">runs\reasoning_v5\dev_question_check.txt</a></code> <span class="guess">(2026-12-22 00:33)</span></li>
+<li><code><a href="../../../lab3-mmoza_backup_completed_optionals/runs/reasoning_v6/handmade_stories.txt">runs\reasoning_v6\handmade_stories.txt</a></code> <span class="guess">(2026-12-22 01:15)</span></li>
+<li><code><a href="../../../lab3-mmoza_backup_completed_optionals/runs/reasoning_v6/changes_1.json">runs\reasoning_v6\changes_1.json</a></code> <span class="guess">(2026-12-22 01:27)</span></li>
+<li><code><a href="../../../lab3-mmoza_backup_completed_optionals/runs/reasoning_v6/changes_new_words_1.json">runs\reasoning_v6\changes_new_words_1.json</a></code> <span class="guess">(2026-12-22 01:36)</span></li>
+<li><code><a href="../../../lab3-mmoza_backup_completed_optionals/runs/reasoning_audit_independent/data_checks.log">runs\reasoning_audit_independent\data_checks.log</a></code> <span class="guess">(2026-12-22 02:01)</span></li>
+<li><code><a href="../../../lab3-mmoza_backup_completed_optionals/runs/reasoning_audit_independent/model_checks.log">runs\reasoning_audit_independent\model_checks.log</a></code> <span class="guess">(2026-12-22 02:01)</span></li>
+<li><code><a href="../../../lab3-mmoza_backup_completed_optionals/runs/reasoning_audit_independent/multiply_v1/multiply_checks.log">runs\reasoning_audit_independent\multiply_v1\multiply_checks.log</a></code> <span class="guess">(2026-12-22 02:52)</span></li>
+<li><code><a href="../../../lab3-mmoza_backup_completed_optionals/output/task_who_v1">output\task_who_v1</a></code> <span class="guess">(2026-12-22 08:41)</span></li>
+<li><code><a href="../../../lab3-mmoza_backup_completed_optionals/output/task_where_v1">output\task_where_v1</a></code> <span class="guess">(2026-12-22 08:42)</span></li>
+<li><code><a href="../../../lab3-mmoza_backup_completed_optionals/output/task_wordmath_v1">output\task_wordmath_v1</a></code> <span class="guess">(2026-12-22 08:43)</span></li>
+<li><code><a href="../../../lab3-mmoza_backup_completed_optionals/runs/moe_data_v1/tasks.log">runs\moe_data_v1\tasks.log</a></code> <span class="guess">(2026-12-22 08:44)</span></li>
+<li><code><a href="../../../lab3-mmoza_backup_completed_optionals/output/moe_sft_mix_v1">output\moe_sft_mix_v1</a></code> <span class="guess">(2026-12-22 08:58)</span></li>
+<li><code><a href="../../../lab3-mmoza_backup_completed_optionals/output/moe_base_mix_v1">output\moe_base_mix_v1</a></code> <span class="guess">(2026-12-22 08:59)</span></li>
+<li><code><a href="../../../lab3-mmoza_backup_completed_optionals/output/packed/moe_base_mix_v1">output\packed\moe_base_mix_v1</a></code> <span class="guess">(2026-12-22 09:03)</span></li>
+<li><code><a href="../../../lab3-mmoza_backup_completed_optionals/runs/moe_data_v1/mixes_2.log">runs\moe_data_v1\mixes_2.log</a></code> <span class="guess">(2026-12-22 09:03)</span></li>
+</ul></div>
+<h2>Day by day</h2>
+<div class="day"><b>Saturday 19 December 2026</b> &nbsp;<span class="guess">4 runs. Each dot is a run: hover for its name, click to jump.</span><div class="bar">
+<div class="tick" style="left:0.00%"><span>00</span></div>
+<div class="tick" style="left:12.50%"><span>03</span></div>
+<div class="tick" style="left:25.00%"><span>06</span></div>
+<div class="tick" style="left:37.50%"><span>09</span></div>
+<div class="tick" style="left:50.00%"><span>12</span></div>
+<div class="tick" style="left:62.50%"><span>15</span></div>
+<div class="tick" style="left:75.00%"><span>18</span></div>
+<div class="tick" style="left:87.50%"><span>21</span></div>
+<div class="tick" style="left:100.00%"><span>24</span></div>
+<a class="dot" href="#run0" title="01:56  DATA  tinystories_train_3k (3,000 stories)" style="left:8.06%;background:#57606a"></a>
+<a class="dot" href="#run1" title="01:56  DATA  tinystories_smoke_3k (packed)" style="left:8.06%;background:#57606a"></a>
+<a class="dot" href="#run2" title="02:00  BUG RUN  local_smoke_amp (first laptop GPU test, ORIGINAL code)" style="left:8.33%;background:#bc4c00"></a>
+<a class="dot" href="#run3" title="02:04  OK  local_smoke_amp_init (same test, weight init fixed)" style="left:8.61%;background:#1a7f37"></a>
+</div></div>
+<div class="day"><b>Monday 21 December 2026</b> &nbsp;<span class="guess">45 runs. Each dot is a run: hover for its name, click to jump.</span><div class="bar">
+<div class="tick" style="left:0.00%"><span>00</span></div>
+<div class="tick" style="left:12.50%"><span>03</span></div>
+<div class="tick" style="left:25.00%"><span>06</span></div>
+<div class="tick" style="left:37.50%"><span>09</span></div>
+<div class="tick" style="left:50.00%"><span>12</span></div>
+<div class="tick" style="left:62.50%"><span>15</span></div>
+<div class="tick" style="left:75.00%"><span>18</span></div>
+<div class="tick" style="left:87.50%"><span>21</span></div>
+<div class="tick" style="left:100.00%"><span>24</span></div>
+<a class="dot" href="#run4" title="00:00  DATA  reasoning_marked (fair questions, other steps)" style="left:0.00%;background:#57606a"></a>
+<a class="dot" href="#run5" title="12:24  DATA  download_300k (TinyStories, first 300,000 stories)" style="left:51.67%;background:#57606a"></a>
+<a class="dot" href="#run6" title="12:25  OK  bugfix_check_init (init fix, checked in the backup code)" style="left:51.74%;background:#1a7f37"></a>
+<a class="dot" href="#run7" title="12:28  DATA  tinystories_300k (packed)" style="left:51.94%;background:#57606a"></a>
+<a class="dot" href="#run8" title="12:30  OK  bugfix_check_sqrt (token scaling test)" style="left:52.08%;background:#1a7f37"></a>
+<a class="dot" href="#run9" title="12:30  OK  optional feature checks" style="left:52.08%;background:#1a7f37"></a>
+<a class="dot" href="#run10" title="12:35  STOPPED  speedtest (speed check for the base_quick settings)" style="left:52.43%;background:#9a6700"></a>
+<a class="dot" href="#run11" title="12:38  DATA  download_full (all of TinyStories)" style="left:52.64%;background:#57606a"></a>
+<a class="dot" href="#run12" title="12:40  SMOKE TEST  RAG smoke tests (code checks)" style="left:52.78%;background:#8c959f"></a>
+<a class="dot" href="#run13" title="12:41  DATA  RAG data (made-up people)" style="left:52.85%;background:#57606a"></a>
+<a class="dot" href="#run14" title="12:42  SMOKE TEST  reasoning smoke tests (code checks)" style="left:52.92%;background:#8c959f"></a>
+<a class="dot" href="#run15" title="12:45  SCRATCH  reasoning check scripts" style="left:53.12%;background:#adb5bd"></a>
+<a class="dot" href="#run16" title="12:56  STOPPED  base_quick, first try with batch 24 (killed)" style="left:53.89%;background:#9a6700"></a>
+<a class="dot" href="#run17" title="12:57  CRASHED  rag_eval_base_before (failed first try)" style="left:53.96%;background:#3d444d"></a>
+<a class="dot" href="#run18" title="13:10  DATA  pack_full (all of TinyStories, turned into tokens)" style="left:54.86%;background:#57606a"></a>
+<a class="dot" href="#run19" title="14:09  OK  base_quick (main base model)" style="left:58.96%;background:#1a7f37"></a>
+<a class="dot" href="#run20" title="14:10  CRASHED  rag_sft_quick.log (empty)" style="left:59.03%;background:#3d444d"></a>
+<a class="dot" href="#run21" title="14:12  SHORTCUT  rag_sft_quick (RAG model)" style="left:59.17%;background:#cf222e"></a>
+<a class="dot" href="#run22" title="14:12  CRASHED  rag_eval_quick.log (failed try)" style="left:59.17%;background:#3d444d"></a>
+<a class="dot" href="#run23" title="14:35  DATA  reasoning data v1 (counting questions)" style="left:60.76%;background:#57606a"></a>
+<a class="dot" href="#run24" title="14:52  GUESSING  reasoning_quick_sft (reasoning SFT v1)" style="left:61.94%;background:#a40e26"></a>
+<a class="dot" href="#run25" title="16:00  NO GAIN  reasoning_quick_rl (GRPO v1)" style="left:66.67%;background:#b07800"></a>
+<a class="dot" href="#run26" title="16:03  OK  final tests (code tests)" style="left:66.88%;background:#1a7f37"></a>
+<a class="dot" href="#run27" title="16:06  SHORTCUT  final tests (RAG questions + reasoning re-check)" style="left:67.08%;background:#cf222e"></a>
+<a class="dot" href="#run28" title="16:36  OVERSTATED  RESULTS.html (results page)" style="left:69.17%;background:#8250df"></a>
+<a class="dot" href="#run29" title="20:48  SCRATCH  language_model.py copy from before the EOS fix" style="left:86.67%;background:#adb5bd"></a>
+<a class="dot" href="#run30" title="20:50  BUGGY CODE  GRPO v2 prep (checks + data)" style="left:86.81%;background:#d1242f"></a>
+<a class="dot" href="#run31" title="20:52  SCRATCH  argtest (PowerShell argument test)" style="left:86.94%;background:#adb5bd"></a>
+<a class="dot" href="#run32" title="21:07  BUGGY CODE  reasoning_quick_rl_v2_short1 (GRPO v2, first short run)" style="left:87.99%;background:#d1242f"></a>
+<a class="dot" href="#run33" title="21:27  BUGGY CODE  reasoning_quick_rl_v2_tuneA (GRPO v2, answer + step reward)" style="left:89.38%;background:#d1242f"></a>
+<a class="dot" href="#run34" title="21:44  BUGGY CODE  reasoning_quick_rl_v2_tuneB (GRPO v2, stronger step reward)" style="left:90.56%;background:#d1242f"></a>
+<a class="dot" href="#run35" title="21:47  AUDIT  GRPO v2 code review" style="left:90.76%;background:#0969da"></a>
+<a class="dot" href="#run36" title="21:48  OK  GRPO v3 unit checks" style="left:90.83%;background:#1a7f37"></a>
+<a class="dot" href="#run37" title="22:03  NO GAIN  reasoning_quick_rl_v2_tuneC (GRPO v2, final-answer reward only)" style="left:91.88%;background:#b07800"></a>
+<a class="dot" href="#run38" title="22:03  DATA  reasoning test set 2k" style="left:91.88%;background:#57606a"></a>
+<a class="dot" href="#run39" title="22:30  NO GAIN  reasoning_quick_rl_v3_short1 (GRPO v3, lr 5e-5)" style="left:93.75%;background:#b07800"></a>
+<a class="dot" href="#run40" title="22:56  NO GAIN  reasoning_quick_rl_v3_short2 (GRPO v3, lr 2e-5)" style="left:95.56%;background:#b07800"></a>
+<a class="dot" href="#run41" title="23:14  AUDIT  real counting check (steps, not only answers)" style="left:96.81%;background:#0969da"></a>
+<a class="dot" href="#run42" title="23:37  DATA  fair counting questions (reasoning_fair)" style="left:98.40%;background:#57606a"></a>
+<a class="dot" href="#run43" title="23:38  AUDIT  counting-or-guessing check (learn_check)" style="left:98.47%;background:#0969da"></a>
+<a class="dot" href="#run44" title="23:39  CRASHED  learn_fair, first try" style="left:98.54%;background:#3d444d"></a>
+<a class="dot" href="#run45" title="23:44  OK  reasoning_sft_fair (more SFT on the fair questions, short steps)" style="left:98.89%;background:#1a7f37"></a>
+<a class="dot" href="#run46" title="23:47  AUDIT  RAG shortcut audit" style="left:99.10%;background:#0969da"></a>
+<a class="dot" href="#run47" title="23:55  DATA  reasoning_fair_long (harder fair questions)" style="left:99.65%;background:#57606a"></a>
+<a class="dot" href="#run48" title="23:57  AUDIT  RAG answering audit (part 2)" style="left:99.79%;background:#0969da"></a>
+</div></div>
+<div class="day"><b>Tuesday 22 December 2026</b> &nbsp;<span class="guess">25 runs. Each dot is a run: hover for its name, click to jump.</span><div class="bar">
+<div class="tick" style="left:0.00%"><span>00</span></div>
+<div class="tick" style="left:12.50%"><span>03</span></div>
+<div class="tick" style="left:25.00%"><span>06</span></div>
+<div class="tick" style="left:37.50%"><span>09</span></div>
+<div class="tick" style="left:50.00%"><span>12</span></div>
+<div class="tick" style="left:62.50%"><span>15</span></div>
+<div class="tick" style="left:75.00%"><span>18</span></div>
+<div class="tick" style="left:87.50%"><span>21</span></div>
+<div class="tick" style="left:100.00%"><span>24</span></div>
+<a class="dot" href="#run49" title="00:00  IN PROGRESS  multiply_sft_v1 (multiplication, 4 stages from 1x1 to 3x3)" style="left:0.00%;background:#1b7c83"></a>
+<a class="dot" href="#run50" title="00:00  DATA  multiply_v1 (a x b with every digit step written, 1x1 to 3x3)" style="left:0.00%;background:#57606a"></a>
+<a class="dot" href="#run51" title="00:00  DATA  reasoning_v8b (v8 after the audit)" style="left:0.00%;background:#57606a"></a>
+<a class="dot" href="#run52" title="00:11  CRASHED  proof, first try" style="left:0.76%;background:#3d444d"></a>
+<a class="dot" href="#run53" title="00:12  DATA  reasoning_fair_new_words (test only)" style="left:0.83%;background:#57606a"></a>
+<a class="dot" href="#run54" title="00:24  IN PROGRESS  output\rag_v2\DATA_LABEL.txt" style="left:1.67%;background:#1b7c83"></a>
+<a class="dot" href="#run55" title="00:30  DATA  reasoning_v6_short (short fair questions, word often twice in one line)" style="left:2.08%;background:#57606a"></a>
+<a class="dot" href="#run56" title="00:30  STOPPED  reasoning_v6_long (6 to 8 line questions)" style="left:2.08%;background:#9a6700"></a>
+<a class="dot" href="#run57" title="00:31  SMOKE TEST  reasoning_rl_v4_short1 (GRPO v4 speed test)" style="left:2.15%;background:#8c959f"></a>
+<a class="dot" href="#run58" title="00:52  OK  reasoning_rl_v6_short1 (GRPO on the simple question set)" style="left:3.61%;background:#1a7f37"></a>
+<a class="dot" href="#run59" title="01:09  OK  reasoning_sft_v6_same_time (plain SFT, as a fair comparison for GRPO) + nine change tests" style="left:4.79%;background:#1a7f37"></a>
+<a class="dot" href="#run60" title="01:30  AUDIT  handmade stories and new question wordings, three models" style="left:6.25%;background:#0969da"></a>
+<a class="dot" href="#run61" title="01:32  AUDIT  independent audit of the counting SFT and GRPO, plus a pre-training audit of v7 any-word data" style="left:6.39%;background:#0969da"></a>
+<a class="dot" href="#run62" title="01:32  AUDIT  nine change tests on words never asked in training" style="left:6.39%;background:#0969da"></a>
+<a class="dot" href="#run63" title="01:33  SHORTCUT  reasoning_v7_any_word (5,167 different words)" style="left:6.46%;background:#cf222e"></a>
+<a class="dot" href="#run64" title="01:36  STOPPED  reasoning_sft_v7_any_word (SFT on questions about 5,167 different words)" style="left:6.67%;background:#9a6700"></a>
+<a class="dot" href="#run65" title="02:00  STOPPED  reasoning_v8, first build" style="left:8.33%;background:#9a6700"></a>
+<a class="dot" href="#run66" title="02:06  DATA  reasoning_v8 (count any word, stories of 3 to 10 lines)" style="left:8.75%;background:#57606a"></a>
+<a class="dot" href="#run67" title="02:10  AUDIT  independent pre-training audit of output\reasoning_v8 (count any word, 3-10 lines)" style="left:9.03%;background:#0969da"></a>
+<a class="dot" href="#run68" title="02:40  AUDIT  independent pre-training audit of output\multiply_v1 and the new multiplication scripts" style="left:11.11%;background:#0969da"></a>
+<a class="dot" href="#run69" title="03:11  IN PROGRESS  output\moe_probe_v1\DATA_LABEL.txt" style="left:13.26%;background:#1b7c83"></a>
+<a class="dot" href="#run70" title="08:57  STOPPED  moe_task_mix_v1, first build" style="left:37.29%;background:#9a6700"></a>
+<a class="dot" href="#run71" title="08:58  STOPPED  reasoning_sft_v8, first try (batch 32)" style="left:37.36%;background:#9a6700"></a>
+<a class="dot" href="#run72" title="09:16  STOPPED  reasoning_sft_v8_b16, first try" style="left:38.61%;background:#9a6700"></a>
+<a class="dot" href="#run73" title="09:20  IN PROGRESS  reasoning_sft_v8_12k (counting any word, v8b data)" style="left:38.89%;background:#1b7c83"></a>
+</div></div>
+<h2>Saturday 19 December 2026</h2>
+<details class="run" id="run0" style="--c:#57606a"><summary><span class="t">01:56</span><span class="chip">DATA</span><span><span class="n">tinystories_train_3k (3,000 stories)</span><br><span class="v">small set for smoke tests</span></span></summary><div class="f">
+<div class="k">When</div><div class="x">2026-12-19 01:56 (copied with the original folder)</div>
+<div class="k">What</div><div class="x">3,000 TinyStories stories, used only for the tiny smoke-test models.</div>
+<div class="k">Files</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/output/english_data/tinystories_train_3k.jsonl">output\english_data\tinystories_train_3k.jsonl</a></div>
+<div class="k">Label</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/output/english_data/DATA_LABEL.txt">output\english_data\DATA_LABEL.txt</a></div></div>
+</details>
+<details class="run" id="run1" style="--c:#57606a"><summary><span class="t">01:56</span><span class="chip">DATA</span><span><span class="n">tinystories_smoke_3k (packed)</span><br><span class="v">small set for smoke tests</span></span></summary><div class="f">
+<div class="k">When</div><div class="x">2026-12-19 01:56 (copied with the original folder)</div>
+<div class="k">What</div><div class="x">The 3,000-story set as token files: 2,780 training and 146 validation stories. Used by local_smoke_amp, local_smoke_amp_init, bugfix_check_init and bugfix_check_sqrt.</div>
+<div class="k">Files</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/output/packed/tinystories_smoke_3k">output\packed\tinystories_smoke_3k\</a></div>
+<div class="k">Label</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/output/packed/DATA_LABEL.txt">output\packed\DATA_LABEL.txt</a></div></div>
+</details>
+<details class="run" id="run2" style="--c:#bc4c00"><summary><span class="t">02:00</span><span class="chip">BUG RUN</span><span><span class="n">local_smoke_amp (first laptop GPU test, ORIGINAL code)</span><br><span class="v">trained with the weight-init bug; kept to show the bug</span></span></summary><div class="f">
+<div class="k">When</div><div class="x">2026-12-19 02:00 (finished; about 2 min)</div>
+<div class="k">What</div><div class="x">Tiny model (256 wide, 4 layers) trained 2 epochs on 2,780 short stories on the laptop GPU.</div>
+<div class="k">Why</div><div class="x">First check that training runs on the RTX 3050.</div>
+<div class="k">Code</div><div class="x">Original lab3-mmoza code: _init_weights in <a href="../../../lab3-mmoza_backup_completed_optionals/src/model/language_model.py">src\model\language_model.py</a> was only `pass` (weights never set up).</div>
+<div class="k">Data</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/output/packed/tinystories_smoke_3k">output\packed\tinystories_smoke_3k</a> (2,780 training stories)</div>
+<div class="k">Result</div><div class="x">Start loss 186.7 (a fresh model should start near 9). Val loss after 2 epochs 6.82.</div>
+<div class="k">Why this verdict</div><div class="x">The start loss of 187 shows the weights were never set up. This run is the proof of that bug, not a usable model.</div>
+<div class="k">Evidence</div><div class="x"><a href="../../local/train_smoke.log">M:\College\Study\lab3-mmoza\local\train_smoke.log</a> (the log is in the original folder)</div>
+<div class="k">Files</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/checkpoints/local_smoke_amp">checkpoints\local_smoke_amp\</a> (copy of the original folder&#x27;s checkpoint)</div>
+<div class="k">Label</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/checkpoints/local_smoke_amp/RUN_LABEL.txt">checkpoints\local_smoke_amp\RUN_LABEL.txt</a></div></div>
+</details>
+<details class="run" id="run3" style="--c:#1a7f37"><summary><span class="t">02:04</span><span class="chip">OK</span><span><span class="n">local_smoke_amp_init (same test, weight init fixed)</span><br><span class="v">proves the init fix (start loss 187 -&gt; 9)</span></span></summary><div class="f">
+<div class="k">When</div><div class="x">2026-12-19 02:04 (finished; about 2 min)</div>
+<div class="k">What</div><div class="x">Same tiny model, data and settings as local_smoke_amp, but with the weights set up (normal, std 0.02).</div>
+<div class="k">Why</div><div class="x">To prove the missing weight init was the bug.</div>
+<div class="k">Code</div><div class="x">Original code with the weight init patched in for this test.</div>
+<div class="k">Data</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/output/packed/tinystories_smoke_3k">output\packed\tinystories_smoke_3k</a></div>
+<div class="k">Result</div><div class="x">Start loss 9.07. Val loss 5.667 (was 6.82 without the fix).</div>
+<div class="k">Why this verdict</div><div class="x">Only the init changed, and the start loss dropped from 187 to 9.</div>
+<div class="k">Evidence</div><div class="x"><a href="../../local/train_smoke_init.log">M:\College\Study\lab3-mmoza\local\train_smoke_init.log</a></div>
+<div class="k">Files</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/checkpoints/local_smoke_amp_init">checkpoints\local_smoke_amp_init\</a> (copy of the original folder&#x27;s checkpoint)</div>
+<div class="k">Label</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/checkpoints/local_smoke_amp_init/RUN_LABEL.txt">checkpoints\local_smoke_amp_init\RUN_LABEL.txt</a></div></div>
+</details>
+<h2>Monday 21 December 2026</h2>
+<details class="run" id="run4" style="--c:#57606a"><summary><span class="t">00:00</span><span class="chip">DATA</span><span><span class="n">reasoning_marked (fair questions, other steps)</span><br><span class="v">same questions as output\reasoning_fair, but the steps write the story again and number each copy</span></span></summary><div class="f">
+<div class="k">When</div><div class="x">2026-12-21 (evening)</div>
+<div class="k">Why</div><div class="x">Spare plan in case the short steps could not be learned. Not trained on yet.</div>
+<div class="k">Code</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/scripts/make_marked_steps.py">scripts\make_marked_steps.py</a></div>
+<div class="k">Files</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/output/reasoning_marked">output\reasoning_marked\</a></div>
+<div class="k">Label</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/output/reasoning_marked/DATA_LABEL.txt">output\reasoning_marked\DATA_LABEL.txt</a></div></div>
+</details>
+<details class="run" id="run5" style="--c:#57606a"><summary><span class="t">12:24</span><span class="chip">DATA</span><span><span class="n">download_300k (TinyStories, first 300,000 stories)</span><br><span class="v">download worked</span></span></summary><div class="f">
+<div class="k">When</div><div class="x">2026-12-21 12:24</div>
+<div class="k">What</div><div class="x">Downloaded the first 300,000 stories of TinyStories (train split) from Hugging Face.</div>
+<div class="k">Why</div><div class="x">Training data for base_quick.</div>
+<div class="k">Code</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/scripts/download_english_dataset.py">scripts\download_english_dataset.py</a></div>
+<div class="k">Result</div><div class="x">Saved 300,000 stories to <a href="../../../lab3-mmoza_backup_completed_optionals/output/english_data/tinystories_train_300k.jsonl">output\english_data\tinystories_train_300k.jsonl</a>.</div>
+<div class="k">Why this verdict</div><div class="x">The &#x27;AttributeError ... _recursion_count&#x27; at the end comes after the save. It is a harmless clean-up warning on Windows.</div>
+<div class="k">Files</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/runs/download_300k.log">runs\download_300k.log</a>; <a href="../../../lab3-mmoza_backup_completed_optionals/output/english_data/tinystories_train_300k.jsonl">output\english_data\tinystories_train_300k.jsonl</a></div>
+<div class="k">Label</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/output/english_data/DATA_LABEL.txt">output\english_data\DATA_LABEL.txt</a><br><a href="../../../lab3-mmoza_backup_completed_optionals/runs/download_300k.log.LABEL.txt">runs\download_300k.log.LABEL.txt</a></div></div>
+</details>
+<details class="run" id="run6" style="--c:#1a7f37"><summary><span class="t">12:25</span><span class="chip">OK</span><span><span class="n">bugfix_check_init (init fix, checked in the backup code)</span><br><span class="v">the backup fix gives exactly the same result as the earlier patched test</span></span></summary><div class="f">
+<div class="k">When</div><div class="x">2026-12-21 12:25 (finished; 68 s)</div>
+<div class="k">What</div><div class="x">Same tiny model, data and settings as local_smoke_amp_init, using the backup&#x27;s fixed <a href="../../../lab3-mmoza_backup_completed_optionals/src">src\</a>.</div>
+<div class="k">Why</div><div class="x">Check BACKUP FIX 1 (weight init in <a href="../../../lab3-mmoza_backup_completed_optionals/src/model/language_model.py">src\model\language_model.py</a>).</div>
+<div class="k">Code</div><div class="x">backup <a href="../../../lab3-mmoza_backup_completed_optionals/src">src\</a> with BACKUP FIX 1. Settings: <a href="../../../lab3-mmoza_backup_completed_optionals/runs/bugfix_check_init.yaml">runs\bugfix_check_init.yaml</a></div>
+<div class="k">Data</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/output/packed/tinystories_smoke_3k">output\packed\tinystories_smoke_3k</a></div>
+<div class="k">Result</div><div class="x">Val loss 5.6673, the same to 4 decimals as local_smoke_amp_init.</div>
+<div class="k">Why this verdict</div><div class="x">Same number as the earlier proof run, so the fix is right.</div>
+<div class="k">Files</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/runs/bugfix_check_init.log">runs\bugfix_check_init.log</a>; <a href="../../../lab3-mmoza_backup_completed_optionals/runs/bugfix_check_init.yaml">runs\bugfix_check_init.yaml</a>; <a href="../../../lab3-mmoza_backup_completed_optionals/checkpoints/bugfix_check_init">checkpoints\bugfix_check_init\</a></div>
+<div class="k">Label</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/checkpoints/bugfix_check_init/RUN_LABEL.txt">checkpoints\bugfix_check_init\RUN_LABEL.txt</a><br><a href="../../../lab3-mmoza_backup_completed_optionals/runs/bugfix_check_init.log.LABEL.txt">runs\bugfix_check_init.log.LABEL.txt</a></div></div>
+</details>
+<details class="run" id="run7" style="--c:#57606a"><summary><span class="t">12:28</span><span class="chip">DATA</span><span><span class="n">tinystories_300k (packed)</span><br><span class="v">training data of base_quick</span></span></summary><div class="f">
+<div class="k">When</div><div class="x">2026-12-21 12:28</div>
+<div class="k">What</div><div class="x">The 300,000 downloaded stories as token files, with BOS/EOS: 290,108 stories, 60.8M tokens, split 99% / 1%. 9,846 stories longer than 512 tokens were left out.</div>
+<div class="k">Code</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/scripts/prepare_packed_dataset.py">scripts\prepare_packed_dataset.py</a> (no log was saved)</div>
+<div class="k">Files</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/output/packed/tinystories_300k">output\packed\tinystories_300k\</a></div>
+<div class="k">Label</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/output/packed/DATA_LABEL.txt">output\packed\DATA_LABEL.txt</a></div></div>
+</details>
+<details class="run" id="run8" style="--c:#1a7f37"><summary><span class="t">12:30</span><span class="chip">OK</span><span><span class="n">bugfix_check_sqrt (token scaling test)</span><br><span class="v">multiplying the token vectors by sqrt(d_model) helps a lot</span></span></summary><div class="f">
+<div class="k">When</div><div class="x">2026-12-21 12:30 (finished; about 2 min)</div>
+<div class="k">What</div><div class="x">Same tiny model as bugfix_check_init (sine/cosine positions), now with the token vectors multiplied by sqrt(256) = 16 before the position signal is added.</div>
+<div class="k">Why</div><div class="x">The 0.02-sized token vectors were drowned by the +-1 sine/cosine position signal.</div>
+<div class="k">Code</div><div class="x">backup <a href="../../../lab3-mmoza_backup_completed_optionals/src">src\</a> with BACKUP FIX 1 + 3. Settings: <a href="../../../lab3-mmoza_backup_completed_optionals/runs/scratch/sqrt.yaml">runs\scratch\sqrt.yaml</a>. Quick test script: <a href="../../../lab3-mmoza_backup_completed_optionals/runs/scratch/smoke_sqrt_scale.py">runs\scratch\smoke_sqrt_scale.py</a></div>
+<div class="k">Data</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/output/packed/tinystories_smoke_3k">output\packed\tinystories_smoke_3k</a></div>
+<div class="k">Result</div><div class="x">Val loss 4.157 (was 5.667 without the scaling).</div>
+<div class="k">Why this verdict</div><div class="x">Only the scaling changed.</div>
+<div class="k">Note</div><div class="x">base_quick and all later models use RoPE, where this scaling is not used.</div>
+<div class="k">Files</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/runs/scratch/sqrt.log">runs\scratch\sqrt.log</a>; <a href="../../../lab3-mmoza_backup_completed_optionals/runs/scratch/sqrt.yaml">runs\scratch\sqrt.yaml</a>; <a href="../../../lab3-mmoza_backup_completed_optionals/runs/scratch/smoke_sqrt_scale.py">runs\scratch\smoke_sqrt_scale.py</a>; <a href="../../../lab3-mmoza_backup_completed_optionals/checkpoints/bugfix_check_sqrt">checkpoints\bugfix_check_sqrt\</a></div>
+<div class="k">Label</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/checkpoints/bugfix_check_sqrt/RUN_LABEL.txt">checkpoints\bugfix_check_sqrt\RUN_LABEL.txt</a><br><a href="../../../lab3-mmoza_backup_completed_optionals/runs/scratch/RUN_LABEL.txt">runs\scratch\RUN_LABEL.txt</a></div></div>
+</details>
+<details class="run" id="run9" style="--c:#1a7f37"><summary><span class="t">12:30</span><span class="chip">OK</span><span><span class="n">optional feature checks</span><br><span class="v">all 6 checks pass (results in runs\final_tests\feature_checks.txt)</span></span></summary><div class="f">
+<div class="k">When</div><div class="x">2026-12-21 12:30 (scripts written); results 16:35</div>
+<div class="k">What</div><div class="x">Check scripts for RMSNorm (02), GLU/SwiGLU (03), RoPE (04), GQA (05), KV cache (06), MoE (07), plus a short training run with all features.</div>
+<div class="k">Result</div><div class="x">All PASS when run with PYTHONPATH=. (for example the KV cache gives the same 200 tokens, 3.9x faster).</div>
+<div class="k">Why this verdict</div><div class="x">These check the code, not how good a model is.</div>
+<div class="k">Files</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/runs/feature_checks">runs\feature_checks\</a>; <a href="../../../lab3-mmoza_backup_completed_optionals/runs/final_tests/feature_checks.txt">runs\final_tests\feature_checks.txt</a></div>
+<div class="k">Label</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/runs/feature_checks/RUN_LABEL.txt">runs\feature_checks\RUN_LABEL.txt</a></div></div>
+</details>
+<details class="run" id="run10" style="--c:#9a6700"><summary><span class="t">12:35</span><span class="chip">STOPPED</span><span><span class="n">speedtest (speed check for the base_quick settings)</span><br><span class="v">speed check only, stopped on purpose</span></span></summary><div class="f">
+<div class="k">When</div><div class="x">2026-12-21 12:35 (about 2 min)</div>
+<div class="k">What</div><div class="x">The base_quick model (384 wide, 6 layers, RoPE + RMSNorm + SwiGLU + GQA) with batch 24, run for a few minutes.</div>
+<div class="k">Why</div><div class="x">To see how fast one training step is on the 4 GB GPU before the real run.</div>
+<div class="k">Code</div><div class="x">Settings: <a href="../../../lab3-mmoza_backup_completed_optionals/runs/scratch/speedtest.yaml">runs\scratch\speedtest.yaml</a></div>
+<div class="k">Data</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/output/packed/tinystories_300k">output\packed\tinystories_300k</a></div>
+<div class="k">Result</div><div class="x">About 6.4 steps per second early on; stopped after 763 of 11,967 steps. No checkpoint was saved.</div>
+<div class="k">Why this verdict</div><div class="x">Not meant to finish. Its loss numbers mean nothing.</div>
+<div class="k">Files</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/runs/scratch/speedtest.log">runs\scratch\speedtest.log</a>; <a href="../../../lab3-mmoza_backup_completed_optionals/runs/scratch/speedtest.yaml">runs\scratch\speedtest.yaml</a></div>
+<div class="k">Label</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/runs/scratch/RUN_LABEL.txt">runs\scratch\RUN_LABEL.txt</a></div></div>
+</details>
+<details class="run" id="run11" style="--c:#57606a"><summary><span class="t">12:38</span><span class="chip">DATA</span><span><span class="n">download_full (all of TinyStories)</span><br><span class="v">download worked</span></span></summary><div class="f">
+<div class="k">When</div><div class="x">2026-12-21 12:38</div>
+<div class="k">What</div><div class="x">Downloaded the whole TinyStories train split.</div>
+<div class="k">Why</div><div class="x">For the bigger base_final model (never trained) and, later, the fair reasoning questions.</div>
+<div class="k">Code</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/scripts/download_english_dataset.py">scripts\download_english_dataset.py</a></div>
+<div class="k">Result</div><div class="x">Saved 2,119,719 stories (about 2 GB) to <a href="../../../lab3-mmoza_backup_completed_optionals/output/english_data/tinystories_train_full.jsonl">output\english_data\tinystories_train_full.jsonl</a>. The error at the end is the same harmless Windows clean-up warning.</div>
+<div class="k">Files</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/runs/download_full.log">runs\download_full.log</a>; <a href="../../../lab3-mmoza_backup_completed_optionals/output/english_data/tinystories_train_full.jsonl">output\english_data\tinystories_train_full.jsonl</a></div>
+<div class="k">Label</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/output/english_data/DATA_LABEL.txt">output\english_data\DATA_LABEL.txt</a><br><a href="../../../lab3-mmoza_backup_completed_optionals/runs/download_full.log.LABEL.txt">runs\download_full.log.LABEL.txt</a></div></div>
+</details>
+<details class="run" id="run12" style="--c:#8c959f"><summary><span class="t">12:40</span><span class="chip">SMOKE TEST</span><span><span class="n">RAG smoke tests (code checks)</span><br><span class="v">checks that the RAG code runs; the numbers mean nothing</span></span></summary><div class="f">
+<div class="k">When</div><div class="x">2026-12-21 12:40 to 12:56</div>
+<div class="k">What</div><div class="x">Very short RAG fine-tunes on an early base save, a 3-question eval, and the RAG code check.</div>
+<div class="k">Why</div><div class="x">Make sure chunking, BM25 search, the prompt and the training loop work before the real run.</div>
+<div class="k">Code</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/src/rag">src\rag\</a>, <a href="../../../lab3-mmoza_backup_completed_optionals/scripts/train_rag_sft.py">scripts\train_rag_sft.py</a>, <a href="../../../lab3-mmoza_backup_completed_optionals/scripts/eval_rag.py">scripts\eval_rag.py</a>; check script <a href="../../../lab3-mmoza_backup_completed_optionals/runs/rag_checks/check_rag.py">runs\rag_checks\check_rag.py</a></div>
+<div class="k">Data</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/output/rag">output\rag</a></div>
+<div class="k">Started from</div><div class="x">runs\rag_checks\base_early.pt (most likely an early save of the batch-24 base run)</div>
+<div class="k">Result</div><div class="x">eval_smoke.json: 0 of 3 right (expected, the model was barely trained). sft_early: loss 3.41 -&gt; 0.78 in 250 steps. check_rag.py: PASS (BM25 by hand, chunking, prompt fits 512 tokens; PASS again in the final tests).</div>
+<div class="k">Why this verdict</div><div class="x">Plumbing only. Its search score of 1.00 is real but easy: the question has the full name (see the RAG audit).</div>
+<div class="k">Files</div><div class="x">runs\rag_checks\base_early.pt; <a href="../../../lab3-mmoza_backup_completed_optionals/runs/rag_checks/sft_smoke">runs\rag_checks\sft_smoke\</a>; <a href="../../../lab3-mmoza_backup_completed_optionals/runs/rag_checks/sft_early">runs\rag_checks\sft_early\</a>; <a href="../../../lab3-mmoza_backup_completed_optionals/runs/rag_checks/eval_smoke.json">runs\rag_checks\eval_smoke.json</a>; <a href="../../../lab3-mmoza_backup_completed_optionals/runs/rag_checks/check_rag.py">runs\rag_checks\check_rag.py</a></div>
+<div class="k">Label</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/runs/rag_checks/RUN_LABEL.txt">runs\rag_checks\RUN_LABEL.txt</a></div></div>
+</details>
+<details class="run" id="run13" style="--c:#57606a"><summary><span class="t">12:41</span><span class="chip">DATA</span><span><span class="n">RAG data (made-up people)</span><br><span class="v">has the passage-1 shortcut built in</span></span></summary><div class="f">
+<div class="k">When</div><div class="x">2026-12-21 12:41</div>
+<div class="k">What</div><div class="x">1,200 made-up people, one fact card each (town, pet, pet name, color, food, friend), 6 questions per person. 1,080 people for training (6,480 questions), 120 for the test (720 questions).</div>
+<div class="k">Code</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/scripts/make_rag_data.py">scripts\make_rag_data.py</a> (as it was on 2026-12-21)</div>
+<div class="k">Why this verdict</div><div class="x">BM25 puts the right card first in 100% of training and test questions (the question has the full name, the card repeats it 5 times). Every answer word comes from short word lists, and every test answer also appears in training. A model trained on this can score 100% by copying from passage 1 without checking the name.</div>
+<div class="k">Evidence</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/runs/rag_audit/cloud_cpu/audit_rag_sft_quick.txt">runs\rag_audit\cloud_cpu\audit_rag_sft_quick.txt</a> (part A)</div>
+<div class="k">Files</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/output/rag/corpus.txt">output\rag\corpus.txt</a>; <a href="../../../lab3-mmoza_backup_completed_optionals/output/rag/train.jsonl">output\rag\train.jsonl</a>; <a href="../../../lab3-mmoza_backup_completed_optionals/output/rag/test.jsonl">output\rag\test.jsonl</a></div>
+<div class="k">Label</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/output/rag/DATA_LABEL.txt">output\rag\DATA_LABEL.txt</a></div></div>
+</details>
+<details class="run" id="run14" style="--c:#8c959f"><summary><span class="t">12:42</span><span class="chip">SMOKE TEST</span><span><span class="n">reasoning smoke tests (code checks)</span><br><span class="v">checks that the reasoning code runs; the numbers mean nothing</span></span></summary><div class="f">
+<div class="k">When</div><div class="x">2026-12-21 12:42 to 12:49</div>
+<div class="k">What</div><div class="x">A tiny model (tiny.pt) and an early base save (base_step2000.pt) put through reasoning SFT and GRPO for a few steps, on small question sets (data\, data3k\).</div>
+<div class="k">Why</div><div class="x">Make sure the SFT and GRPO code runs before the real run.</div>
+<div class="k">Code</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/scripts/make_reasoning_data.py">scripts\make_reasoning_data.py</a>, <a href="../../../lab3-mmoza_backup_completed_optionals/scripts/train_reasoning_sft.py">scripts\train_reasoning_sft.py</a>, <a href="../../../lab3-mmoza_backup_completed_optionals/scripts/train_reasoning_rl.py">scripts\train_reasoning_rl.py</a> (v1), <a href="../../../lab3-mmoza_backup_completed_optionals/src/training/rl">src\training\rl\</a></div>
+<div class="k">Result</div><div class="x">No log was saved, only checkpoints.</div>
+<div class="k">Files</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/runs/reasoning_smoke">runs\reasoning_smoke\</a></div>
+<div class="k">Label</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/runs/reasoning_smoke/RUN_LABEL.txt">runs\reasoning_smoke\RUN_LABEL.txt</a></div></div>
+</details>
+<details class="run" id="run15" style="--c:#adb5bd"><summary><span class="t">12:45</span><span class="chip">SCRATCH</span><span><span class="n">reasoning check scripts</span><br><span class="v">scripts only; their results are in the logs that ran them</span></span></summary><div class="f">
+<div class="k">When</div><div class="x">2026-12-21 12:45 onwards</div>
+<div class="k">What</div><div class="x">check_reasoning.py (v1), check_reasoning_v2/v3/v4.py, check_real_counting.py, check_word_guess.py, can_it_learn_to_count.py, diagnose_grpo.py.</div>
+<div class="k">Note</div><div class="x">The reasoning thread is still adding scripts here.</div>
+<div class="k">Files</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/runs/reasoning_checks">runs\reasoning_checks\</a></div>
+<div class="k">Label</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/runs/reasoning_checks/RUN_LABEL.txt">runs\reasoning_checks\RUN_LABEL.txt</a></div></div>
+</details>
+<details class="run" id="run16" style="--c:#9a6700"><summary><span class="t">12:56</span><span class="chip">STOPPED</span><span><span class="n">base_quick, first try with batch 24 (killed)</span><br><span class="v">killed after it slowed down; restarted with batch 12 as base_quick</span></span></summary><div class="f">
+<div class="k">When</div><div class="x">2026-12-21 12:56 (stopped after about 20 min)</div>
+<div class="k">What</div><div class="x">First try of the base_quick training, with batch 24.</div>
+<div class="k">Why</div><div class="x">Train the base model for RAG and reasoning.</div>
+<div class="k">Code</div><div class="x">backup <a href="../../../lab3-mmoza_backup_completed_optionals/src">src\</a> + optional features; <a href="../../../lab3-mmoza_backup_completed_optionals/configs/base_quick.yaml">configs\base_quick.yaml</a> with batch 24</div>
+<div class="k">Data</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/output/packed/tinystories_300k">output\packed\tinystories_300k</a> (287,206 training stories)</div>
+<div class="k">Result</div><div class="x">Val loss 2.53 at step 1000 and 2.18 at step 2000. Then the steps slowed down a lot (about 1.5 s each instead of 0.3 s), and it was killed at about step 2,700 of 11,967.</div>
+<div class="k">Why this verdict</div><div class="x">Not finished. The real run is base_quick (batch 12): <a href="../../../lab3-mmoza_backup_completed_optionals/runs/base_quick.log">runs\base_quick.log</a>.</div>
+<div class="k">Note</div><div class="x">runs\rag_checks\base_early.pt and runs\reasoning_smoke\base_step2000.pt are most likely early saves of this run (same size, saved during it). They were used only for smoke tests.</div>
+<div class="k">Files</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/runs/base_quick_bs24_killed.log">runs\base_quick_bs24_killed.log</a></div>
+<div class="k">Label</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/runs/base_quick_bs24_killed.log.LABEL.txt">runs\base_quick_bs24_killed.log.LABEL.txt</a></div></div>
+</details>
+<details class="run" id="run17" style="--c:#3d444d"><summary><span class="t">12:57</span><span class="chip">CRASHED</span><span><span class="n">rag_eval_base_before (failed first try)</span><br><span class="v">no result</span></span></summary><div class="f">
+<div class="k">When</div><div class="x">2026-12-21 12:57</div>
+<div class="k">What</div><div class="x">Tried to test the base model on RAG questions before RAG training.</div>
+<div class="k">Result</div><div class="x">FileNotFoundError: checkpoints\base_quick\best_model.pt was not there at that moment (the batch-24 run had just been stopped and the batch-12 restart had not saved a model yet).</div>
+<div class="k">Why this verdict</div><div class="x">Nothing was measured. The real &#x27;before RAG training&#x27; result is <a href="../../../lab3-mmoza_backup_completed_optionals/runs/rag_eval/base_quick_before_sft.json">runs\rag_eval\base_quick_before_sft.json</a> (0%).</div>
+<div class="k">Files</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/runs/rag_eval_base_before.log">runs\rag_eval_base_before.log</a></div>
+<div class="k">Label</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/runs/rag_eval_base_before.log.LABEL.txt">runs\rag_eval_base_before.log.LABEL.txt</a></div></div>
+</details>
+<details class="run" id="run18" style="--c:#57606a"><summary><span class="t">13:10</span><span class="chip">DATA</span><span><span class="n">pack_full (all of TinyStories, turned into tokens)</span><br><span class="v">worked; not used by any training yet</span></span></summary><div class="f">
+<div class="k">When</div><div class="x">2026-12-21 13:10</div>
+<div class="k">What</div><div class="x">Turned the 2.1M downloaded stories into token files for training (with BOS/EOS).</div>
+<div class="k">Code</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/scripts/prepare_packed_dataset.py">scripts\prepare_packed_dataset.py</a>, tokenizer <a href="../../../lab3-mmoza_backup_completed_optionals/assets/tokenizers/english_bytebpe_8k.json">assets\tokenizers\english_bytebpe_8k.json</a></div>
+<div class="k">Result</div><div class="x">2,054,120 stories, 427.7M tokens, split 99.5% / 0.5%. 65,369 stories longer than 512 tokens were left out.</div>
+<div class="k">Why this verdict</div><div class="x">Made for base_final (<a href="../../../lab3-mmoza_backup_completed_optionals/configs/base_final.yaml">configs\base_final.yaml</a>), which was never run.</div>
+<div class="k">Files</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/runs/pack_full.log">runs\pack_full.log</a>; <a href="../../../lab3-mmoza_backup_completed_optionals/output/packed/tinystories_full">output\packed\tinystories_full\</a></div>
+<div class="k">Label</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/output/packed/DATA_LABEL.txt">output\packed\DATA_LABEL.txt</a><br><a href="../../../lab3-mmoza_backup_completed_optionals/runs/pack_full.log.LABEL.txt">runs\pack_full.log.LABEL.txt</a></div></div>
+</details>
+<details class="run" id="run19" style="--c:#1a7f37"><summary><span class="t">14:09</span><span class="chip">OK</span><span><span class="n">base_quick (main base model)</span><br><span class="v">real result; this model is the base for all RAG and reasoning runs</span></span></summary><div class="f">
+<div class="k">When</div><div class="x">2026-12-21 14:09 (finished; about 1 hour)</div>
+<div class="k">What</div><div class="x">Pre-trained the base model: 12.6M parameters, 384 wide, 6 layers, 6 heads sharing 2 key/value heads (GQA), RoPE, RMSNorm, SwiGLU. 1 epoch.</div>
+<div class="k">Why</div><div class="x">A better base than the original tiny checkpoint, for RAG and reasoning.</div>
+<div class="k">Code</div><div class="x">backup <a href="../../../lab3-mmoza_backup_completed_optionals/src">src\</a> with BACKUP FIX 1 (weight init) + the optional features. Settings: <a href="../../../lab3-mmoza_backup_completed_optionals/configs/base_quick.yaml">configs\base_quick.yaml</a> (batch 12 x 2, lr 8e-4, 11,967 steps)</div>
+<div class="k">Data</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/output/packed/tinystories_300k">output\packed\tinystories_300k</a> (287,206 training stories, 60.8M tokens, BOS/EOS added)</div>
+<div class="k">Result</div><div class="x">Val loss 1.663 (perplexity 5.31). Val loss went 2.51 (step 1000) -&gt; 1.68 (step 11000) -&gt; 1.663 (end). Writes readable stories (<a href="../../../lab3-mmoza_backup_completed_optionals/runs/final_tests/generation.txt">runs\final_tests\generation.txt</a>).</div>
+<div class="k">Why this verdict</div><div class="x">Val loss is measured on held-out stories, and the samples read well.</div>
+<div class="k">Note</div><div class="x">Also copied to submission\best_model.pt (with its model_config.json).</div>
+<div class="k">Files</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/runs/base_quick.log">runs\base_quick.log</a>; <a href="../../../lab3-mmoza_backup_completed_optionals/checkpoints/base_quick">checkpoints\base_quick\</a> (best_model.pt, train_log.csv, val_log.csv)</div>
+<div class="k">Label</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/checkpoints/base_quick/RUN_LABEL.txt">checkpoints\base_quick\RUN_LABEL.txt</a><br><a href="../../../lab3-mmoza_backup_completed_optionals/runs/base_quick.log.LABEL.txt">runs\base_quick.log.LABEL.txt</a></div></div>
+</details>
+<details class="run" id="run20" style="--c:#3d444d"><summary><span class="t">14:10</span><span class="chip">CRASHED</span><span><span class="n">rag_sft_quick.log (empty)</span><br><span class="v">empty log, first try of the RAG run, no result</span></span></summary><div class="f">
+<div class="k">When</div><div class="x">2026-12-21 14:10</div>
+<div class="k">What</div><div class="x">Log file for the first try of RAG training. It is empty (0 bytes).</div>
+<div class="k">Why this verdict</div><div class="x">Nothing was written to it. Two minutes later <a href="../../../lab3-mmoza_backup_completed_optionals/runs/rag_eval_quick.log">runs\rag_eval_quick.log</a> crashed because no RAG model existed yet. The RAG model that exists (<a href="../../../lab3-mmoza_backup_completed_optionals/checkpoints/rag_sft_quick">checkpoints\rag_sft_quick</a>, saved 14:23) came from the next start of <a href="../../../lab3-mmoza_backup_completed_optionals/runs/run_rag_quick.ps1">runs\run_rag_quick.ps1</a>, whose output went to a visible window, not to a file. Its results are in <a href="../../../lab3-mmoza_backup_completed_optionals/runs/rag_eval">runs\rag_eval\</a>.</div>
+<div class="k">Files</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/runs/rag_sft_quick.log">runs\rag_sft_quick.log</a></div>
+<div class="k">Label</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/runs/rag_sft_quick.log.LABEL.txt">runs\rag_sft_quick.log.LABEL.txt</a></div></div>
+</details>
+<details class="run" id="run21" style="--c:#cf222e"><summary><span class="t">14:12</span><span class="chip">SHORTCUT</span><span><span class="n">rag_sft_quick (RAG model)</span><br><span class="v">the 100% is not real reading: the model copies from passage 1 and never checks the name</span></span></summary><div class="f">
+<div class="k">When</div><div class="x">2026-12-21 14:12 to 14:33 (training about 10 min, then the evals)</div>
+<div class="k">What</div><div class="x">Fine-tuned (SFT) base_quick to answer a question from 3 BM25 passages in its prompt, loss only on the answer (2 epochs, batch 16, lr 1e-4, 774 steps). Then tested on 720 held-out questions, on a &#x27;brand-new document&#x27; with 40 new names, and the base model before training.</div>
+<div class="k">Why</div><div class="x">Teach the model to answer from retrieved text (RAG).</div>
+<div class="k">Code</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/scripts/train_rag_sft.py">scripts\train_rag_sft.py</a>, <a href="../../../lab3-mmoza_backup_completed_optionals/scripts/eval_rag.py">scripts\eval_rag.py</a>, <a href="../../../lab3-mmoza_backup_completed_optionals/src/rag">src\rag\</a> (chunk, bm25, prompt, load), started by <a href="../../../lab3-mmoza_backup_completed_optionals/runs/run_rag_quick.ps1">runs\run_rag_quick.ps1</a>. These script files show a later date (2026-12-21 23:52), so today&#x27;s files may differ from what ran.</div>
+<div class="k">Data</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/output/rag">output\rag</a> (right card always first, see <a href="../../../lab3-mmoza_backup_completed_optionals/output/rag/DATA_LABEL.txt">output\rag\DATA_LABEL.txt</a>)</div>
+<div class="k">Started from</div><div class="x">checkpoints\base_quick\best_model.pt</div>
+<div class="k">Result</div><div class="x">Claimed: RAG 100% on 720 held-out questions, closed book 5.6%, search recall@3 100%, brand-new document 94.2%, base model before training 0%.</div>
+<div class="k">Why this verdict</div><div class="x">In every training and test question the right card was passage 1, so &#x27;copy the asked kind of word from passage 1&#x27; always worked. Audit: right card moved to 2nd or 3rd place -&gt; 5-9% right; only another person&#x27;s card -&gt; gives that person&#x27;s fact 94% of the time; two cards in one passage -&gt; first person&#x27;s fact 95%. A 10-line rule with no model (&#x27;passage 1, first word of the asked kind&#x27;) scores the same to the decimal. The &#x27;brand-new document&#x27; used the same sentence template and word lists; only the names were new.</div>
+<div class="k">What was real</div><div class="x">The chunking, BM25 and prompt code are correct. It copies answer words it never saw in training 65% of the time, so it does read the passage, just not the right one.</div>
+<div class="k">Evidence</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/runs/rag_audit/cloud_cpu/audit_rag_sft_quick.txt">runs\rag_audit\cloud_cpu\audit_rag_sft_quick.txt</a>; <a href="../../../lab3-mmoza_backup_completed_optionals/runs/rag_audit/cloud_cpu/answering_rag_sft_quick.txt">runs\rag_audit\cloud_cpu\answering_rag_sft_quick.txt</a>; <a href="../07_mistakes/backup_project_mistakes.html">M:\College\Study\lab3-mmoza\docs_local\07_mistakes\backup_project_mistakes.html</a> (RAG-1 to RAG-6)</div>
+<div class="k">Note</div><div class="x">Part 2 of the audit: even with only the right passage, it answers 2 of 16 simple hand-written story questions, and 76.7% when the question uses other words. It learned to copy one sentence pattern, not to answer questions.</div>
+<div class="k">Files</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/checkpoints/rag_sft_quick">checkpoints\rag_sft_quick\</a>; <a href="../../../lab3-mmoza_backup_completed_optionals/runs/rag_eval/rag_sft_quick.json">runs\rag_eval\rag_sft_quick.json</a>; <a href="../../../lab3-mmoza_backup_completed_optionals/runs/rag_eval/new_document.txt">runs\rag_eval\new_document.txt</a>; <a href="../../../lab3-mmoza_backup_completed_optionals/runs/rag_eval/base_quick_before_sft.json">runs\rag_eval\base_quick_before_sft.json</a>; <a href="../../../lab3-mmoza_backup_completed_optionals/runs/rag_quick_done.txt">runs\rag_quick_done.txt</a>; <a href="../../../lab3-mmoza_backup_completed_optionals/runs/run_rag_quick.ps1">runs\run_rag_quick.ps1</a></div>
+<div class="k">Label</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/checkpoints/rag_sft_quick/RUN_LABEL.txt">checkpoints\rag_sft_quick\RUN_LABEL.txt</a><br><a href="../../../lab3-mmoza_backup_completed_optionals/runs/rag_eval/RUN_LABEL.txt">runs\rag_eval\RUN_LABEL.txt</a><br><a href="../../../lab3-mmoza_backup_completed_optionals/runs/rag_quick_done.txt.LABEL.txt">runs\rag_quick_done.txt.LABEL.txt</a></div></div>
+</details>
+<details class="run" id="run22" style="--c:#3d444d"><summary><span class="t">14:12</span><span class="chip">CRASHED</span><span><span class="n">rag_eval_quick.log (failed try)</span><br><span class="v">no result</span></span></summary><div class="f">
+<div class="k">When</div><div class="x">2026-12-21 14:12</div>
+<div class="k">What</div><div class="x">RAG eval started before any RAG model existed.</div>
+<div class="k">Result</div><div class="x">FileNotFoundError: checkpoints\rag_sft_quick\best_model.pt (the RAG model was saved later, at 14:23).</div>
+<div class="k">Why this verdict</div><div class="x">Nothing was measured. The real eval results are in <a href="../../../lab3-mmoza_backup_completed_optionals/runs/rag_eval/rag_sft_quick.json">runs\rag_eval\rag_sft_quick.json</a>.</div>
+<div class="k">Files</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/runs/rag_eval_quick.log">runs\rag_eval_quick.log</a></div>
+<div class="k">Label</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/runs/rag_eval_quick.log.LABEL.txt">runs\rag_eval_quick.log.LABEL.txt</a></div></div>
+</details>
+<details class="run" id="run23" style="--c:#57606a"><summary><span class="t">14:35</span><span class="chip">DATA</span><span><span class="n">reasoning data v1 (counting questions)</span><br><span class="v">unbalanced: the answer can be guessed from the asked word</span></span></summary><div class="f">
+<div class="k">When</div><div class="x">2026-12-21 14:35 (train and test); dev.jsonl and rl_train.jsonl added 20:50; dev1000.jsonl added 21:10</div>
+<div class="k">What</div><div class="x">Count a word in 3-5 story lines. Target: &lt;think&gt; line 1 has a, total t. ... &lt;/think&gt; Answer: N. 20,000 training and 500 test questions (answers 0-3). Later: dev.jsonl (300) and rl_train.jsonl (30,000) for GRPO v2, dev1000.jsonl (1,000) for tuning.</div>
+<div class="k">Code</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/scripts/make_reasoning_data.py">scripts\make_reasoning_data.py</a>; <a href="../../../lab3-mmoza_backup_completed_optionals/scripts/make_reasoning_rl_data.py">scripts\make_reasoning_rl_data.py</a> (dev, rl_train, dev1000)</div>
+<div class="k">Why this verdict</div><div class="x">The answers are not balanced per word: &#x27;the&#x27; is usually 3, &#x27;park&#x27; is almost always 0. A guess that only checks whether the word is there and then says that word&#x27;s usual number gets 67.8%, more than the SFT model. The overall answer counts look balanced, which hid this.</div>
+<div class="k">Evidence</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/runs/reasoning_v4/learn_check.log">runs\reasoning_v4\learn_check.log</a>; <a href="../07_mistakes/backup_project_mistakes.html">M:\College\Study\lab3-mmoza\docs_local\07_mistakes\backup_project_mistakes.html</a> (RSN-1)</div>
+<div class="k">Files</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/output/reasoning">output\reasoning\</a></div>
+<div class="k">Label</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/output/reasoning/DATA_LABEL.txt">output\reasoning\DATA_LABEL.txt</a><br><a href="../../../lab3-mmoza_backup_completed_optionals/runs/reasoning_quick.log.LABEL.txt">runs\reasoning_quick.log.LABEL.txt</a></div></div>
+</details>
+<details class="run" id="run24" style="--c:#a40e26"><summary><span class="t">14:52</span><span class="chip">GUESSING</span><span><span class="n">reasoning_quick_sft (reasoning SFT v1)</span><br><span class="v">not real counting: the model guesses the number from the word</span></span></summary><div class="f">
+<div class="k">When</div><div class="x">2026-12-21 14:52 (finished; training about 5 min)</div>
+<div class="k">What</div><div class="x">Fine-tuned (SFT) base_quick on 20,000 counting questions with line-by-line &lt;think&gt; steps, 2 epochs.</div>
+<div class="k">Why</div><div class="x">Teach the model to count step by step before GRPO.</div>
+<div class="k">Code</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/scripts/train_reasoning_sft.py">scripts\train_reasoning_sft.py</a>, <a href="../../../lab3-mmoza_backup_completed_optionals/src/data/sft_dataset.py">src\data\sft_dataset.py</a>, <a href="../../../lab3-mmoza_backup_completed_optionals/scripts/eval_reasoning.py">scripts\eval_reasoning.py</a> (started by <a href="../../../lab3-mmoza_backup_completed_optionals/scripts/run_reasoning.ps1">scripts\run_reasoning.ps1</a>)</div>
+<div class="k">Data</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/output/reasoning">output\reasoning</a> (unbalanced, see <a href="../../../lab3-mmoza_backup_completed_optionals/output/reasoning/DATA_LABEL.txt">output\reasoning\DATA_LABEL.txt</a>)</div>
+<div class="k">Started from</div><div class="x">checkpoints\base_quick\best_model.pt</div>
+<div class="k">Result</div><div class="x">Claimed: 66.0% right on 500 test questions, format 100%, against 26.4% for &#x27;always answer 1&#x27;.</div>
+<div class="k">Why this verdict</div><div class="x">A guess that only checks whether the word is there and then says that word&#x27;s usual number gets 67.8%, more than the model. When the true count is not the word&#x27;s usual number, the model is right only 22.7%. Taking one copy of the word out lowers its answer only 2.6% of the time. Its per-line counts are right 57.1%, the same as writing 0 on every line (57.0%). Also: test.jsonl was the validation set that picked best_model.pt (<a href="../../../lab3-mmoza_backup_completed_optionals/scripts/train_reasoning_sft.py">scripts\train_reasoning_sft.py</a> line 35), so the test set was not untouched.</div>
+<div class="k">What was real</div><div class="x">The &lt;think&gt; step format was learned (100%).</div>
+<div class="k">Evidence</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/runs/reasoning_v4/learn_check.log">runs\reasoning_v4\learn_check.log</a>; <a href="../../../lab3-mmoza_backup_completed_optionals/runs/reasoning_v3/real_counting.log">runs\reasoning_v3\real_counting.log</a>; <a href="../07_mistakes/backup_project_mistakes.html">M:\College\Study\lab3-mmoza\docs_local\07_mistakes\backup_project_mistakes.html</a> (RSN-1 to RSN-4)</div>
+<div class="k">Files</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/checkpoints/reasoning_quick_sft">checkpoints\reasoning_quick_sft\</a>; <a href="../../../lab3-mmoza_backup_completed_optionals/runs/reasoning_quick.log">runs\reasoning_quick.log</a></div>
+<div class="k">Label</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/checkpoints/reasoning_quick_sft/RUN_LABEL.txt">checkpoints\reasoning_quick_sft\RUN_LABEL.txt</a><br><a href="../../../lab3-mmoza_backup_completed_optionals/runs/reasoning_quick.log.LABEL.txt">runs\reasoning_quick.log.LABEL.txt</a></div></div>
+</details>
+<details class="run" id="run25" style="--c:#b07800"><summary><span class="t">16:00</span><span class="chip">NO GAIN</span><span><span class="n">reasoning_quick_rl (GRPO v1)</span><br><span class="v">63.4% after GRPO vs 66.0% before, and it starts from a guessing model</span></span></summary><div class="f">
+<div class="k">When</div><div class="x">2026-12-21 16:00 (finished; about 1 hour)</div>
+<div class="k">What</div><div class="x">GRPO on the SFT model, 200 steps, reward = final answer right.</div>
+<div class="k">Code</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/scripts/train_reasoning_rl.py">scripts\train_reasoning_rl.py</a> (v1), <a href="../../../lab3-mmoza_backup_completed_optionals/src/training/rl">src\training\rl\</a> (started by <a href="../../../lab3-mmoza_backup_completed_optionals/scripts/run_reasoning.ps1">scripts\run_reasoning.ps1</a>)</div>
+<div class="k">Data</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/output/reasoning/train.jsonl">output\reasoning\train.jsonl</a></div>
+<div class="k">Started from</div><div class="x">checkpoints\reasoning_quick_sft\best_model.pt</div>
+<div class="k">Result</div><div class="x">63.4% on the 500 test questions (SFT was 66.0%). The &#x27;0.700&#x27; at the very end of the log is a 20-question quick check, not a result.</div>
+<div class="k">Why this verdict</div><div class="x">Lower than where it started. GRPO can only push up a skill the model already partly has, and the SFT model was guessing, not counting.</div>
+<div class="k">Evidence</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/runs/reasoning_quick.log">runs\reasoning_quick.log</a>; <a href="../07_mistakes/backup_project_mistakes.html">M:\College\Study\lab3-mmoza\docs_local\07_mistakes\backup_project_mistakes.html</a> (RSN-5)</div>
+<div class="k">Files</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/checkpoints/reasoning_quick_rl">checkpoints\reasoning_quick_rl\</a>; <a href="../../../lab3-mmoza_backup_completed_optionals/runs/reasoning_quick.log">runs\reasoning_quick.log</a></div>
+<div class="k">Label</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/checkpoints/reasoning_quick_rl/RUN_LABEL.txt">checkpoints\reasoning_quick_rl\RUN_LABEL.txt</a><br><a href="../../../lab3-mmoza_backup_completed_optionals/runs/reasoning_quick.log.LABEL.txt">runs\reasoning_quick.log.LABEL.txt</a></div></div>
+</details>
+<details class="run" id="run26" style="--c:#1a7f37"><summary><span class="t">16:03</span><span class="chip">OK</span><span><span class="n">final tests (code tests)</span><br><span class="v">the code tests are real (they test the code, not whether the model reasons)</span></span></summary><div class="f">
+<div class="k">When</div><div class="x">2026-12-21 16:03 to 16:35</div>
+<div class="k">What</div><div class="x">pytest, the optional-feature checks, the RAG and reasoning code checks, and a text sample from base_quick.</div>
+<div class="k">Code</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/runs/final_tests/run_final_tests.ps1">runs\final_tests\run_final_tests.ps1</a></div>
+<div class="k">Result</div><div class="x">pytest 37 of 37 passed. Feature checks: in checks.txt they all failed with &quot;No module named &#x27;src&#x27;&quot; (started without PYTHONPATH); the re-run with PYTHONPATH=. passed all 6 (feature_checks.txt). RAG and reasoning code checks PASS (checks.txt). Text sample: readable stories, and the KV cache gives the same text (generation.txt).</div>
+<div class="k">Files</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/runs/final_tests/pytest.txt">runs\final_tests\pytest.txt</a>; <a href="../../../lab3-mmoza_backup_completed_optionals/runs/final_tests/checks.txt">runs\final_tests\checks.txt</a>; <a href="../../../lab3-mmoza_backup_completed_optionals/runs/final_tests/feature_checks.txt">runs\final_tests\feature_checks.txt</a>; <a href="../../../lab3-mmoza_backup_completed_optionals/runs/final_tests/generation.txt">runs\final_tests\generation.txt</a>; <a href="../../../lab3-mmoza_backup_completed_optionals/runs/final_tests/generation.json">runs\final_tests\generation.json</a>; <a href="../../../lab3-mmoza_backup_completed_optionals/runs/final_tests/done.txt">runs\final_tests\done.txt</a></div>
+<div class="k">Label</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/runs/final_tests/RUN_LABEL.txt">runs\final_tests\RUN_LABEL.txt</a></div></div>
+</details>
+<details class="run" id="run27" style="--c:#cf222e"><summary><span class="t">16:06</span><span class="chip">SHORTCUT</span><span><span class="n">final tests (RAG questions + reasoning re-check)</span><br><span class="v">these repeat the RAG and reasoning results, with the same problems</span></span></summary><div class="f">
+<div class="k">When</div><div class="x">2026-12-21 16:06 and 16:32</div>
+<div class="k">What</div><div class="x">rag_asks.txt: the RAG model answering questions about my_document.txt. reasoning.txt: the SFT (66.0%) and GRPO v1 (63.4%) models tested again.</div>
+<div class="k">Why this verdict</div><div class="x">RAG: the Ella/Max mix-up in rag_asks.txt was blamed on the chunker, but it is the passage-1 shortcut (with two cards in one passage it takes the first person&#x27;s facts 95% of the time). Reasoning: the same guessing models as reasoning_quick_sft and reasoning_quick_rl.</div>
+<div class="k">Evidence</div><div class="x"><a href="../07_mistakes/backup_project_mistakes.html">M:\College\Study\lab3-mmoza\docs_local\07_mistakes\backup_project_mistakes.html</a> (RAG-6, RSN-1)</div>
+<div class="k">Files</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/runs/final_tests/rag_asks.txt">runs\final_tests\rag_asks.txt</a>; <a href="../../../lab3-mmoza_backup_completed_optionals/runs/final_tests/my_document.txt">runs\final_tests\my_document.txt</a>; <a href="../../../lab3-mmoza_backup_completed_optionals/runs/final_tests/reasoning.txt">runs\final_tests\reasoning.txt</a></div>
+<div class="k">Label</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/runs/final_tests/RUN_LABEL.txt">runs\final_tests\RUN_LABEL.txt</a></div></div>
+</details>
+<details class="run" id="run28" style="--c:#8250df"><summary><span class="t">16:36</span><span class="chip">OVERSTATED</span><span><span class="n">RESULTS.html (results page)</span><br><span class="v">the RAG and reasoning parts claim more than the numbers show</span></span></summary><div class="f">
+<div class="k">When</div><div class="x">2026-12-21 16:36</div>
+<div class="k">What</div><div class="x">The summary page of the backup project, built by <a href="../../../lab3-mmoza_backup_completed_optionals/runs/final_tests/make_results_page.py">runs\final_tests\make_results_page.py</a>.</div>
+<div class="k">Why this verdict</div><div class="x">&#x27;RAG 100%&#x27; is the passage-1 shortcut, and &#x27;Reasoning works&#x27; (66%) is guessing from the word. True parts: the bug fixes, the optional features, 37/37 tests, the base_quick model. The page is left unchanged on purpose (old results are never edited); the corrections are on the mistakes page.</div>
+<div class="k">Evidence</div><div class="x"><a href="../07_mistakes/backup_project_mistakes.html">M:\College\Study\lab3-mmoza\docs_local\07_mistakes\backup_project_mistakes.html</a> (REP-1)</div>
+<div class="k">Files</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/RESULTS.html">RESULTS.html</a></div>
+<div class="k">Label</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/RESULTS.html.LABEL.txt">RESULTS.html.LABEL.txt</a></div></div>
+</details>
+<details class="run" id="run29" style="--c:#adb5bd"><summary><span class="t">20:48</span><span class="chip">SCRATCH</span><span><span class="n">language_model.py copy from before the EOS fix</span><br><span class="v">a code copy, kept to show what changed</span></span></summary><div class="f">
+<div class="k">When</div><div class="x">2026-12-21 20:48</div>
+<div class="k">What</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/src/model/language_model.py">src\model\language_model.py</a> as it was before a fix in generate().</div>
+<div class="k">Result</div><div class="x">Before: generation stopped early only if every row wrote EOS at the same step. After: it remembers each row that wrote EOS and stops when all of them have.</div>
+<div class="k">Note</div><div class="x">Runs before 20:48 used the old version. For one question at a time both versions give the same text.</div>
+<div class="k">Files</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/runs/scratch/language_model_before_eos_fix.py.bak">runs\scratch\language_model_before_eos_fix.py.bak</a></div>
+<div class="k">Label</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/runs/scratch/RUN_LABEL.txt">runs\scratch\RUN_LABEL.txt</a></div></div>
+</details>
+<details class="run" id="run30" style="--c:#d1242f"><summary><span class="t">20:50</span><span class="chip">BUGGY CODE</span><span><span class="n">GRPO v2 prep (checks + data)</span><br><span class="v">the v2 checks passed, but they missed the v2 reward bugs</span></span></summary><div class="f">
+<div class="k">When</div><div class="x">2026-12-21 20:50</div>
+<div class="k">What</div><div class="x">Unit checks for the new v2 reward (per-line step scores), then a fresh dev set (300) and GRPO question set (30,000).</div>
+<div class="k">Code</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/runs/reasoning_checks/check_reasoning_v2.py">runs\reasoning_checks\check_reasoning_v2.py</a>; <a href="../../../lab3-mmoza_backup_completed_optionals/scripts/make_reasoning_rl_data.py">scripts\make_reasoning_rl_data.py</a> (started by <a href="../../../lab3-mmoza_backup_completed_optionals/runs/reasoning_v2/prep.ps1">runs\reasoning_v2\prep.ps1</a>)</div>
+<div class="k">Result</div><div class="x">Checks PASS. Wrote <a href="../../../lab3-mmoza_backup_completed_optionals/output/reasoning/dev.jsonl">output\reasoning\dev.jsonl</a> and rl_train.jsonl.</div>
+<div class="k">Why this verdict</div><div class="x">The checks only used clean, well-written answers, so the bugs found later (<a href="../../../lab3-mmoza_backup_completed_optionals/runs/reasoning_v2/review_findings.txt">runs\reasoning_v2\review_findings.txt</a>) did not show.</div>
+<div class="k">Files</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/runs/reasoning_v2/prep.log">runs\reasoning_v2\prep.log</a>; <a href="../../../lab3-mmoza_backup_completed_optionals/runs/reasoning_v2/prep.ps1">runs\reasoning_v2\prep.ps1</a></div>
+<div class="k">Label</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/runs/reasoning_v2/RUN_LABEL.txt">runs\reasoning_v2\RUN_LABEL.txt</a></div></div>
+</details>
+<details class="run" id="run31" style="--c:#adb5bd"><summary><span class="t">20:52</span><span class="chip">SCRATCH</span><span><span class="n">argtest (PowerShell argument test)</span><br><span class="v">no model was run</span></span></summary><div class="f">
+<div class="k">When</div><div class="x">2026-12-21 20:52</div>
+<div class="k">What</div><div class="x">Checked that arguments like --ckpt pass through the visible-window runner unchanged. It only runs `echo`.</div>
+<div class="k">Files</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/runs/scratch/argtest.log">runs\scratch\argtest.log</a>; <a href="../../../lab3-mmoza_backup_completed_optionals/runs/scratch/argtest3.log">runs\scratch\argtest3.log</a></div>
+<div class="k">Label</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/runs/scratch/RUN_LABEL.txt">runs\scratch\RUN_LABEL.txt</a></div></div>
+</details>
+<details class="run" id="run32" style="--c:#d1242f"><summary><span class="t">21:07</span><span class="chip">BUGGY CODE</span><span><span class="n">reasoning_quick_rl_v2_short1 (GRPO v2, first short run)</span><br><span class="v">ran with the v2 reward bugs; no gain</span></span></summary><div class="f">
+<div class="k">When</div><div class="x">2026-12-21 21:07 (finished; about 12 min)</div>
+<div class="k">What</div><div class="x">GRPO v2 (final-answer + per-line step reward), 100 steps, dev check every 50.</div>
+<div class="k">Code</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/scripts/train_reasoning_rl_v2.py">scripts\train_reasoning_rl_v2.py</a> (exact copy as it ran: <a href="../../../lab3-mmoza_backup_completed_optionals/runs/reasoning_v2/code_snapshot_v2">runs\reasoning_v2\code_snapshot_v2\</a>)</div>
+<div class="k">Data</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/output/reasoning/rl_train.jsonl">output\reasoning\rl_train.jsonl</a>; dev set <a href="../../../lab3-mmoza_backup_completed_optionals/output/reasoning/dev.jsonl">output\reasoning\dev.jsonl</a> (300)</div>
+<div class="k">Started from</div><div class="x">checkpoints\reasoning_quick_sft\best_model.pt (the guessing SFT model)</div>
+<div class="k">Result</div><div class="x">Dev 65.3% -&gt; 63.0% (step 50) -&gt; 62.0% (step 100). Test: final model 66.2%, best-on-dev model 66.0% (SFT was 66.0%).</div>
+<div class="k">Why this verdict</div><div class="x">The v2 reward had bugs: steps matched by their order, not their line number; the whole step penalised after one wrong count; NaN with one attempt per question; dividing by the spread; wrong probabilities when temperature is not 1. And the start model was guessing.</div>
+<div class="k">Evidence</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/runs/reasoning_v2/review_findings.txt">runs\reasoning_v2\review_findings.txt</a>; <a href="../07_mistakes/backup_project_mistakes.html">M:\College\Study\lab3-mmoza\docs_local\07_mistakes\backup_project_mistakes.html</a> (RSN-5)</div>
+<div class="k">Files</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/runs/reasoning_v2/short1.log">runs\reasoning_v2\short1.log</a>; <a href="../../../lab3-mmoza_backup_completed_optionals/checkpoints/reasoning_quick_rl_v2_short1">checkpoints\reasoning_quick_rl_v2_short1\</a></div>
+<div class="k">Label</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/checkpoints/reasoning_quick_rl_v2_short1/RUN_LABEL.txt">checkpoints\reasoning_quick_rl_v2_short1\RUN_LABEL.txt</a><br><a href="../../../lab3-mmoza_backup_completed_optionals/runs/reasoning_v2/RUN_LABEL.txt">runs\reasoning_v2\RUN_LABEL.txt</a></div></div>
+</details>
+<details class="run" id="run33" style="--c:#d1242f"><summary><span class="t">21:27</span><span class="chip">BUGGY CODE</span><span><span class="n">reasoning_quick_rl_v2_tuneA (GRPO v2, answer + step reward)</span><br><span class="v">dev went down 65.0% -&gt; 60.3%</span></span></summary><div class="f">
+<div class="k">When</div><div class="x">2026-12-21 21:27 (finished; about 15 min)</div>
+<div class="k">What</div><div class="x">GRPO v2, 200 steps, lr 1e-4, reward weights: final answer 1.0, steps 1.0.</div>
+<div class="k">Code</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/scripts/train_reasoning_rl_v2.py">scripts\train_reasoning_rl_v2.py</a> (copy as it ran: <a href="../../../lab3-mmoza_backup_completed_optionals/runs/reasoning_v2/code_snapshot_v2">runs\reasoning_v2\code_snapshot_v2\</a>), started by <a href="../../../lab3-mmoza_backup_completed_optionals/runs/reasoning_v2/tune.ps1">runs\reasoning_v2\tune.ps1</a></div>
+<div class="k">Data</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/output/reasoning/rl_train.jsonl">output\reasoning\rl_train.jsonl</a>; dev set <a href="../../../lab3-mmoza_backup_completed_optionals/output/reasoning/dev1000.jsonl">output\reasoning\dev1000.jsonl</a> (1,000). Dev only, no test.</div>
+<div class="k">Started from</div><div class="x">checkpoints\reasoning_quick_sft\best_model.pt (the guessing SFT model)</div>
+<div class="k">Result</div><div class="x">Dev 65.0% -&gt; 57.6% (step 100) -&gt; 60.3% (step 200). All steps right in only 11.3% of its right answers (<a href="../../../lab3-mmoza_backup_completed_optionals/runs/reasoning_v3/real_counting.log">runs\reasoning_v3\real_counting.log</a>).</div>
+<div class="k">Why this verdict</div><div class="x">The v2 reward had bugs: steps matched by their order, not their line number; the whole step penalised after one wrong count; NaN with one attempt per question; dividing by the spread; wrong probabilities when temperature is not 1. And the start model was guessing.</div>
+<div class="k">Evidence</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/runs/reasoning_v2/review_findings.txt">runs\reasoning_v2\review_findings.txt</a></div>
+<div class="k">Files</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/runs/reasoning_v2/tune.log">runs\reasoning_v2\tune.log</a> (RUN A); <a href="../../../lab3-mmoza_backup_completed_optionals/checkpoints/reasoning_quick_rl_v2_tuneA">checkpoints\reasoning_quick_rl_v2_tuneA\</a></div>
+<div class="k">Label</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/checkpoints/reasoning_quick_rl_v2_tuneA/RUN_LABEL.txt">checkpoints\reasoning_quick_rl_v2_tuneA\RUN_LABEL.txt</a><br><a href="../../../lab3-mmoza_backup_completed_optionals/runs/reasoning_v2/RUN_LABEL.txt">runs\reasoning_v2\RUN_LABEL.txt</a></div></div>
+</details>
+<details class="run" id="run34" style="--c:#d1242f"><summary><span class="t">21:44</span><span class="chip">BUGGY CODE</span><span><span class="n">reasoning_quick_rl_v2_tuneB (GRPO v2, stronger step reward)</span><br><span class="v">collapsed: dev 65.0% -&gt; 33.5%, answers 0 most of the time</span></span></summary><div class="f">
+<div class="k">When</div><div class="x">2026-12-21 21:44 (finished; about 15 min)</div>
+<div class="k">What</div><div class="x">GRPO v2, 200 steps, lr 1e-4, reward weights: final answer 0.25, steps 1.0.</div>
+<div class="k">Code</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/scripts/train_reasoning_rl_v2.py">scripts\train_reasoning_rl_v2.py</a> (copy as it ran: <a href="../../../lab3-mmoza_backup_completed_optionals/runs/reasoning_v2/code_snapshot_v2">runs\reasoning_v2\code_snapshot_v2\</a>), started by <a href="../../../lab3-mmoza_backup_completed_optionals/runs/reasoning_v2/tune.ps1">runs\reasoning_v2\tune.ps1</a></div>
+<div class="k">Data</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/output/reasoning/rl_train.jsonl">output\reasoning\rl_train.jsonl</a>; dev set <a href="../../../lab3-mmoza_backup_completed_optionals/output/reasoning/dev1000.jsonl">output\reasoning\dev1000.jsonl</a> (1,000). Dev only, no test.</div>
+<div class="k">Started from</div><div class="x">checkpoints\reasoning_quick_sft\best_model.pt (the guessing SFT model)</div>
+<div class="k">Result</div><div class="x">Dev 40.5% (step 100) -&gt; 33.5% (step 200). Says 0 in 82.8% of its answers (true share 29.4%, <a href="../../../lab3-mmoza_backup_completed_optionals/runs/reasoning_v3/real_counting.log">runs\reasoning_v3\real_counting.log</a>).</div>
+<div class="k">Why this verdict</div><div class="x">The buggy step reward was made stronger, so the bugs pushed harder. The v2 reward had bugs: steps matched by their order, not their line number; the whole step penalised after one wrong count; NaN with one attempt per question; dividing by the spread; wrong probabilities when temperature is not 1.</div>
+<div class="k">Evidence</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/runs/reasoning_v2/review_findings.txt">runs\reasoning_v2\review_findings.txt</a></div>
+<div class="k">Files</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/runs/reasoning_v2/tune.log">runs\reasoning_v2\tune.log</a> (RUN B); <a href="../../../lab3-mmoza_backup_completed_optionals/checkpoints/reasoning_quick_rl_v2_tuneB">checkpoints\reasoning_quick_rl_v2_tuneB\</a></div>
+<div class="k">Label</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/checkpoints/reasoning_quick_rl_v2_tuneB/RUN_LABEL.txt">checkpoints\reasoning_quick_rl_v2_tuneB\RUN_LABEL.txt</a><br><a href="../../../lab3-mmoza_backup_completed_optionals/runs/reasoning_v2/RUN_LABEL.txt">runs\reasoning_v2\RUN_LABEL.txt</a></div></div>
+</details>
+<details class="run" id="run35" style="--c:#0969da"><summary><span class="t">21:47</span><span class="chip">AUDIT</span><span><span class="n">GRPO v2 code review</span><br><span class="v">found the v2 reward bugs; v3 fixes them</span></span></summary><div class="f">
+<div class="k">When</div><div class="x">2026-12-21 21:47</div>
+<div class="k">What</div><div class="x">Independent read-only review of the v2 code (3 reviewers + 1 checker), with a copy of the code exactly as it ran.</div>
+<div class="k">Result</div><div class="x">The v2 reward had bugs: steps matched by their order, not their line number; the whole step penalised after one wrong count; NaN with one attempt per question; dividing by the spread; wrong probabilities when temperature is not 1. Also: resume and logging problems.</div>
+<div class="k">Files</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/runs/reasoning_v2/review_findings.txt">runs\reasoning_v2\review_findings.txt</a>; <a href="../../../lab3-mmoza_backup_completed_optionals/runs/reasoning_v2/code_snapshot_v2">runs\reasoning_v2\code_snapshot_v2\</a></div>
+<div class="k">Label</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/runs/reasoning_v2/RUN_LABEL.txt">runs\reasoning_v2\RUN_LABEL.txt</a></div></div>
+</details>
+<details class="run" id="run36" style="--c:#1a7f37"><summary><span class="t">21:48</span><span class="chip">OK</span><span><span class="n">GRPO v3 unit checks</span><br><span class="v">the checks for the fixed reward pass</span></span></summary><div class="f">
+<div class="k">When</div><div class="x">2026-12-21 21:48</div>
+<div class="k">Code</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/runs/reasoning_checks/check_reasoning_v3.py">runs\reasoning_checks\check_reasoning_v3.py</a></div>
+<div class="k">Result</div><div class="x">Grading, advantage and loss checks PASS. A wrong attempt now gets a minus only on its wrong numbers.</div>
+<div class="k">Files</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/runs/reasoning_v3/check_v3.log">runs\reasoning_v3\check_v3.log</a></div>
+<div class="k">Label</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/runs/reasoning_v3/RUN_LABEL.txt">runs\reasoning_v3\RUN_LABEL.txt</a></div></div>
+</details>
+<details class="run" id="run37" style="--c:#b07800"><summary><span class="t">22:03</span><span class="chip">NO GAIN</span><span><span class="n">reasoning_quick_rl_v2_tuneC (GRPO v2, final-answer reward only)</span><br><span class="v">dev 65.0% -&gt; 62.6%</span></span></summary><div class="f">
+<div class="k">When</div><div class="x">2026-12-21 22:03 (finished; about 15 min)</div>
+<div class="k">What</div><div class="x">GRPO v2, 200 steps, lr 1e-4, reward weights: final answer 1.0, steps 0 (like v1).</div>
+<div class="k">Code</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/scripts/train_reasoning_rl_v2.py">scripts\train_reasoning_rl_v2.py</a> (copy as it ran: <a href="../../../lab3-mmoza_backup_completed_optionals/runs/reasoning_v2/code_snapshot_v2">runs\reasoning_v2\code_snapshot_v2\</a>), started by <a href="../../../lab3-mmoza_backup_completed_optionals/runs/reasoning_v2/tune.ps1">runs\reasoning_v2\tune.ps1</a></div>
+<div class="k">Data</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/output/reasoning/rl_train.jsonl">output\reasoning\rl_train.jsonl</a>; dev set <a href="../../../lab3-mmoza_backup_completed_optionals/output/reasoning/dev1000.jsonl">output\reasoning\dev1000.jsonl</a> (1,000). Dev only, no test.</div>
+<div class="k">Started from</div><div class="x">checkpoints\reasoning_quick_sft\best_model.pt (the guessing SFT model)</div>
+<div class="k">Result</div><div class="x">Dev 64.9% (step 100) -&gt; 62.6% (step 200).</div>
+<div class="k">Why this verdict</div><div class="x">With no step reward most v2 bugs did not apply, and it still did not beat SFT. The start model was guessing.</div>
+<div class="k">Files</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/runs/reasoning_v2/tune.log">runs\reasoning_v2\tune.log</a> (RUN C); <a href="../../../lab3-mmoza_backup_completed_optionals/checkpoints/reasoning_quick_rl_v2_tuneC">checkpoints\reasoning_quick_rl_v2_tuneC\</a></div>
+<div class="k">Label</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/checkpoints/reasoning_quick_rl_v2_tuneC/RUN_LABEL.txt">checkpoints\reasoning_quick_rl_v2_tuneC\RUN_LABEL.txt</a><br><a href="../../../lab3-mmoza_backup_completed_optionals/runs/reasoning_v2/RUN_LABEL.txt">runs\reasoning_v2\RUN_LABEL.txt</a></div></div>
+</details>
+<details class="run" id="run38" style="--c:#57606a"><summary><span class="t">22:03</span><span class="chip">DATA</span><span><span class="n">reasoning test set 2k</span><br><span class="v">bigger test set, same unbalanced questions</span></span></summary><div class="f">
+<div class="k">When</div><div class="x">2026-12-21 22:03</div>
+<div class="k">What</div><div class="x">2,000 test questions. The first 500 are the old test set, and train.jsonl is the same as <a href="../../../lab3-mmoza_backup_completed_optionals/output/reasoning">output\reasoning</a> (both checked: True).</div>
+<div class="k">Code</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/scripts/make_reasoning_data.py">scripts\make_reasoning_data.py</a> --n_test 2000 (started by <a href="../../../lab3-mmoza_backup_completed_optionals/runs/reasoning_v3/short.ps1">runs\reasoning_v3\short.ps1</a>)</div>
+<div class="k">Why this verdict</div><div class="x">Made by the same generator, so the guess-from-the-word shortcut still works on it.</div>
+<div class="k">Files</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/output/reasoning_test2k">output\reasoning_test2k\</a></div>
+<div class="k">Label</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/output/reasoning_test2k/DATA_LABEL.txt">output\reasoning_test2k\DATA_LABEL.txt</a><br><a href="../../../lab3-mmoza_backup_completed_optionals/runs/reasoning_v3/RUN_LABEL.txt">runs\reasoning_v3\RUN_LABEL.txt</a></div></div>
+</details>
+<details class="run" id="run39" style="--c:#b07800"><summary><span class="t">22:30</span><span class="chip">NO GAIN</span><span><span class="n">reasoning_quick_rl_v3_short1 (GRPO v3, lr 5e-5)</span><br><span class="v">dev 65.0% -&gt; 59.0%</span></span></summary><div class="f">
+<div class="k">When</div><div class="x">2026-12-21 22:30 (finished; about 25 min)</div>
+<div class="k">What</div><div class="x">GRPO v3, 300 steps, lr 5e-5.</div>
+<div class="k">Code</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/scripts/train_reasoning_rl_v3.py">scripts\train_reasoning_rl_v3.py</a> (fixed reward), started by <a href="../../../lab3-mmoza_backup_completed_optionals/runs/reasoning_v3/short.ps1">runs\reasoning_v3\short.ps1</a></div>
+<div class="k">Data</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/output/reasoning/rl_train.jsonl">output\reasoning\rl_train.jsonl</a>; dev set <a href="../../../lab3-mmoza_backup_completed_optionals/output/reasoning/dev1000.jsonl">output\reasoning\dev1000.jsonl</a> (1,000). Dev only, no test.</div>
+<div class="k">Started from</div><div class="x">checkpoints\reasoning_quick_sft\best_model.pt (the guessing SFT model)</div>
+<div class="k">Result</div><div class="x">Dev 64.7% (step 150) -&gt; 59.0% (step 300). Per-line counts right 58.6% (writing 0 on every line: 57.0%).</div>
+<div class="k">Why this verdict</div><div class="x">The code was fixed, but the start model was guessing, so there was no counting skill to strengthen.</div>
+<div class="k">Evidence</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/runs/reasoning_v3/real_counting.log">runs\reasoning_v3\real_counting.log</a></div>
+<div class="k">Files</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/runs/reasoning_v3/short.log">runs\reasoning_v3\short.log</a> (v3 short 1); <a href="../../../lab3-mmoza_backup_completed_optionals/checkpoints/reasoning_quick_rl_v3_short1">checkpoints\reasoning_quick_rl_v3_short1\</a></div>
+<div class="k">Label</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/checkpoints/reasoning_quick_rl_v3_short1/RUN_LABEL.txt">checkpoints\reasoning_quick_rl_v3_short1\RUN_LABEL.txt</a><br><a href="../../../lab3-mmoza_backup_completed_optionals/runs/reasoning_v3/RUN_LABEL.txt">runs\reasoning_v3\RUN_LABEL.txt</a></div></div>
+</details>
+<details class="run" id="run40" style="--c:#b07800"><summary><span class="t">22:56</span><span class="chip">NO GAIN</span><span><span class="n">reasoning_quick_rl_v3_short2 (GRPO v3, lr 2e-5)</span><br><span class="v">dev 65.0% -&gt; 66.0% is noise, and it still guesses</span></span></summary><div class="f">
+<div class="k">When</div><div class="x">2026-12-21 22:56 (finished; about 25 min)</div>
+<div class="k">What</div><div class="x">GRPO v3, 300 steps, lr 2e-5.</div>
+<div class="k">Code</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/scripts/train_reasoning_rl_v3.py">scripts\train_reasoning_rl_v3.py</a> (fixed reward), started by <a href="../../../lab3-mmoza_backup_completed_optionals/runs/reasoning_v3/short.ps1">runs\reasoning_v3\short.ps1</a></div>
+<div class="k">Data</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/output/reasoning/rl_train.jsonl">output\reasoning\rl_train.jsonl</a>; dev set <a href="../../../lab3-mmoza_backup_completed_optionals/output/reasoning/dev1000.jsonl">output\reasoning\dev1000.jsonl</a> (1,000). Dev only, no test.</div>
+<div class="k">Started from</div><div class="x">checkpoints\reasoning_quick_sft\best_model.pt (the guessing SFT model)</div>
+<div class="k">Result</div><div class="x">Dev 64.5% (step 150) -&gt; 66.0% (step 300). Guess check: says the word&#x27;s usual number 72.4% of the time; right only 22.4% when the count is not the usual one (<a href="../../../lab3-mmoza_backup_completed_optionals/runs/reasoning_v4/learn_check.log">runs\reasoning_v4\learn_check.log</a>).</div>
+<div class="k">Why this verdict</div><div class="x">+1 point on 1,000 questions is within noise, and the guess check shows it still guesses.</div>
+<div class="k">Evidence</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/runs/reasoning_v4/learn_check.log">runs\reasoning_v4\learn_check.log</a></div>
+<div class="k">Files</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/runs/reasoning_v3/short.log">runs\reasoning_v3\short.log</a> (v3 short 2); <a href="../../../lab3-mmoza_backup_completed_optionals/checkpoints/reasoning_quick_rl_v3_short2">checkpoints\reasoning_quick_rl_v3_short2\</a></div>
+<div class="k">Label</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/checkpoints/reasoning_quick_rl_v3_short2/RUN_LABEL.txt">checkpoints\reasoning_quick_rl_v3_short2\RUN_LABEL.txt</a><br><a href="../../../lab3-mmoza_backup_completed_optionals/runs/reasoning_v3/RUN_LABEL.txt">runs\reasoning_v3\RUN_LABEL.txt</a></div></div>
+</details>
+<details class="run" id="run41" style="--c:#0969da"><summary><span class="t">23:14</span><span class="chip">AUDIT</span><span><span class="n">real counting check (steps, not only answers)</span><br><span class="v">the per-line steps are no better than writing 0 on every line</span></span></summary><div class="f">
+<div class="k">When</div><div class="x">2026-12-21 23:14</div>
+<div class="k">What</div><div class="x">Checked the &lt;think&gt; lines one by one on 1,000 dev questions, for SFT, v2 tuneA, v2 tuneB and v3 short1.</div>
+<div class="k">Code</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/runs/reasoning_checks/check_real_counting.py">runs\reasoning_checks\check_real_counting.py</a> (started by <a href="../../../lab3-mmoza_backup_completed_optionals/runs/reasoning_v3/real_counting.ps1">runs\reasoning_v3\real_counting.ps1</a>)</div>
+<div class="k">Result</div><div class="x">Per-line counts right: SFT 57.1%, tuneA 58.5%, tuneB 59.6%, v3 short1 58.6%. Writing 0 on every line gets 57.0%. All steps right in only 31.0% of SFT&#x27;s right answers. The KV cache gives the same text (40 of 40).</div>
+<div class="k">Files</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/runs/reasoning_v3/real_counting.log">runs\reasoning_v3\real_counting.log</a>; <a href="../../../lab3-mmoza_backup_completed_optionals/runs/reasoning_v3/real_counting.ps1">runs\reasoning_v3\real_counting.ps1</a></div>
+<div class="k">Label</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/runs/reasoning_v3/RUN_LABEL.txt">runs\reasoning_v3\RUN_LABEL.txt</a></div></div>
+</details>
+<details class="run" id="run42" style="--c:#57606a"><summary><span class="t">23:37</span><span class="chip">DATA</span><span><span class="n">fair counting questions (reasoning_fair)</span><br><span class="v">fair: every word has the answers 0, 1, 2 and 3 equally often</span></span></summary><div class="f">
+<div class="k">When</div><div class="x">2026-12-21 23:37</div>
+<div class="k">What</div><div class="x">199 words, 597 (word, number of lines) pairs, each with answers 0-3 in equal numbers. Train 95,520, dev 2,388, test 4,776. Train, dev and test come from different parts of the full TinyStories (train stories 350k-1.7M, dev 1.7M-1.8M, test 1.8M-2.1M).</div>
+<div class="k">Code</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/scripts/make_fair_questions.py">scripts\make_fair_questions.py</a></div>
+<div class="k">Why this verdict</div><div class="x">Removes the guess-from-the-word shortcut of <a href="../../../lab3-mmoza_backup_completed_optionals/output/reasoning">output\reasoning</a>.</div>
+<div class="k">Files</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/runs/reasoning_v4/fair_data.log">runs\reasoning_v4\fair_data.log</a>; <a href="../../../lab3-mmoza_backup_completed_optionals/output/reasoning_fair">output\reasoning_fair\</a></div>
+<div class="k">Label</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/output/reasoning_fair/DATA_LABEL.txt">output\reasoning_fair\DATA_LABEL.txt</a><br><a href="../../../lab3-mmoza_backup_completed_optionals/runs/reasoning_v4/RUN_LABEL.txt">runs\reasoning_v4\RUN_LABEL.txt</a><br><a href="../../../lab3-mmoza_backup_completed_optionals/runs/reasoning_v4/fair_data.log.LABEL.txt">runs\reasoning_v4\fair_data.log.LABEL.txt</a></div></div>
+<div class="other"><b>Also in runs\reasoning_v4\RUN_LABEL.txt</b>
+<div><b>Verdict:</b> GOOD DATA. Pure guessing scores 25%. &quot;Is the word there at all&quot; plus guessing scores 50%.</div>
+<div><b>What:</b> makes the FAIR questions (<a href="../../../lab3-mmoza_backup_completed_optionals/scripts/make_fair_questions.py">scripts\make_fair_questions.py</a> -&gt; <a href="../../../lab3-mmoza_backup_completed_optionals/output/reasoning_fair">output\reasoning_fair</a>).</div>
+<div><b>Why:</b> to close the shortcut. Every word is asked equally often with the answer 0, 1, 2 and 3.</div>
+<div><b>Result:</b> 95,520 train, 2,388 dev, 4,776 test questions, 199 words.</div>
+</div>
+</details>
+<details class="run" id="run43" style="--c:#0969da"><summary><span class="t">23:38</span><span class="chip">AUDIT</span><span><span class="n">counting-or-guessing check (learn_check)</span><br><span class="v">proves the SFT and v3 models guess from the word</span></span></summary><div class="f">
+<div class="k">When</div><div class="x">2026-12-21 23:38</div>
+<div class="k">What</div><div class="x">Part 1 of <a href="../../../lab3-mmoza_backup_completed_optionals/runs/reasoning_v4/learn_check.ps1">runs\reasoning_v4\learn_check.ps1</a>, on 1,000 dev questions: the SFT model and v3 short2. It was stopped by hand partway through the second model, to free the GPU for the fair questions, so part 2 (more SFT into checkpoints\reasoning_more_sft_control) never ran.</div>
+<div class="k">Code</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/runs/reasoning_checks/check_word_guess.py">runs\reasoning_checks\check_word_guess.py</a></div>
+<div class="k">Result</div><div class="x">Guess (0 if the word is not there, else its usual number): 67.8%. SFT: 65.0% overall; 74.2% when the count is the word&#x27;s usual one, 22.7% when it is not; taking one copy of the word out lowers its answer only 2.6% of the time. v3 short2: 66.0% overall; 77.1% vs 22.4%.</div>
+<div class="k">Note</div><div class="x">The reasoning thread&#x27;s own label for this folder is <a href="../../../lab3-mmoza_backup_completed_optionals/runs/reasoning_v4/RUN_LABEL.txt">runs\reasoning_v4\RUN_LABEL.txt</a>.</div>
+<div class="k">Files</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/runs/reasoning_v4/learn_check.log">runs\reasoning_v4\learn_check.log</a>; <a href="../../../lab3-mmoza_backup_completed_optionals/runs/reasoning_v4/learn_check.ps1">runs\reasoning_v4\learn_check.ps1</a></div>
+<div class="k">Label</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/runs/reasoning_v4/RUN_LABEL.txt">runs\reasoning_v4\RUN_LABEL.txt</a><br><a href="../../../lab3-mmoza_backup_completed_optionals/runs/reasoning_v4/learn_check.log.LABEL.txt">runs\reasoning_v4\learn_check.log.LABEL.txt</a></div></div>
+<div class="other"><b>Also in runs\reasoning_v4\RUN_LABEL.txt</b>
+<div><b>Verdict:</b> GUESSING. The model says the usual number for the asked word. The old questions allowed that (a guess from the word alone, without the story, scores 69% on the old test set; the model 66%).</div>
+<div><b>What:</b> checks the first SFT model (<a href="../../../lab3-mmoza_backup_completed_optionals/checkpoints/reasoning_quick_sft">checkpoints\reasoning_quick_sft</a>) and GRPO v3 (reasoning_quick_rl_v3_short2) on the OLD questions.</div>
+<div><b>Why:</b> only 31% of the right answers had every line count right (<a href="../../../lab3-mmoza_backup_completed_optionals/runs/reasoning_v3/real_counting.log">runs\reasoning_v3\real_counting.log</a>), so something was off.</div>
+<div><b>Result:</b> one copy of the word taken out of the story: the answer goes down in only 2.6% of 456 cases. Right 74% when the count is the usual one for that word, 23% when it is not.</div>
+<div><b>Note:</b> stopped by Claude halfway through the second model, to give the GPU to the fair questions.</div>
+</div>
+</details>
+<details class="run" id="run44" style="--c:#3d444d"><summary><span class="t">23:39</span><span class="chip">CRASHED</span><span><span class="n">learn_fair, first try</span><br><span class="v">a bug in the check (not in the data) stopped it at once; nothing was trained</span></span></summary><div class="f">
+<div class="k">When</div><div class="x">2026-12-21 23:39</div>
+<div class="k">Result</div><div class="x">AssertionError in <a href="../../../lab3-mmoza_backup_completed_optionals/runs/reasoning_checks/check_reasoning_v4.py">runs\reasoning_checks\check_reasoning_v4.py</a> line 81 -&gt; &#x27;CHECKS FAILED&#x27;. The check read the asked word from the story instead of the question in 7 of 95,520 questions. No training ran.</div>
+<div class="k">Why this verdict</div><div class="x">The re-run is <a href="../../../lab3-mmoza_backup_completed_optionals/runs/reasoning_v4/learn_fair_2.log">runs\reasoning_v4\learn_fair_2.log</a> (still running; the reasoning thread labels it).</div>
+<div class="k">Note</div><div class="x">The reasoning thread&#x27;s own label for this folder is <a href="../../../lab3-mmoza_backup_completed_optionals/runs/reasoning_v4/RUN_LABEL.txt">runs\reasoning_v4\RUN_LABEL.txt</a>.</div>
+<div class="k">Files</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/runs/reasoning_v4/learn_fair.log">runs\reasoning_v4\learn_fair.log</a></div>
+<div class="k">Label</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/runs/reasoning_v4/RUN_LABEL.txt">runs\reasoning_v4\RUN_LABEL.txt</a><br><a href="../../../lab3-mmoza_backup_completed_optionals/runs/reasoning_v4/learn_fair.log.LABEL.txt">runs\reasoning_v4\learn_fair.log.LABEL.txt</a></div></div>
+<div class="other"><b>Also in runs\reasoning_v4\RUN_LABEL.txt</b>
+<div><b>Verdict:</b> BUG IN THE CHECK, not in the data. Fixed, then started again as learn_fair_2.log.</div>
+<div><b>What:</b> first start of the test below. It stopped at once.</div>
+<div><b>Result:</b> &quot;CHECKS FAILED&quot;: my check read the asked word from the story instead of the question in 7 of 95,520 questions.</div>
+</div>
+</details>
+<details class="run" id="run45" style="--c:#1a7f37"><summary><span class="t">23:44</span><span class="chip">OK</span><span><span class="n">reasoning_sft_fair (more SFT on the fair questions, short steps)</span><br><span class="v">fair dev questions 25.5% -&gt; 91.2% (guessing scores 25%)</span></span></summary><div class="f">
+<div class="k">When</div><div class="x">2026-12-21 23:44 to 2026-12-22 00:10</div>
+<div class="k">What</div><div class="x">6,000 steps x 32 questions, lr 3e-4.</div>
+<div class="k">Why</div><div class="x">To see if this small model can learn to count at all, before spending hours on GRPO.</div>
+<div class="k">Code</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/runs/reasoning_checks/can_it_learn_to_count.py">runs\reasoning_checks\can_it_learn_to_count.py</a>, started by <a href="../../../lab3-mmoza_backup_completed_optionals/runs/reasoning_v4/learn_fair.ps1">runs\reasoning_v4\learn_fair.ps1</a></div>
+<div class="k">Data</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/output/reasoning_fair/train.jsonl">output\reasoning_fair\train.jsonl</a>; score on 1,200 questions of dev.jsonl</div>
+<div class="k">Started from</div><div class="x">checkpoints\reasoning_quick_sft\best_model.pt (the guessing SFT model)</div>
+<div class="k">Result</div><div class="x">Answers right: 25.5% (start), 67.2% (step 2,000), 88.1% (step 4,000), 91.2% (step 6,000).</div>
+<div class="k">Why this verdict</div><div class="x">In the fair questions the asked word says nothing about the answer, so only reading the story helps.</div>
+<div class="k">Files</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/runs/reasoning_v4/learn_fair_2.log">runs\reasoning_v4\learn_fair_2.log</a>; <a href="../../../lab3-mmoza_backup_completed_optionals/checkpoints/reasoning_sft_fair">checkpoints\reasoning_sft_fair\</a></div>
+<div class="k">Label</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/checkpoints/reasoning_sft_fair/RUN_LABEL.txt">checkpoints\reasoning_sft_fair\RUN_LABEL.txt</a><br><a href="../../../lab3-mmoza_backup_completed_optionals/runs/reasoning_v4/RUN_LABEL.txt">runs\reasoning_v4\RUN_LABEL.txt</a><br><a href="../../../lab3-mmoza_backup_completed_optionals/runs/reasoning_v4/learn_fair_2.log.LABEL.txt">runs\reasoning_v4\learn_fair_2.log.LABEL.txt</a></div></div>
+<div class="other"><b>Also in runs\reasoning_v4\RUN_LABEL.txt</b>
+<div><b>Verdict:</b> OK. The small model can learn to count. Proof tests: <a href="../../../lab3-mmoza_backup_completed_optionals/runs/reasoning_v5">runs\reasoning_v5</a></div>
+<div><b>What:</b> more SFT from the first SFT model, now on the FAIR questions, same short steps (&quot;line 1 has 0, total 0.&quot;). 6,000 steps x 32 questions. Models: <a href="../../../lab3-mmoza_backup_completed_optionals/checkpoints/reasoning_sft_fair">checkpoints\reasoning_sft_fair</a></div>
+<div><b>Why:</b> to see if this small model can learn to count at all before spending hours on GRPO.</div>
+<div><b>Result:</b> answers right on the fair dev questions: 25.5% at the start, 91.2% after 6,000 steps.</div>
+</div>
+</details>
+<details class="run" id="run46" style="--c:#0969da"><summary><span class="t">23:47</span><span class="chip">AUDIT</span><span><span class="n">RAG shortcut audit</span><br><span class="v">proves the RAG 100% is the passage-1 shortcut</span></span></summary><div class="f">
+<div class="k">When</div><div class="x">2026-12-21 23:47 (files put on the laptop; the run itself was on a cloud CPU copy)</div>
+<div class="k">What</div><div class="x">Part A (no model): where the right card sits, a 10-line &#x27;passage 1&#x27; rule, leaks. Part B (rag_sft_quick model): the same 40 test people x 6 questions with the passages moved, removed, merged or reworded.</div>
+<div class="k">Code</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/runs/rag_audit/audit_rag.py">runs\rag_audit\audit_rag.py</a> (read only)</div>
+<div class="k">Started from</div><div class="x">checkpoints\rag_sft_quick\best_model.pt</div>
+<div class="k">Result</div><div class="x">Normal 100% (rule 100%). Right card last 9.2%, right card 2nd 5.0%, only a wrong card 6.2%, two cards in one passage 5.4%: the model and the rule match to the decimal. Unseen answer words 65.4%, other wording 57.9%.</div>
+<div class="k">Note</div><div class="x">A GPU re-run would write to runs\rag_audit\gpu\ (not run yet).</div>
+<div class="k">Files</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/runs/rag_audit/cloud_cpu/audit_rag_sft_quick.txt">runs\rag_audit\cloud_cpu\audit_rag_sft_quick.txt</a>; <a href="../../../lab3-mmoza_backup_completed_optionals/runs/rag_audit/cloud_cpu/audit_rag_sft_quick.json">runs\rag_audit\cloud_cpu\audit_rag_sft_quick.json</a>; <a href="../../../lab3-mmoza_backup_completed_optionals/runs/rag_audit/cloud_cpu/audit_rag_sft_quick_no_model.txt">runs\rag_audit\cloud_cpu\audit_rag_sft_quick_no_model.txt</a>; <a href="../../../lab3-mmoza_backup_completed_optionals/runs/rag_audit/cloud_cpu/audit_rag_sft_quick_no_model.json">runs\rag_audit\cloud_cpu\audit_rag_sft_quick_no_model.json</a>; <a href="../../../lab3-mmoza_backup_completed_optionals/runs/rag_audit/cloud_cpu/run_cpu.log">runs\rag_audit\cloud_cpu\run_cpu.log</a>; <a href="../../../lab3-mmoza_backup_completed_optionals/runs/rag_audit/README.txt">runs\rag_audit\README.txt</a></div>
+<div class="k">Label</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/runs/rag_audit/RUN_LABEL.txt">runs\rag_audit\RUN_LABEL.txt</a></div></div>
+</details>
+<details class="run" id="run47" style="--c:#57606a"><summary><span class="t">23:55</span><span class="chip">DATA</span><span><span class="n">reasoning_fair_long (harder fair questions)</span><br><span class="v">6 to 8 lines, answers 0 to 5, each equally often (guessing scores 17%)</span></span></summary><div class="f">
+<div class="k">When</div><div class="x">2026-12-21 23:55</div>
+<div class="k">What</div><div class="x">42,840 train, 2,142 dev, 4,284 test questions.</div>
+<div class="k">Why</div><div class="x">Room for GRPO to improve, now that the short questions are at 91%.</div>
+<div class="k">Code</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/scripts/make_fair_questions.py">scripts\make_fair_questions.py</a> --lines 6 7 8 --max_count 5 --n_words 120 --per_box 20</div>
+<div class="k">Files</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/output/reasoning_fair_long">output\reasoning_fair_long\</a>; <a href="../../../lab3-mmoza_backup_completed_optionals/runs/reasoning_v4/fair_long_data.log">runs\reasoning_v4\fair_long_data.log</a></div>
+<div class="k">Label</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/output/reasoning_fair_long/DATA_LABEL.txt">output\reasoning_fair_long\DATA_LABEL.txt</a><br><a href="../../../lab3-mmoza_backup_completed_optionals/runs/reasoning_v4/fair_long_data.log.LABEL.txt">runs\reasoning_v4\fair_long_data.log.LABEL.txt</a></div></div>
+</details>
+<details class="run" id="run48" style="--c:#0969da"><summary><span class="t">23:57</span><span class="chip">AUDIT</span><span><span class="n">RAG answering audit (part 2)</span><br><span class="v">with only the right passage it still can&#x27;t answer simple story questions</span></span></summary><div class="f">
+<div class="k">When</div><div class="x">2026-12-21 23:57 (files put on the laptop; the run itself was on a cloud CPU copy)</div>
+<div class="k">What</div><div class="x">The right passage given alone (no wrong cards). Q1: the trained question wording vs the same facts asked in other words, 40 test people. Q2: 16 short story passages written by hand, where the answer must be read, not copied from a known sentence pattern.</div>
+<div class="k">Code</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/runs/rag_audit/audit_answering.py">runs\rag_audit\audit_answering.py</a> (read only)</div>
+<div class="k">Started from</div><div class="x">checkpoints\rag_sft_quick\best_model.pt</div>
+<div class="k">Result</div><div class="x">Q1: trained wording 100%, other question words 76.7% (asking for the pet animal in other words: 0%). Q2: 2 of 16 right.</div>
+<div class="k">Why this verdict</div><div class="x">It learned to copy one sentence pattern of the made-up cards, not to answer questions from text.</div>
+<div class="k">Note</div><div class="x">A GPU re-run would write to runs\rag_audit\gpu\ (not run yet).</div>
+<div class="k">Files</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/runs/rag_audit/cloud_cpu/answering_rag_sft_quick.txt">runs\rag_audit\cloud_cpu\answering_rag_sft_quick.txt</a>; <a href="../../../lab3-mmoza_backup_completed_optionals/runs/rag_audit/cloud_cpu/answering_rag_sft_quick.json">runs\rag_audit\cloud_cpu\answering_rag_sft_quick.json</a>; <a href="../../../lab3-mmoza_backup_completed_optionals/runs/rag_audit/cloud_cpu/run_answering_cpu.log">runs\rag_audit\cloud_cpu\run_answering_cpu.log</a>; <a href="../../../lab3-mmoza_backup_completed_optionals/runs/rag_audit/audit_answering.py">runs\rag_audit\audit_answering.py</a></div>
+<div class="k">Label</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/runs/rag_audit/RUN_LABEL.txt">runs\rag_audit\RUN_LABEL.txt</a></div></div>
+</details>
+<h2>Tuesday 22 December 2026</h2>
+<details class="run" id="run49" style="--c:#1b7c83"><summary><span class="t">00:00</span><span class="chip">IN PROGRESS</span><span><span class="n">multiply_sft_v1 (multiplication, 4 stages from 1x1 to 3x3)</span><br><span class="v">prepared, not started yet. Maharshi starts it.</span></span></summary><div class="f">
+<div class="k">When</div><div class="x">prepared 2026-12-22 after the audit&#x27;s go</div>
+<div class="k">What</div><div class="x">SFT in 4 stages: 2,000 + 5,000 + 8,000 + 12,000 steps, batch 32. Bigger sizes join in every stage.</div>
+<div class="k">Why</div><div class="x">A new reasoning task. Small sizes first, so 3x3 (over half of the questions) does not push out the small ones.</div>
+<div class="k">Code</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/runs/multiply_v1/START.ps1">runs\multiply_v1\START.ps1</a>, <a href="../../../lab3-mmoza_backup_completed_optionals/scripts/train_multiply_sft.py">scripts\train_multiply_sft.py</a>, <a href="../../../lab3-mmoza_backup_completed_optionals/scripts/check_multiply_memory.py">scripts\check_multiply_memory.py</a>, <a href="../../../lab3-mmoza_backup_completed_optionals/scripts/test_multiply.py">scripts\test_multiply.py</a></div>
+<div class="k">Data</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/output/multiply_v1">output\multiply_v1</a></div>
+<div class="k">Started from</div><div class="x">checkpoints\reasoning_sft_v6_same_time\best_model.pt (stays as it is, so the counting model is kept)</div>
+<div class="k">Why this verdict</div><div class="x">A stage below 95% with every step right stops the run before the bigger sizes.</div>
+<div class="k">Files</div><div class="x">checkpoints\multiply_sft_v1\stage_1 to stage_4; runs\multiply_v1\sft.log; runs\multiply_v1\test_1.json</div>
+<div class="k">Label</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/checkpoints/multiply_sft_v1/RUN_LABEL.txt">checkpoints\multiply_sft_v1\RUN_LABEL.txt</a></div></div>
+</details>
+<details class="run" id="run50" style="--c:#57606a"><summary><span class="t">00:00</span><span class="chip">DATA</span><span><span class="n">multiply_v1 (a x b with every digit step written, 1x1 to 3x3)</span><br><span class="v">my checks pass; waiting for the independent audit, not trained on yet</span></span></summary><div class="f">
+<div class="k">When</div><div class="x">2026-12-22</div>
+<div class="k">What</div><div class="x">76,881 training pairs in 9 folders (one per size), plus 4,027 dev and test questions.</div>
+<div class="k">Why</div><div class="x">A new reasoning task next to counting. Training uses a small share of the pairs, so the rest shows real skill.</div>
+<div class="k">Code</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/scripts/make_multiply_questions.py">scripts\make_multiply_questions.py</a>; check: <a href="../../../lab3-mmoza_backup_completed_optionals/runs/reasoning_checks/check_multiply.py">runs\reasoning_checks\check_multiply.py</a></div>
+<div class="k">Result</div><div class="x">0 wrong steps. 0 test or dev pairs in training (either order, or hidden as a row of a bigger question). Rules that do not multiply get 0 to 1% right. Never in training: 70-79, 900-999, any number with 55 in it.</div>
+<div class="k">Why this verdict</div><div class="x">1x1 has no own test: all 81 facts are the times table, which every bigger question needs.</div>
+<div class="k">Files</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/output/multiply_v1">output\multiply_v1\</a>; <a href="../../../lab3-mmoza_backup_completed_optionals/runs/multiply_v1/data.log">runs\multiply_v1\data.log</a></div>
+<div class="k">Label</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/output/multiply_v1/DATA_LABEL.txt">output\multiply_v1\DATA_LABEL.txt</a><br><a href="../../../lab3-mmoza_backup_completed_optionals/runs/multiply_v1/data.log.LABEL.txt">runs\multiply_v1\data.log.LABEL.txt</a></div></div>
+</details>
+<details class="run" id="run51" style="--c:#57606a"><summary><span class="t">00:00</span><span class="chip">DATA</span><span><span class="n">reasoning_v8b (v8 after the audit)</span><br><span class="v">use this one: the audit said go after this fix; my check passes again</span></span></summary><div class="f">
+<div class="k">When</div><div class="x">2026-12-22 (after the audit&#x27;s answer at 02:13)</div>
+<div class="k">What</div><div class="x">140,049 training, 916 dev questions, 8 kinds of tests (8,648 questions).</div>
+<div class="k">Why</div><div class="x">6,467 training questions had stories with broken characters. Dropped here; v8 is kept as it was. New test: the asked word is also hidden inside a longer word (&quot;ada&quot; in &quot;abracadabra&quot;) and must not count.</div>
+<div class="k">Code</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/scripts/clean_v8_questions.py">scripts\clean_v8_questions.py</a>; check: <a href="../../../lab3-mmoza_backup_completed_optionals/runs/reasoning_checks/check_v8.py">runs\reasoning_checks\check_v8.py</a></div>
+<div class="k">Result</div><div class="x">0 wrong answers, 0 kept-out words in training. On the hidden-word test, only seeing which lines have the word scores 91%, so that test shows whole-word matching, not counting two in one line.</div>
+<div class="k">Files</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/output/reasoning_v8b">output\reasoning_v8b\</a>; <a href="../../../lab3-mmoza_backup_completed_optionals/runs/reasoning_v8/data_clean.log">runs\reasoning_v8\data_clean.log</a></div>
+<div class="k">Label</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/output/reasoning_v8b/DATA_LABEL.txt">output\reasoning_v8b\DATA_LABEL.txt</a><br><a href="../../../lab3-mmoza_backup_completed_optionals/runs/reasoning_v8/data_clean.log.LABEL.txt">runs\reasoning_v8\data_clean.log.LABEL.txt</a></div></div>
+</details>
+<details class="run" id="run52" style="--c:#3d444d"><summary><span class="t">00:11</span><span class="chip">CRASHED</span><span><span class="n">proof, first try</span><br><span class="v">bug in the proof script, no scores</span></span></summary><div class="f">
+<div class="k">When</div><div class="x">2026-12-22 00:11</div>
+<div class="k">Result</div><div class="x">&quot;Cannot choose from an empty sequence&quot; while taking a different word out of a story.</div>
+<div class="k">Why this verdict</div><div class="x">The script cut words at letters such as an e with an accent, then could not find the piece again. Fixed.</div>
+<div class="k">Files</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/runs/reasoning_v5/proof_1.log">runs\reasoning_v5\proof_1.log</a>; next try: proof_2.log</div>
+<div class="k">Label</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/runs/reasoning_v5/proof_1.log.LABEL.txt">runs\reasoning_v5\proof_1.log.LABEL.txt</a></div></div>
+</details>
+<details class="run" id="run53" style="--c:#57606a"><summary><span class="t">00:12</span><span class="chip">DATA</span><span><span class="n">reasoning_fair_new_words (test only)</span><br><span class="v">4,640 fair questions about 200 words never asked in any earlier training</span></span></summary><div class="f">
+<div class="k">When</div><div class="x">2026-12-22 00:12</div>
+<div class="k">Why</div><div class="x">To see if the model learned to count, or only learned the 199 trained words.</div>
+<div class="k">Code</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/scripts/make_fair_questions.py">scripts\make_fair_questions.py</a> --only_test --not_these <a href="../../../lab3-mmoza_backup_completed_optionals/runs/reasoning_v5/words_asked_in_training.json">runs\reasoning_v5\words_asked_in_training.json</a></div>
+<div class="k">Files</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/output/reasoning_fair_new_words/test.jsonl">output\reasoning_fair_new_words\test.jsonl</a></div>
+<div class="k">Label</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/output/reasoning_fair_new_words/DATA_LABEL.txt">output\reasoning_fair_new_words\DATA_LABEL.txt</a><br><a href="../../../lab3-mmoza_backup_completed_optionals/runs/reasoning_v5/new_words_data.log.LABEL.txt">runs\reasoning_v5\new_words_data.log.LABEL.txt</a></div></div>
+</details>
+<details class="run" id="run54" style="--c:#1b7c83"><summary><span class="t"><span title="from the file date">~00:24</span></span><span class="chip">IN PROGRESS</span><span><span class="n">output\rag_v2\DATA_LABEL.txt</span><br><span class="v"></span></span></summary><div class="f">
+<div class="k">Note</div><div class="x">(free-form label, open it)</div>
+<div class="k">Label</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/output/rag_v2/DATA_LABEL.txt">output\rag_v2\DATA_LABEL.txt</a></div></div>
+</details>
+<details class="run" id="run55" style="--c:#57606a"><summary><span class="t">00:30</span><span class="chip">DATA</span><span><span class="n">reasoning_v6_short (short fair questions, word often twice in one line)</span><br><span class="v">45,280 train, 2,264 dev, 4,528 test; every known shortcut scores 75% or less</span></span></summary><div class="f">
+<div class="k">When</div><div class="x">2026-12-22 00:30</div>
+<div class="k">Why</div><div class="x">On reasoning_fair, only seeing &quot;word in this line, yes or no&quot; scores 92%. Here that rule scores 75%.</div>
+<div class="k">Code</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/scripts/make_fairer_questions.py">scripts\make_fairer_questions.py</a> --lines 3 4 5 --max_count 3</div>
+<div class="k">Evidence</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/runs/reasoning_v6/dev_question_check.txt">runs\reasoning_v6\dev_question_check.txt</a></div>
+<div class="k">Files</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/output/reasoning_v6_short">output\reasoning_v6_short\</a></div>
+<div class="k">Label</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/output/reasoning_v6_short/DATA_LABEL.txt">output\reasoning_v6_short\DATA_LABEL.txt</a><br><a href="../../../lab3-mmoza_backup_completed_optionals/runs/reasoning_v6/data_short.log.LABEL.txt">runs\reasoning_v6\data_short.log.LABEL.txt</a></div></div>
+</details>
+<details class="run" id="run56" style="--c:#9a6700"><summary><span class="t">00:30</span><span class="chip">STOPPED</span><span><span class="n">reasoning_v6_long (6 to 8 line questions)</span><br><span class="v">on purpose, not needed</span></span></summary><div class="f">
+<div class="k">When</div><div class="x">2026-12-22 00:30 to 00:49</div>
+<div class="k">Why this verdict</div><div class="x">Maharshi wants simple data: short stories only, to show that the reasoning works.</div>
+<div class="k">Files</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/runs/reasoning_v6/data_long.log">runs\reasoning_v6\data_long.log</a> (no data was written)</div>
+<div class="k">Label</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/runs/reasoning_v6/data_long.log.LABEL.txt">runs\reasoning_v6\data_long.log.LABEL.txt</a></div></div>
+</details>
+<details class="run" id="run57" style="--c:#8c959f"><summary><span class="t">00:31</span><span class="chip">SMOKE TEST</span><span><span class="n">reasoning_rl_v4_short1 (GRPO v4 speed test)</span><br><span class="v">about 2.7 s per step; short stories 90.3% -&gt; 95.0% on 300 dev questions</span></span></summary><div class="f">
+<div class="k">When</div><div class="x">2026-12-22 00:31 to 00:50</div>
+<div class="k">What</div><div class="x">100 steps x 32 questions x 4 attempts, lr 5e-5, on short and 6 to 8 line questions.</div>
+<div class="k">Code</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/scripts/train_reasoning_rl_v4.py">scripts\train_reasoning_rl_v4.py</a> (copy as used: <a href="../../../lab3-mmoza_backup_completed_optionals/runs/reasoning_v5/train_reasoning_rl_v4_as_used_in_rl_short_1.py">runs\reasoning_v5\train_reasoning_rl_v4_as_used_in_rl_short_1.py</a>)</div>
+<div class="k">Started from</div><div class="x">checkpoints\reasoning_sft_fair\step_6000.pt</div>
+<div class="k">Why this verdict</div><div class="x">Long stories stayed at 0% with every step right: the model never saw more than 5 lines. Lucky answers were still rewarded in this version. Both fixed afterwards.</div>
+<div class="k">Files</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/runs/reasoning_v5/rl_short_1.log">runs\reasoning_v5\rl_short_1.log</a>; <a href="../../../lab3-mmoza_backup_completed_optionals/checkpoints/reasoning_rl_v4_short1">checkpoints\reasoning_rl_v4_short1\</a></div>
+<div class="k">Label</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/checkpoints/reasoning_rl_v4_short1/RUN_LABEL.txt">checkpoints\reasoning_rl_v4_short1\RUN_LABEL.txt</a><br><a href="../../../lab3-mmoza_backup_completed_optionals/runs/reasoning_v5/rl_short_1.log.LABEL.txt">runs\reasoning_v5\rl_short_1.log.LABEL.txt</a></div></div>
+</details>
+<details class="run" id="run58" style="--c:#1a7f37"><summary><span class="t">00:52</span><span class="chip">OK</span><span><span class="n">reasoning_rl_v6_short1 (GRPO on the simple question set)</span><br><span class="v">GRPO improved the SFT model: 78.2% -&gt; 90.7% on 1,000 dev questions</span></span></summary><div class="f">
+<div class="k">When</div><div class="x">2026-12-22 00:52 to 01:08</div>
+<div class="k">What</div><div class="x">200 steps x 32 questions x 4 attempts, lr 5e-5. Reward: every step and the answer right, learning at the first mistake.</div>
+<div class="k">Code</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/scripts/train_reasoning_rl_v4.py">scripts\train_reasoning_rl_v4.py</a>, started by <a href="../../../lab3-mmoza_backup_completed_optionals/runs/reasoning_v6/grpo_1_short.ps1">runs\reasoning_v6\grpo_1_short.ps1</a></div>
+<div class="k">Data</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/output/reasoning_v6_short">output\reasoning_v6_short</a> (guessing 25%, the best shortcut found 75%)</div>
+<div class="k">Started from</div><div class="x">checkpoints\reasoning_sft_fair\step_6000.pt (new SFT)</div>
+<div class="k">Result</div><div class="x">Answers right 78.2% -&gt; 89.3% (step 100) -&gt; 90.7% (step 200). Every step right 77.3% -&gt; 90.5%.</div>
+<div class="k">Why this verdict</div><div class="x">The model could already count a bit and the reward pays only for real counting.</div>
+<div class="k">Files</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/runs/reasoning_v6/grpo_1_short.log">runs\reasoning_v6\grpo_1_short.log</a>; <a href="../../../lab3-mmoza_backup_completed_optionals/checkpoints/reasoning_rl_v6_short1">checkpoints\reasoning_rl_v6_short1\</a></div>
+<div class="k">Label</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/checkpoints/reasoning_rl_v6_short1/RUN_LABEL.txt">checkpoints\reasoning_rl_v6_short1\RUN_LABEL.txt</a><br><a href="../../../lab3-mmoza_backup_completed_optionals/runs/reasoning_v6/grpo_1_short.log.LABEL.txt">runs\reasoning_v6\grpo_1_short.log.LABEL.txt</a></div></div>
+</details>
+<details class="run" id="run59" style="--c:#1a7f37"><summary><span class="t">01:09</span><span class="chip">OK</span><span><span class="n">reasoning_sft_v6_same_time (plain SFT, as a fair comparison for GRPO) + nine change tests</span><br><span class="v">78.2% -&gt; 98.6% on dev in about 10 minutes, better than GRPO (90.7%); only for trained words</span></span></summary><div class="f">
+<div class="k">When</div><div class="x">2026-12-22 01:09 to 01:29</div>
+<div class="k">What</div><div class="x">2,400 steps x 32 questions, lr 3e-4, then nine change tests on 500 test questions for three models.</div>
+<div class="k">Code</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/scripts/train_reasoning_sft_v2.py">scripts\train_reasoning_sft_v2.py</a>, <a href="../../../lab3-mmoza_backup_completed_optionals/scripts/prove_changes.py">scripts\prove_changes.py</a> (started by <a href="../../../lab3-mmoza_backup_completed_optionals/runs/reasoning_v6/sft_same_time.ps1">runs\reasoning_v6\sft_same_time.ps1</a>)</div>
+<div class="k">Data</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/output/reasoning_v6_short">output\reasoning_v6_short</a></div>
+<div class="k">Started from</div><div class="x">checkpoints\reasoning_sft_fair\step_6000.pt</div>
+<div class="k">Result</div><div class="x">Test questions right: SFT 79.6%, GRPO 91.8%, extra SFT 99.4%. All five must-move tests passed: 20.8%, 43.2%, 61.4%.</div>
+<div class="k">Why this verdict</div><div class="x">SFT is shown the correct steps; GRPO only hears right or wrong.</div>
+<div class="k">Files</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/runs/reasoning_v6/sft_same_time.log">runs\reasoning_v6\sft_same_time.log</a>; changes_1.json; <a href="../../../lab3-mmoza_backup_completed_optionals/checkpoints/reasoning_sft_v6_same_time">checkpoints\reasoning_sft_v6_same_time\</a></div>
+<div class="k">Label</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/checkpoints/reasoning_sft_v6_same_time/RUN_LABEL.txt">checkpoints\reasoning_sft_v6_same_time\RUN_LABEL.txt</a><br><a href="../../../lab3-mmoza_backup_completed_optionals/runs/reasoning_v6/sft_same_time.log.LABEL.txt">runs\reasoning_v6\sft_same_time.log.LABEL.txt</a></div></div>
+</details>
+<details class="run" id="run60" style="--c:#0969da"><summary><span class="t">01:30</span><span class="chip">AUDIT</span><span><span class="n">handmade stories and new question wordings, three models</span><br><span class="v">only 11 to 14 of 24 right: the models fail on words they were not trained on</span></span></summary><div class="f">
+<div class="k">When</div><div class="x">2026-12-22 01:30</div>
+<div class="k">Result</div><div class="x">Trained words: extra SFT 10 of 16, GRPO 14 of 16. Other words: 1 of 8 and 0 of 8.</div>
+<div class="k">Files</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/runs/reasoning_v6/handmade.log">runs\reasoning_v6\handmade.log</a>; handmade_stories.txt</div>
+<div class="k">Label</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/runs/reasoning_v6/handmade.log.LABEL.txt">runs\reasoning_v6\handmade.log.LABEL.txt</a></div></div>
+</details>
+<details class="run" id="run61" style="--c:#0969da"><summary><span class="t">01:32</span><span class="chip">AUDIT</span><span><span class="n">independent audit of the counting SFT and GRPO, plus a pre-training audit of v7 any-word data</span><br><span class="v">data and code clean; skill limited to trained words (new words 23-25%, guess 25%); GRPO no-go until data fixed</span></span></summary><div class="f">
+<div class="k">When</div><div class="x">2026-12-22 01:32 to 02:30 (US Eastern)</div>
+<div class="k">What</div><div class="x">New scripts (checks\*.py) re-derive every number: recount of 314,662 questions, overlap/near-duplicates, dumb rules, loss masking and dev/test use (read), own greedy decoder vs batched eval, accuracy on FRESH test slices (index 2000+, never used by the other thread), own break-it tests, forced-wrong-step test.</div>
+<div class="k">Why</div><div class="x">Maharshi asked for a third-party check that SFT works with no shortcuts or copying.</div>
+<div class="k">Code</div><div class="x">checks\common.py, data_checks.py, model_checks.py, v7_checks.py (run on a CPU copy in the cloud)</div>
+<div class="k">Data</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/output/reasoning_fair">output\reasoning_fair</a>, reasoning_v6_short, reasoning_fair_long, reasoning_fair_new_words, reasoning_v7_any_word, reasoning</div>
+<div class="k">Started from</div><div class="x">checkpoints\reasoning_sft_fair\step_6000.pt, reasoning_sft_v6_same_time\best_model.pt, reasoning_rl_v6_short1\best_model.pt</div>
+<div class="k">Result</div><div class="x">Trained words, new stories: 78-98%. Never-asked words: 23-25%. Made-up word: 3-4%. One copy in CAPITALS: 4-5%. 4-5 copies: 0%. Eval generates from the prompt (36/36 identical to a plain decoder). Prompt not trained on. v7 flags: asked word never natural; decoys never repeat (&quot;present + most repeated odd word&quot; 83-89%); handmade words were asked thousands of times earlier; v7 test words = train words; &quot;zoom&quot; leak.</div>
+<div class="k">Why this verdict</div><div class="x">Training only ever asked ~100-200 words, so the model learned those words, not &quot;match any word&quot;.</div>
+<div class="k">Files</div><div class="x">data_checks.json/.log, model_checks.json/.log, v7_checks.json; page: lab3-mmoza\docs_local\10_reasoning_audit\reasoning_audit.html cloud_copy_inputs.tar.gz = the exact code and data copied to the cloud for this audit (scratch copy)</div>
+<div class="k">Label</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/runs/reasoning_audit_independent/RUN_LABEL.txt">runs\reasoning_audit_independent\RUN_LABEL.txt</a></div></div>
+</details>
+<details class="run" id="run62" style="--c:#0969da"><summary><span class="t">01:32</span><span class="chip">AUDIT</span><span><span class="n">nine change tests on words never asked in training</span><br><span class="v">22.0% (extra SFT) and 20.0% (GRPO) of 300 right, guessing gets 25%</span></span></summary><div class="f">
+<div class="k">When</div><div class="x">2026-12-22 01:32</div>
+<div class="k">Why this verdict</div><div class="x">The training asked about only about 200 different words. For a new word the models mostly write 0.</div>
+<div class="k">Files</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/runs/reasoning_v6/new_words_1.log">runs\reasoning_v6\new_words_1.log</a>; changes_new_words_1.json</div>
+<div class="k">Label</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/runs/reasoning_v6/new_words_1.log.LABEL.txt">runs\reasoning_v6\new_words_1.log.LABEL.txt</a></div></div>
+</details>
+<details class="run" id="run63" style="--c:#cf222e"><summary><span class="t">01:33</span><span class="chip">SHORTCUT</span><span><span class="n">reasoning_v7_any_word (5,167 different words)</span><br><span class="v">do not train on this: counting the odd word that repeats scores 83% on its test (audit)</span></span></summary><div class="f">
+<div class="k">When</div><div class="x">2026-12-22 01:33</div>
+<div class="k">What</div><div class="x">100,000 train, 2,000 dev, 4,000 test questions, short stories, words swapped in.</div>
+<div class="k">Why</div><div class="x">So the model learns to count any word, not only trained ones. 224 test words are kept out.</div>
+<div class="k">Code</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/scripts/make_any_word_questions.py">scripts\make_any_word_questions.py</a></div>
+<div class="k">Evidence</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/runs/reasoning_v6/any_word_check.txt">runs\reasoning_v6\any_word_check.txt</a></div>
+<div class="k">Files</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/output/reasoning_v7_any_word">output\reasoning_v7_any_word\</a></div>
+<div class="k">Label</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/output/reasoning_v7_any_word/DATA_LABEL.txt">output\reasoning_v7_any_word\DATA_LABEL.txt</a><br><a href="../../../lab3-mmoza_backup_completed_optionals/runs/reasoning_v6/any_word_data.log.LABEL.txt">runs\reasoning_v6\any_word_data.log.LABEL.txt</a></div></div>
+</details>
+<details class="run" id="run64" style="--c:#9a6700"><summary><span class="t">01:36</span><span class="chip">STOPPED</span><span><span class="n">reasoning_sft_v7_any_word (SFT on questions about 5,167 different words)</span><br><span class="v">Maharshi stopped it at about step 3,500 of 6,000 after the audit found a shortcut in the data</span></span></summary><div class="f">
+<div class="k">When</div><div class="x">2026-12-22 01:36 to 01:50</div>
+<div class="k">What</div><div class="x">Plain SFT, 32 questions per step, lr 3e-4.</div>
+<div class="k">Why</div><div class="x">The models before it counted only trained words (99.4%), not new ones (22.0%).</div>
+<div class="k">Code</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/scripts/train_reasoning_sft_v2.py">scripts\train_reasoning_sft_v2.py</a>, started by <a href="../../../lab3-mmoza_backup_completed_optionals/runs/reasoning_v6/sft_any_word.ps1">runs\reasoning_v6\sft_any_word.ps1</a></div>
+<div class="k">Data</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/output/reasoning_v7_any_word">output\reasoning_v7_any_word</a> + <a href="../../../lab3-mmoza_backup_completed_optionals/output/reasoning_v6_short">output\reasoning_v6_short</a></div>
+<div class="k">Started from</div><div class="x">checkpoints\reasoning_sft_v6_same_time\best_model.pt</div>
+<div class="k">Result</div><div class="x">Step 3,000: 72.2% on 500 v7 dev questions, 95.6% on 500 v6 dev questions. New-word tests never ran.</div>
+<div class="k">Why this verdict</div><div class="x">The asked word is swapped in and may repeat, but the other swapped-in words never repeat. Counting the odd word that repeats scores 83% on the v7 test (audit), so a good score would not prove counting.</div>
+<div class="k">Files</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/runs/reasoning_v6/sft_any_word.log">runs\reasoning_v6\sft_any_word.log</a>; <a href="../../../lab3-mmoza_backup_completed_optionals/checkpoints/reasoning_sft_v7_any_word">checkpoints\reasoning_sft_v7_any_word\</a> (best_model.pt = step 3,000)</div>
+<div class="k">Label</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/checkpoints/reasoning_sft_v7_any_word/RUN_LABEL.txt">checkpoints\reasoning_sft_v7_any_word\RUN_LABEL.txt</a><br><a href="../../../lab3-mmoza_backup_completed_optionals/runs/reasoning_v6/sft_any_word.log.LABEL.txt">runs\reasoning_v6\sft_any_word.log.LABEL.txt</a></div></div>
+</details>
+<details class="run" id="run65" style="--c:#9a6700"><summary><span class="t">02:00</span><span class="chip">STOPPED</span><span><span class="n">reasoning_v8, first build</span><br><span class="v">on purpose, a check on a small try found two gaps in the data</span></span></summary><div class="f">
+<div class="k">When</div><div class="x">2026-12-22 02:00</div>
+<div class="k">Why this verdict</div><div class="x">Some test words were inside training stories, and too few lines had the word twice. Fixed in data_2.log.</div>
+<div class="k">Files</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/runs/reasoning_v8/data.log">runs\reasoning_v8\data.log</a> (no data was written)</div>
+<div class="k">Label</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/runs/reasoning_v8/data.log.LABEL.txt">runs\reasoning_v8\data.log.LABEL.txt</a></div></div>
+</details>
+<details class="run" id="run66" style="--c:#57606a"><summary><span class="t">02:06</span><span class="chip">DATA</span><span><span class="n">reasoning_v8 (count any word, stories of 3 to 10 lines)</span><br><span class="v">my checks pass; waiting for the independent audit, not trained on yet</span></span></summary><div class="f">
+<div class="k">When</div><div class="x">2026-12-22 02:06</div>
+<div class="k">What</div><div class="x">146,516 training questions (100,000 on renamed stories, 46,516 natural), 1,000 dev, 8,000 test in 7 kinds.</div>
+<div class="k">Why</div><div class="x">The v7 data had a shortcut (count the odd word that repeats, 83%). Here that trick scores 44 to 49%.</div>
+<div class="k">Code</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/scripts/make_v8_questions.py">scripts\make_v8_questions.py</a>; check: <a href="../../../lab3-mmoza_backup_completed_optionals/runs/reasoning_checks/check_v8.py">runs\reasoning_checks\check_v8.py</a></div>
+<div class="k">Result</div><div class="x">0 wrong answers. 0 test words asked or present in training. 0 shared stories. Best trick tried: 70% (only seeing in how many lines the word is, without counting inside a line).</div>
+<div class="k">Files</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/output/reasoning_v8">output\reasoning_v8\</a>; <a href="../../../lab3-mmoza_backup_completed_optionals/runs/reasoning_v8/data_2.log">runs\reasoning_v8\data_2.log</a></div>
+<div class="k">Label</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/output/reasoning_v8/DATA_LABEL.txt">output\reasoning_v8\DATA_LABEL.txt</a><br><a href="../../../lab3-mmoza_backup_completed_optionals/runs/reasoning_v8/data_2.log.LABEL.txt">runs\reasoning_v8\data_2.log.LABEL.txt</a></div></div>
+</details>
+<details class="run" id="run67" style="--c:#0969da"><summary><span class="t">02:10</span><span class="chip">AUDIT</span><span><span class="n">independent pre-training audit of output\reasoning_v8 (count any word, 3-10 lines)</span><br><span class="v">GO after one fix: drop the stories with broken characters (6,467 train questions, 4.4%)</span></span></summary><div class="f">
+<div class="k">When</div><div class="x">2026-12-22 02:10 to 02:25 (US Eastern)</div>
+<div class="k">What</div><div class="x">Read-only, cloud CPU. Recount of all 155,516 questions, token lengths, held-out words against every earlier training file, near-duplicate stories (5-word runs), learned dumb-rule tables.</div>
+<div class="k">Result</div><div class="x">Answers: 2 of 146,516 train disagree, both in stories with broken characters (&quot;Letâ€™s&quot;). 0 in dev/tests. Longest question + steps: 402 tokens (limit 512). Test/dev words asked in any chain file: 0 (v7 train asks 157-184 of them, so never start from a v7 checkpoint). Test stories sharing &gt;=50% of 5-word runs with train: 1 of 2,250. Dumb rules: 50% (word there), 46-50% (word counts pattern), 64-72% (&quot;in how many lines&quot;, which is partial counting, not a shortcut: it must find the word in each line). &quot;Letters match anywhere&quot; 96-100%: no test checks word edges.</div>
+<div class="k">Why this verdict</div><div class="x">Data built well. Broken characters come from TinyStories itself (mojibake) and change what counts as a word.</div>
+<div class="k">Files</div><div class="x">v8_checks.json, v8_checks.log, v8_checks.py; page lab3-mmoza\docs_local\10_reasoning_audit\reasoning_audit_v8.html</div>
+<div class="k">Label</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/runs/reasoning_audit_independent/v8/RUN_LABEL.txt">runs\reasoning_audit_independent\v8\RUN_LABEL.txt</a></div></div>
+</details>
+<details class="run" id="run68" style="--c:#0969da"><summary><span class="t">02:40</span><span class="chip">AUDIT</span><span><span class="n">independent pre-training audit of output\multiply_v1 and the new multiplication scripts</span><br><span class="v">GO. Data clean; new scripts work. Train small to big, not all sizes at once</span></span></summary><div class="f">
+<div class="k">When</div><div class="x">2026-12-22 02:40 to 02:55 (US Eastern), paused in between</div>
+<div class="k">What</div><div class="x">Read-only, cloud CPU. Rebuilt all 82,508 texts with own code, pair/row leaks, carry choice, tokenizer, stand-in models against the scoring, short CPU runs of train, resume and test scripts (thrown away).</div>
+<div class="k">Result</div><div class="x">0 of 82,508 texts differ. 0 test/dev pairs in training (either order, or as a row). 0 held-out numbers in training. Old 170-token limit: a perfect model scored 0% on 3x2, 2x3, 3x3, 36% on 2x2, 15% on 1x3. New limit: 100% on all 8 sizes. Scoring catches a wrong step under a right answer, and a wrong answer after right steps. In 424 of 1,350 test questions (2x2 to 3x3) at least one row was never written in training. All 3x1 test rows are new. Tests leave out no-carry pairs: 24% of random 2x1, 8% of 2x2, 1% of 3x3. This makes tests a bit harder, not easier. Only 10 and 100-109 are not one token per digit (2-5% of training questions above 1x1). No fix needed.</div>
+<div class="k">Files</div><div class="x">multiply_checks.json/.log, cutoff_check.log, script_checks.log, train_smoke.log, resume_and_test_smoke.log, *.py page: lab3-mmoza\docs_local\10_reasoning_audit\reasoning_audit_multiply.html</div>
+<div class="k">Label</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/runs/reasoning_audit_independent/multiply_v1/RUN_LABEL.txt">runs\reasoning_audit_independent\multiply_v1\RUN_LABEL.txt</a></div></div>
+</details>
+<details class="run" id="run69" style="--c:#1b7c83"><summary><span class="t"><span title="from the file date">~03:11</span></span><span class="chip">IN PROGRESS</span><span><span class="n">output\moe_probe_v1\DATA_LABEL.txt</span><br><span class="v"></span></span></summary><div class="f">
+<div class="k">Note</div><div class="x">(free-form label, open it)</div>
+<div class="k">Label</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/output/moe_probe_v1/DATA_LABEL.txt">output\moe_probe_v1\DATA_LABEL.txt</a></div></div>
+</details>
+<details class="run" id="run70" style="--c:#9a6700"><summary><span class="t"><span title="from the file date">~08:57</span></span><span class="chip">STOPPED</span><span><span class="n">moe_task_mix_v1, first build</span><br><span class="v">on purpose, by Claude</span></span></summary><div class="f">
+<div class="k">Why this verdict</div><div class="x">The story step loaded the tokenizer once per story and would have taken hours. Fixed; built again into <a href="../../../lab3-mmoza_backup_completed_optionals/output/moe_task_mix_v1">output\moe_task_mix_v1</a>. The mixes here were complete, but nothing else was written. Not used.</div>
+<div class="k">Files</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/runs/moe_data_v1/mixes.log">runs\moe_data_v1\mixes.log</a></div>
+<div class="k">Label</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/output/moe_task_mix_v1_stopped/DATA_LABEL.txt">output\moe_task_mix_v1_stopped\DATA_LABEL.txt</a><br><a href="../../../lab3-mmoza_backup_completed_optionals/runs/moe_data_v1/mixes.log.LABEL.txt">runs\moe_data_v1\mixes.log.LABEL.txt</a></div></div>
+</details>
+<details class="run" id="run71" style="--c:#9a6700"><summary><span class="t">08:58</span><span class="chip">STOPPED</span><span><span class="n">reasoning_sft_v8, first try (batch 32)</span><br><span class="v">on purpose, by Claude, at about step 150</span></span></summary><div class="f">
+<div class="k">When</div><div class="x">2026-12-22 08:58 to 09:08</div>
+<div class="k">Why this verdict</div><div class="x">It used 3.95 of 4 GB on the graphics card, so Windows moved part of it to slow memory: 524 min left instead of about 2 hours. Started again with batch 16 (and twice the steps) in <a href="../../../lab3-mmoza_backup_completed_optionals/checkpoints/reasoning_sft_v8_b16">checkpoints\reasoning_sft_v8_b16</a>.</div>
+<div class="k">Files</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/runs/reasoning_v8/sft.log">runs\reasoning_v8\sft.log</a>; <a href="../../../lab3-mmoza_backup_completed_optionals/checkpoints/reasoning_sft_v8">checkpoints\reasoning_sft_v8</a> (only the log, no model saved)</div>
+<div class="k">Label</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/checkpoints/reasoning_sft_v8/RUN_LABEL.txt">checkpoints\reasoning_sft_v8\RUN_LABEL.txt</a><br><a href="../../../lab3-mmoza_backup_completed_optionals/runs/reasoning_v8/sft.log.LABEL.txt">runs\reasoning_v8\sft.log.LABEL.txt</a></div></div>
+</details>
+<details class="run" id="run72" style="--c:#9a6700"><summary><span class="t"><span title="from the file date">~09:16</span></span><span class="chip">STOPPED</span><span><span class="n">reasoning_sft_v8_b16, first try</span><br><span class="v">on purpose, by Claude, at about step 150</span></span></summary><div class="f">
+<div class="k">Why this verdict</div><div class="x">24,000 steps at about 1 step per second = 7 hours. Not a memory problem: a test with a memory limit ran just as fast. These longer stories are simply slower. Started again with 12,000 steps (about 3.5 h).</div>
+<div class="k">Files</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/runs/reasoning_v8/sft_b16.log">runs\reasoning_v8\sft_b16.log</a></div>
+<div class="k">Label</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/checkpoints/reasoning_sft_v8_b16/RUN_LABEL.txt">checkpoints\reasoning_sft_v8_b16\RUN_LABEL.txt</a><br><a href="../../../lab3-mmoza_backup_completed_optionals/runs/reasoning_v8/sft_b16.log.LABEL.txt">runs\reasoning_v8\sft_b16.log.LABEL.txt</a></div></div>
+</details>
+<details class="run" id="run73" style="--c:#1b7c83"><summary><span class="t">09:20</span><span class="chip">IN PROGRESS</span><span><span class="n">reasoning_sft_v8_12k (counting any word, v8b data)</span><br><span class="v">IN PROGRESS</span></span></summary><div class="f">
+<div class="k">When</div><div class="x">started 2026-12-22 about 09:20, Claude started it after Maharshi said to start training</div>
+<div class="k">What</div><div class="x">SFT 12,000 steps x 16 questions (192,000, about 1.4 passes), lr 2e-4, then all 8 tests.</div>
+<div class="k">Data</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/output/reasoning_v8b">output\reasoning_v8b</a> (audit: go)</div>
+<div class="k">Started from</div><div class="x">checkpoints\reasoning_sft_v6_same_time\best_model.pt</div>
+<div class="k">Files</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/runs/reasoning_v8/sft_12k.log">runs\reasoning_v8\sft_12k.log</a>; runs\reasoning_v8\test_sft_12k.json</div>
+<div class="k">Label</div><div class="x"><a href="../../../lab3-mmoza_backup_completed_optionals/checkpoints/reasoning_sft_v8_12k/RUN_LABEL.txt">checkpoints\reasoning_sft_v8_12k\RUN_LABEL.txt</a></div></div>
+</details>
+<footer>Rebuild this page after adding labels (a few seconds):<br><code>cd M:\College\Study\lab3-mmoza_backup_completed_optionals</code><br><code>.venv\Scripts\python.exe scripts\make_run_index.py</code><br>Rule: every run gets a label file saying what it was, why, the result and the verdict. Old runs are never renamed, moved or edited.</footer>
+</main></body></html>

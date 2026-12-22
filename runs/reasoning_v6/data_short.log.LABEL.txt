@@ -1,0 +1,7 @@
+Run:      reasoning_v6_short (short fair questions, word often twice in one line)
+Verdict:  DATA - 45,280 train, 2,264 dev, 4,528 test; every known shortcut scores 75% or less
+When:     2026-12-22 00:30
+Why:      On reasoning_fair, only seeing "word in this line, yes or no" scores 92%. Here that rule scores 75%.
+Code:     scripts\make_fairer_questions.py --lines 3 4 5 --max_count 3
+Evidence: runs\reasoning_v6\dev_question_check.txt
+Files:    output\reasoning_v6_short\

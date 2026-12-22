@@ -1,0 +1,19 @@
+RUN LABEL  (added 2026-12-22 by Claude. Nothing here was renamed, moved or edited; only this label file was added.)
+All runs in time order: M:\College\Study\lab3-mmoza\docs_local\08_run_labels\run_labels.html
+Times are US Eastern (laptop time).
+==================================================================================================================
+Run:      RAG smoke tests (code checks)
+Verdict:  SMOKE TEST - checks that the RAG code runs; the numbers mean nothing
+When:     2026-12-21 12:40 to 12:56
+What:     Very short RAG fine-tunes on an early base save, a 3-question eval, and the RAG code check.
+Why:      Make sure chunking, BM25 search, the prompt and the training loop work before the real run.
+Code:     src\rag\, scripts\train_rag_sft.py, scripts\eval_rag.py; check script runs\rag_checks\check_rag.py
+Data:     output\rag
+From:     runs\rag_checks\base_early.pt (most likely an early save of the batch-24 base run)
+Result:   eval_smoke.json: 0 of 3 right (expected, the model was barely trained). sft_early: loss 3.41 -> 0.78 in
+          250 steps. check_rag.py: PASS (BM25 by hand, chunking, prompt fits 512 tokens; PASS again in the final
+          tests).
+Because:  Plumbing only. Its search score of 1.00 is real but easy: the question has the full name (see the RAG
+          audit).
+Files:    runs\rag_checks\base_early.pt; runs\rag_checks\sft_smoke\; runs\rag_checks\sft_early\;
+          runs\rag_checks\eval_smoke.json; runs\rag_checks\check_rag.py

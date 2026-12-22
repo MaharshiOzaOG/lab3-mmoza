@@ -1,0 +1,18 @@
+RUN LABEL  (added 2026-12-22 by Claude. Nothing here was renamed, moved or edited; only this label file was added.)
+All runs in time order: M:\College\Study\lab3-mmoza\docs_local\08_run_labels\run_labels.html
+Times are US Eastern (laptop time).
+==================================================================================================================
+Run:      base_quick (main base model)
+Verdict:  OK - real result; this model is the base for all RAG and reasoning runs
+When:     2026-12-21 14:09 (finished; about 1 hour)
+What:     Pre-trained the base model: 12.6M parameters, 384 wide, 6 layers, 6 heads sharing 2 key/value heads
+          (GQA), RoPE, RMSNorm, SwiGLU. 1 epoch.
+Why:      A better base than the original tiny checkpoint, for RAG and reasoning.
+Code:     backup src\ with BACKUP FIX 1 (weight init) + the optional features. Settings: configs\base_quick.yaml
+          (batch 12 x 2, lr 8e-4, 11,967 steps)
+Data:     output\packed\tinystories_300k (287,206 training stories, 60.8M tokens, BOS/EOS added)
+Result:   Val loss 1.663 (perplexity 5.31). Val loss went 2.51 (step 1000) -> 1.68 (step 11000) -> 1.663 (end).
+          Writes readable stories (runs\final_tests\generation.txt).
+Because:  Val loss is measured on held-out stories, and the samples read well.
+Note:     Also copied to submission\best_model.pt (with its model_config.json).
+Files:    runs\base_quick.log; checkpoints\base_quick\ (best_model.pt, train_log.csv, val_log.csv)

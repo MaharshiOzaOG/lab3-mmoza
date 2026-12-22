@@ -1,0 +1,15 @@
+Run:      independent pre-training audit of output\reasoning_v8 (count any word, 3-10 lines)
+Verdict:  AUDIT - GO after one fix: drop the stories with broken characters (6,467 train questions, 4.4%)
+When:     2026-12-22 02:10 to 02:25 (US Eastern)
+What:     Read-only, cloud CPU. Recount of all 155,516 questions, token lengths, held-out words against every earlier
+          training file, near-duplicate stories (5-word runs), learned dumb-rule tables.
+Result:   Answers: 2 of 146,516 train disagree, both in stories with broken characters ("Letâ€™s"). 0 in dev/tests.
+          Longest question + steps: 402 tokens (limit 512). Test/dev words asked in any chain file: 0 (v7 train asks
+          157-184 of them, so never start from a v7 checkpoint). Test stories sharing >=50% of 5-word runs with train: 1 of 2,250.
+          Dumb rules: 50% (word there), 46-50% (word counts pattern), 64-72% ("in how many lines", which is partial
+          counting, not a shortcut: it must find the word in each line). "Letters match anywhere" 96-100%: no test checks word edges.
+Because:  Data built well. Broken characters come from TinyStories itself (mojibake) and change what counts as a word.
+Fixes:    REQUIRED: drop (or repair) questions whose story is not plain ASCII (train 6,467, dev 84, tests 352). Re-run check_v8.py.
+          Recommended, not blocking: a test with the word inside longer words (cat/cats/catch); drop contraction pieces
+          as asked words (didn, wasn, ll, ve...: 347 train questions); report answers with 2 copies in one line separately.
+Files:    v8_checks.json, v8_checks.log, v8_checks.py; page lab3-mmoza\docs_local\10_reasoning_audit\reasoning_audit_v8.html

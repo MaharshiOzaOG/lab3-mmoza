@@ -1,0 +1,5 @@
+Run:      reasoning_v8, first build
+Verdict:  STOPPED - on purpose, a check on a small try found two gaps in the data
+When:     2026-12-22 02:00
+Because:  Some test words were inside training stories, and too few lines had the word twice. Fixed in data_2.log.
+Files:    runs\reasoning_v8\data.log (no data was written)

@@ -1,0 +1,6 @@
+Data:     moe_sft_mix_v1
+Verdict:  DATA - replaced by v2, do not train on it
+When:     2026-12-22
+Because:  My check found 37 dev/test names or words of the 3 new tasks inside training text (stories and counting
+          questions; no test question) and 86 fine-tuning rows of 501-512 tokens (limit 500). Fixed in v2.
+Files:    runs\moe_data_v1\mixes_2.log
