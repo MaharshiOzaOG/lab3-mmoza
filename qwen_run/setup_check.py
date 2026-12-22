@@ -7,7 +7,7 @@ MODEL4 = HERE / "models" / "Qwen3-1.7B-4bit-mine"         # my saved 4-bit copy 
 NEEDED = ["config.json", "tokenizer.json", "model.safetensors.index.json",
           "model-00001-of-00002.safetensors", "model-00002-of-00002.safetensors"]
 NEEDED4 = ["config.json", "tokenizer.json", "model_4bit_mine.safetensors"]
-MY_REPO = "messiozark/qwen3-1.7b-4bit-mine"
+MY_REPO = "messiozark/qwen3-1.7b-4bit-mmoza"
 
 have_full = all((MODEL / n).exists() for n in NEEDED)
 have_4bit = all((MODEL4 / n).exists() for n in NEEDED4)

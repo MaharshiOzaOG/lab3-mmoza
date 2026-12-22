@@ -35,7 +35,7 @@ Under prompt type, pick <b>Qwen3 chat, thinking on</b> or <b>thinking off</b>.</
 <tr><th>src\</th><td>My transformer code plus <code>qwen.py</code>, which holds the weight loader, the Qwen tokenizer and chat format, and the 4-bit loading</td></tr>
 <tr><th>scripts\qwen_generate.py</th><td>The standalone script. Use <code>--backend mine4bit</code> (my code on the GPU), <code>mine</code> (my code on the CPU, slow) or <code>hf4bit</code> (Hugging Face, for comparison). Add <code>--no-think</code> to turn thinking off.</td></tr>
 <tr><th>tools\chat_ui\</th><td>The chat page (server.py, modes.py, index.html)</td></tr>
-<tr><th>models\Qwen3-1.7B-4bit-mine\</th><td>My saved 4-bit copy, used when it's there. It gives the same logits as quantizing at load time (<code>scripts\qwen_save_4bit.py</code>). Hugging Face: messiozark/qwen3-1.7b-4bit-mine.</td></tr>
+<tr><th>models\Qwen3-1.7B-4bit-mine\</th><td>My saved 4-bit copy, used when it's there. It gives the same logits as quantizing at load time (<code>scripts\qwen_save_4bit.py</code>). Hugging Face: messiozark/qwen3-1.7b-4bit-mmoza.</td></tr>
 <tr><th>models\Qwen3-1.7B\</th><td>The full weights, needed only for <code>--backend mine</code> or <code>hf4bit</code>. They're not in Git, and SETUP downloads them.</td></tr>
 <tr><th>requirements.txt</th><td>Pinned versions. torch 2.14.1 comes from the CUDA 13.0 index. Python 3.12.</td></tr>
 </table>

@@ -402,7 +402,7 @@ To jump to any step, run `git checkout <commit>`. Each file is in the commit of 
 | Trained checkpoints (.pt) | 3.9 GB + 0.37 GB | `lab3-mmoza_backup_completed_optionals\checkpoints`, `lab3-mmoza\checkpoints` | `messiozark/lab3-mmoza-files` |
 | Datasets (`output\`) | 4.7 GB | `lab3-mmoza_backup_completed_optionals\output` | `messiozark/lab3-mmoza-files` |
 | Small test checkpoints, audit tar.gz | 0.7 GB | inside `runs\` | `messiozark/lab3-mmoza-files` |
-| My 4-bit Qwen3-1.7B | 1.35 GB | `qwen_run\models\Qwen3-1.7B-4bit-mine` | `messiozark/qwen3-1.7b-4bit-mine` |
+| My 4-bit Qwen3-1.7B | 1.35 GB | `qwen_run\models\Qwen3-1.7B-4bit-mine` | `messiozark/qwen3-1.7b-4bit-mmoza` |
 | Full Qwen3-1.7B weights | 3.8 GB | `qwen_run\models\Qwen3-1.7B` | public `Qwen/Qwen3-1.7B` (SETUP downloads it) |
 | .venv | about 3.5 GB | each folder | rebuilt by `qwen_run\SETUP.cmd` |
 

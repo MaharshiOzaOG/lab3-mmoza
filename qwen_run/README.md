@@ -19,7 +19,7 @@ The same code is on GitHub: MaharshiOzaOG/lab3-mmoza, branch `qwen-runner`, fold
 
 ## Get it and run it
 ```
-hf download messiozark/qwen3-1.7b-4bit-mine --local-dir qwen_run
+hf download messiozark/qwen3-1.7b-4bit-mmoza --local-dir qwen_run
 qwen_run\SETUP.cmd
 qwen_run\RUN_CHAT.cmd
 ```
