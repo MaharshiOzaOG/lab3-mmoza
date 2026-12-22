@@ -1,0 +1,25 @@
+# Handmade test stories (written by Claude on 2026-12-22, not from TinyStories). word | line / line / line
+cat | The cat sat on a red mat. / A big cat ran past the cat. / The mat was soft.
+apple | Nora has one apple. / She gives the apple to Omar. / Omar likes pears more.
+rain | The sun was hot today. / We went to the beach. / I built a tower of sand.
+frog | A frog jumped on a leaf. / The frog saw a frog in the pond. / They sang all night.
+bus | The bus was late. / Dad looked at his watch. / Then the bus came at last.
+hat | Priya lost her hat in the wind. / The hat flew over a wall. / A goat ate the hat!
+milk | Leo wanted some juice. / There was only milk. / He drank it and smiled.
+moon | The moon is bright. / I wave at the moon and the moon looks at me.  / Good night.
+car | My uncle fixed the engine. / He washed his hands. / We drove home slowly.
+fish | One fish was blue. / One fish was green. / One fish was yellow. / I fed them all.
+book | Ravi opened the book. / It was a book about space. / He read until bedtime.
+snow | Snow fell on the roof. / Snow fell on the road. / Mia put on her boots.
+key | The key was under the pot. / It did not fit the door. / We called grandma.
+duck | A duck and a duck swam by. / The third duck was asleep. / The water was cold.
+tree | We climbed the hill. / The view was lovely. / Far away we saw a ship.
+ball | Kick the ball to me! / No, the ball is flat. / Let us play chess.
+dog | The dog barked at the mailman. / The mailman gave the dog a bone. / Now they are friends.
+red | She wore a red coat and red shoes. / Her bag was black. / Everyone looked at her.
+boat | The river was wide. / A boat waited near the bridge. / Two men sat inside and talked.
+bird | The bird sang. / Another bird sang back. / A small bird listened. / The window was open.
+cake | Mum baked bread. / The kitchen smelled great. / We ate soup with it. / Nobody was hungry after that.
+star | I saw a star fall. / My sister saw it too. / We made a wish. / It was past ten.
+door | Knock on the door. / Nobody is home. / Try the back door. / That door is locked too.
+tea | Grandpa drinks tea at four. / He puts honey in his tea. / His cup has a crack.

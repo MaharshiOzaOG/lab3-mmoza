@@ -1,0 +1,478 @@
+[
+ {
+  "name": "Old SFT",
+  "checkpoint": "checkpoints\\reasoning_quick_sft\\best_model.pt",
+  "n": 1000,
+  "right": 0.272,
+  "every_step": 0.094,
+  "steps_when_right": 0.34558823529411764,
+  "by_answer": {
+   "0": 0.08627450980392157,
+   "1": 0.5530973451327433,
+   "2": 0.2975206611570248,
+   "3": 0.19133574007220217
+  },
+  "taken_out": {
+   "n": 308,
+   "changed_as_it_should": 0.025974025974025976,
+   "both_answers_right": 0.012987012987012988,
+   "right": 0.275974025974026
+  },
+  "put_in": {
+   "n": 280,
+   "changed_as_it_should": 0.025,
+   "both_answers_right": 0.010714285714285714,
+   "right": 0.30357142857142855
+  },
+  "other_word": {
+   "n": 400,
+   "changed_as_it_should": 0.965,
+   "both_answers_right": 0.26,
+   "right": 0.2675
+  },
+  "examples": [
+   {
+    "original": {
+     "prompt": "1. She had a big smile and bright eyes.\n2. Every day she wanted to go outside and explore the world around her.\n3. One day when Lucy went outside she discovered a new place.\n4. It was a patch of green ground.\n5. The ground was clean and the sunshine made it sparkle.\nQuestion: How many times does the word \"new\" appear?\n",
+     "text": "<think> line 1 has 0, total 0. line 2 has 0, total 0. line 3 has 0, total 0. line 4 has 1, total 1. line 5 has 0, total 1. </think> Answer: 1",
+     "answer": 1
+    },
+    "taken_out": {
+     "prompt": "1. She had a big smile and bright eyes.\n2. Every day she wanted to go outside and explore the world around her.\n3. One day when Lucy went outside she discovered a place.\n4. It was a patch of green ground.\n5. The ground was clean and the sunshine made it sparkle.\nQuestion: How many times does the word \"new\" appear?\n",
+     "text": "<think> line 1 has 0, total 0. line 2 has 0, total 0. line 3 has 0, total 0. line 4 has 1, total 1. line 5 has 0, total 1. </think> Answer: 1",
+     "answer": 0
+    },
+    "put_in": {
+     "prompt": "1. She had a big smile and bright eyes.\n2. Every day she wanted to go outside and explore the world around her.\n3. One day when Lucy went outside she discovered a new place.\n4. It new was a patch of green ground.\n5. The ground was clean and the sunshine made it sparkle.\nQuestion: How many times does the word \"new\" appear?\n",
+     "text": "<think> line 1 has 0, total 0. line 2 has 0, total 0. line 3 has 0, total 0. line 4 has 1, total 1. line 5 has 0, total 1. </think> Answer: 1",
+     "answer": 2
+    }
+   },
+   {
+    "original": {
+     "prompt": "1. To her surprise, she really liked them!\n2. They were spicy and delicious.\n3. Now, here's your dessert.\n4. Enjoy!\"   Katie beamed with delight.\n5. She couldn't wait to dig into the yummy, sweet dessert.\nQuestion: How many times does the word \"them\" appear?\n",
+     "text": "<think> line 1 has 0, total 0. line 2 has 0, total 0. line 3 has 1, total 1. line 4 has 0, total 1. line 5 has 1, total 2. </think> Answer: 2",
+     "answer": 1
+    },
+    "taken_out": {
+     "prompt": "1. To her surprise, she really liked !\n2. They were spicy and delicious.\n3. Now, here's your dessert.\n4. Enjoy!\"   Katie beamed with delight.\n5. She couldn't wait to dig into the yummy, sweet dessert.\nQuestion: How many times does the word \"them\" appear?\n",
+     "text": "<think> line 1 has 0, total 0. line 2 has 0, total 0. line 3 has 1, total 1. line 4 has 0, total 1. line 5 has 1, total 2. </think> Answer: 2",
+     "answer": 0
+    },
+    "put_in": {
+     "prompt": "1. To her surprise, she really liked them!\n2. They were spicy and delicious.\n3. Now, here's them your dessert.\n4. Enjoy!\"   Katie beamed with delight.\n5. She couldn't wait to dig into the yummy, sweet dessert.\nQuestion: How many times does the word \"them\" appear?\n",
+     "text": "<think> line 1 has 0, total 0. line 2 has 0, total 0. line 3 has 1, total 1. line 4 has 0, total 1. line 5 has 1, total 2. </think> Answer: 2",
+     "answer": 2
+    }
+   },
+   {
+    "original": {
+     "prompt": "1. Jane was scared, but she decided to try and talk to the cook.\n2. She said, \"Hi Cook!\n3. What are you doing?\"  The cook looked up and smiled.\n4. He said, \"I am cooking up something special.\nQuestion: How many times does the word \"up\" appear?\n",
+     "text": "<think> line 1 has 0, total 0. line 2 has 0, total 0. line 3 has 1, total 1. line 4 has 0, total 1. </think> Answer: 1",
+     "answer": 2
+    },
+    "taken_out": {
+     "prompt": "1. Jane was scared, but she decided to try and talk to the cook.\n2. She said, \"Hi Cook!\n3. What are you doing?\" The cook looked and smiled.\n4. He said, \"I am cooking up something special.\nQuestion: How many times does the word \"up\" appear?\n",
+     "text": "<think> line 1 has 0, total 0. line 2 has 0, total 0. line 3 has 1, total 1. line 4 has 0, total 1. </think> Answer: 1",
+     "answer": 1
+    },
+    "put_in": {
+     "prompt": "1. Jane was scared, but she decided to try and talk to the cook.\n2. She said, \"Hi Cook!\n3. What are you up doing?\"  The cook looked up and smiled.\n4. He said, \"I am cooking up something special.\nQuestion: How many times does the word \"up\" appear?\n",
+     "text": "<think> line 1 has 0, total 0. line 2 has 0, total 0. line 3 has 1, total 1. line 4 has 0, total 1. </think> Answer: 1",
+     "answer": 3
+    }
+   },
+   {
+    "original": {
+     "prompt": "1. He loved counting all of the animals on the farm.\n2. The piggy was so happy and excited.\n3. He jumped up and down and promised to be ready the next day.\n4. The next day Reverend Goose and the piggy went for a walk.\n5. The sun was shining and the meadow was so big.\nQuestion: How many times does the word \"animals\" appear?\n",
+     "text": "<think> line 1 has 0, total 0. line 2 has 0, total 0. line 3 has 1, total 1. line 4 has 0, total 1. line 5 has 0, total 1. </think> Answer: 1",
+     "answer": 1
+    },
+    "taken_out": {
+     "prompt": "1. He loved counting all of the on the farm.\n2. The piggy was so happy and excited.\n3. He jumped up and down and promised to be ready the next day.\n4. The next day Reverend Goose and the piggy went for a walk.\n5. The sun was shining and the meadow was so big.\nQuestion: How many times does the word \"animals\" appear?\n",
+     "text": "<think> line 1 has 0, total 0. line 2 has 0, total 0. line 3 has 1, total 1. line 4 has 0, total 1. line 5 has 0, total 1. </think> Answer: 1",
+     "answer": 0
+    },
+    "put_in": {
+     "prompt": "1. He loved counting all of the animals on the farm.\n2. The piggy was so happy and excited.\n3. He jumped up and down and promised to be ready the next day.\n4. The next day Reverend Goose and the piggy went for a walk.\n5. The sun was animals shining and the meadow was so big.\nQuestion: How many times does the word \"animals\" appear?\n",
+     "text": "<think> line 1 has 0, total 0. line 2 has 0, total 0. line 3 has 1, total 1. line 4 has 0, total 1. line 5 has 0, total 1. </think> Answer: 1",
+     "answer": 2
+    }
+   },
+   {
+    "original": {
+     "prompt": "1. Her mom smiled and recorded it.\n2. Nancy gave a smile too.\n3. It felt good to have her mom listen to her song.\nQuestion: How many times does the word \"mom\" appear?\n",
+     "text": "<think> line 1 has 0, total 0. line 2 has 1, total 1. line 3 has 1, total 2. </think> Answer: 2",
+     "answer": 2
+    },
+    "taken_out": {
+     "prompt": "1. Her smiled and recorded it.\n2. Nancy gave a smile too.\n3. It felt good to have her mom listen to her song.\nQuestion: How many times does the word \"mom\" appear?\n",
+     "text": "<think> line 1 has 0, total 0. line 2 has 1, total 1. line 3 has 1, total 2. </think> Answer: 2",
+     "answer": 1
+    },
+    "put_in": {
+     "prompt": "1. Her mom smiled and recorded it.\n2. Nancy gave a smile too.\n3. It felt good to have her mom mom listen to her song.\nQuestion: How many times does the word \"mom\" appear?\n",
+     "text": "<think> line 1 has 0, total 0. line 2 has 1, total 1. line 3 has 1, total 2. </think> Answer: 2",
+     "answer": 3
+    }
+   },
+   {
+    "original": {
+     "prompt": "1. Once upon a time, in a little house, there lived a hairy witch.\n2. She had a big hat and a long broom.\n3. She liked to fly in the sky at night.\n4. One day, the hairy witch saw a little boy crying.\nQuestion: How many times does the word \"house\" appear?\n",
+     "text": "<think> line 1 has 0, total 0. line 2 has 0, total 0. line 3 has 1, total 1. line 4 has 0, total 1. </think> Answer: 1",
+     "answer": 1
+    },
+    "taken_out": {
+     "prompt": "1. Once upon a time, in a little , there lived a hairy witch.\n2. She had a big hat and a long broom.\n3. She liked to fly in the sky at night.\n4. One day, the hairy witch saw a little boy crying.\nQuestion: How many times does the word \"house\" appear?\n",
+     "text": "<think> line 1 has 0, total 0. line 2 has 0, total 0. line 3 has 1, total 1. line 4 has 0, total 1. </think> Answer: 1",
+     "answer": 0
+    },
+    "put_in": {
+     "prompt": "1. Once upon a time, in a little house, there lived a hairy witch.\n2. She had a big hat and a long broom.\n3. She liked to fly in the sky at night.\n4. One day, the hairy witch saw house a little boy crying.\nQuestion: How many times does the word \"house\" appear?\n",
+     "text": "<think> line 1 has 0, total 0. line 2 has 0, total 0. line 3 has 1, total 1. line 4 has 0, total 1. </think> Answer: 1",
+     "answer": 2
+    }
+   },
+   {
+    "original": {
+     "prompt": "1. Once upon a time there was a brave girl named Jane.\n2. She was in her bedroom when she noticed something on her shelf.\n3. It was a small bag made of cloth.\nQuestion: How many times does the word \"jane\" appear?\n",
+     "text": "<think> line 1 has 1, total 1. line 2 has 1, total 2. line 3 has 1, total 3. </think> Answer: 3",
+     "answer": 1
+    },
+    "taken_out": {
+     "prompt": "1. Once upon a time there was a brave girl named .\n2. She was in her bedroom when she noticed something on her shelf.\n3. It was a small bag made of cloth.\nQuestion: How many times does the word \"jane\" appear?\n",
+     "text": "<think> line 1 has 1, total 1. line 2 has 1, total 2. line 3 has 1, total 3. </think> Answer: 3",
+     "answer": 0
+    },
+    "put_in": {
+     "prompt": "1. Once upon a time there was a brave girl named Jane.\n2. She was in her bedroom when she noticed something jane on her shelf.\n3. It was a small bag made of cloth.\nQuestion: How many times does the word \"jane\" appear?\n",
+     "text": "<think> line 1 has 1, total 1. line 2 has 1, total 2. line 3 has 1, total 3. </think> Answer: 3",
+     "answer": 2
+    }
+   },
+   {
+    "original": {
+     "prompt": "1. The CD was very cheap, so they bought it.\n2. When they got home, they put the CD in the player and started to dance.\n3. But something was wrong with the CD.\n4. The music sounded strange and scary.\n5. Suddenly, Lily's mommy got very sick and had to call the doctor.\nQuestion: How many times does the word \"doctor\" appear?\n",
+     "text": "<think> line 1 has 0, total 0. line 2 has 0, total 0. line 3 has 0, total 0. line 4 has 1, total 1. line 5 has 0, total 1. </think> Answer: 1",
+     "answer": 1
+    },
+    "taken_out": {
+     "prompt": "1. The CD was very cheap, so they bought it.\n2. When they got home, they put the CD in the player and started to dance.\n3. But something was wrong with the CD.\n4. The music sounded strange and scary.\n5. Suddenly, Lily's mommy got very sick and had to call the .\nQuestion: How many times does the word \"doctor\" appear?\n",
+     "text": "<think> line 1 has 0, total 0. line 2 has 0, total 0. line 3 has 0, total 0. line 4 has 1, total 1. line 5 has 0, total 1. </think> Answer: 1",
+     "answer": 0
+    },
+    "put_in": {
+     "prompt": "1. The CD was very cheap, so they doctor bought it.\n2. When they got home, they put the CD in the player and started to dance.\n3. But something was wrong with the CD.\n4. The music sounded strange and scary.\n5. Suddenly, Lily's mommy got very sick and had to call the doctor.\nQuestion: How many times does the word \"doctor\" appear?\n",
+     "text": "<think> line 1 has 0, total 0. line 2 has 0, total 0. line 3 has 0, total 0. line 4 has 1, total 1. line 5 has 0, total 1. </think> Answer: 1",
+     "answer": 2
+    }
+   },
+   {
+    "original": {
+     "prompt": "1. The train stopped moving.\n2. They looked at the broken switch and felt sad.\n3. They hugged each other and said they were sorry.\n4. Then they went to find their mom and dad and told them what happened.\n5. Their mom and dad were not angry.\nQuestion: How many times does the word \"train\" appear?\n",
+     "text": "<think> line 1 has 0, total 0. line 2 has 0, total 0. line 3 has 1, total 1. line 4 has 0, total 1. line 5 has 0, total 1. </think> Answer: 1",
+     "answer": 1
+    },
+    "taken_out": {
+     "prompt": "1. The stopped moving.\n2. They looked at the broken switch and felt sad.\n3. They hugged each other and said they were sorry.\n4. Then they went to find their mom and dad and told them what happened.\n5. Their mom and dad were not angry.\nQuestion: How many times does the word \"train\" appear?\n",
+     "text": "<think> line 1 has 0, total 0. line 2 has 0, total 0. line 3 has 1, total 1. line 4 has 0, total 1. line 5 has 0, total 1. </think> Answer: 1",
+     "answer": 0
+    },
+    "put_in": {
+     "prompt": "1. The train stopped moving.\n2. They looked at the broken switch and felt sad.\n3. They hugged each other and said they were sorry.\n4. Then they went to find their mom and dad and told them what happened.\n5. Their mom and dad train were not angry.\nQuestion: How many times does the word \"train\" appear?\n",
+     "text": "<think> line 1 has 0, total 0. line 2 has 0, total 0. line 3 has 1, total 1. line 4 has 0, total 1. line 5 has 0, total 1. </think> Answer: 1",
+     "answer": 2
+    }
+   },
+   {
+    "original": {
+     "prompt": "1. Bob was so mad that he threw his teddy bear.\n2. Sara was sad and went to the toilet.\n3. Then, something rare happened.\nQuestion: How many times does the word \"teddy\" appear?\n",
+     "text": "<think> line 1 has 1, total 1. line 2 has 0, total 1. line 3 has 1, total 2. </think> Answer: 2",
+     "answer": 1
+    },
+    "taken_out": {
+     "prompt": "1. Bob was so mad that he threw his bear.\n2. Sara was sad and went to the toilet.\n3. Then, something rare happened.\nQuestion: How many times does the word \"teddy\" appear?\n",
+     "text": "<think> line 1 has 1, total 1. line 2 has 0, total 1. line 3 has 1, total 2. </think> Answer: 2",
+     "answer": 0
+    },
+    "put_in": {
+     "prompt": "1. Bob was so mad that he threw his teddy bear.\n2. Sara was sad and went to the toilet.\n3. Then, something teddy rare happened.\nQuestion: How many times does the word \"teddy\" appear?\n",
+     "text": "<think> line 1 has 1, total 1. line 2 has 0, total 1. line 3 has 1, total 2. </think> Answer: 2",
+     "answer": 2
+    }
+   },
+   {
+    "original": {
+     "prompt": "1. Flora loved to go on parades and one day she was finally going on one.\n2. Flora loved the parade as it was full of floats and bright colours.\n3. Everyone loved Flora\u00e2\u20ac\u2122s colourful streamers and the parade was even more joyful than before.\nQuestion: How many times does the word \"everyone\" appear?\n",
+     "text": "<think> line 1 has 1, total 1. line 2 has 0, total 1. line 3 has 0, total 1. </think> Answer: 1",
+     "answer": 1
+    },
+    "taken_out": {
+     "prompt": "1. Flora loved to go on parades and one day she was finally going on one.\n2. Flora loved the parade as it was full of floats and bright colours.\n3. loved Flora\u00e2\u20ac\u2122s colourful streamers and the parade was even more joyful than before.\nQuestion: How many times does the word \"everyone\" appear?\n",
+     "text": "<think> line 1 has 1, total 1. line 2 has 0, total 1. line 3 has 0, total 1. </think> Answer: 1",
+     "answer": 0
+    },
+    "put_in": {
+     "prompt": "1. Flora loved to go on parades and one day she was finally going on one.\n2. Flora loved the parade as it was full of floats and bright colours.\n3. Everyone loved Flora\u00e2\u20ac\u2122s colourful streamers and the parade was everyone even more joyful than before.\nQuestion: How many times does the word \"everyone\" appear?\n",
+     "text": "<think> line 1 has 1, total 1. line 2 has 0, total 1. line 3 has 0, total 1. </think> Answer: 1",
+     "answer": 2
+    }
+   },
+   {
+    "original": {
+     "prompt": "1. Bob was very troubled.\n2. He asked his friend Sam for help.\n3. Sam said, \"Let's share our ideas.\nQuestion: How many times does the word \"bob\" appear?\n",
+     "text": "<think> line 1 has 1, total 1. line 2 has 0, total 1. line 3 has 0, total 1. </think> Answer: 1",
+     "answer": 1
+    },
+    "taken_out": {
+     "prompt": "1. was very troubled.\n2. He asked his friend Sam for help.\n3. Sam said, \"Let's share our ideas.\nQuestion: How many times does the word \"bob\" appear?\n",
+     "text": "<think> line 1 has 1, total 1. line 2 has 0, total 1. line 3 has 0, total 1. </think> Answer: 1",
+     "answer": 0
+    },
+    "put_in": {
+     "prompt": "1. Bob was very bob troubled.\n2. He asked his friend Sam for help.\n3. Sam said, \"Let's share our ideas.\nQuestion: How many times does the word \"bob\" appear?\n",
+     "text": "<think> line 1 has 1, total 1. line 2 has 0, total 1. line 3 has 0, total 1. </think> Answer: 1",
+     "answer": 2
+    }
+   }
+  ]
+ },
+ {
+  "name": "New SFT",
+  "checkpoint": "checkpoints\\reasoning_sft_fair\\step_6000.pt",
+  "n": 1000,
+  "right": 0.907,
+  "every_step": 0.895,
+  "steps_when_right": 0.9867695700110254,
+  "by_answer": {
+   "0": 0.9529411764705882,
+   "1": 0.8451327433628318,
+   "2": 0.9008264462809917,
+   "3": 0.9205776173285198
+  },
+  "taken_out": {
+   "n": 308,
+   "changed_as_it_should": 0.8571428571428571,
+   "both_answers_right": 0.827922077922078,
+   "right": 0.8831168831168831
+  },
+  "put_in": {
+   "n": 280,
+   "changed_as_it_should": 0.6214285714285714,
+   "both_answers_right": 0.5892857142857143,
+   "right": 0.625
+  },
+  "other_word": {
+   "n": 400,
+   "changed_as_it_should": 0.9775,
+   "both_answers_right": 0.9025,
+   "right": 0.915
+  },
+  "examples": [
+   {
+    "original": {
+     "prompt": "1. She had a big smile and bright eyes.\n2. Every day she wanted to go outside and explore the world around her.\n3. One day when Lucy went outside she discovered a new place.\n4. It was a patch of green ground.\n5. The ground was clean and the sunshine made it sparkle.\nQuestion: How many times does the word \"new\" appear?\n",
+     "text": "<think> line 1 has 0, total 0. line 2 has 0, total 0. line 3 has 1, total 1. line 4 has 0, total 1. line 5 has 0, total 1. </think> Answer: 1",
+     "answer": 1
+    },
+    "taken_out": {
+     "prompt": "1. She had a big smile and bright eyes.\n2. Every day she wanted to go outside and explore the world around her.\n3. One day when Lucy went outside she discovered a place.\n4. It was a patch of green ground.\n5. The ground was clean and the sunshine made it sparkle.\nQuestion: How many times does the word \"new\" appear?\n",
+     "text": "<think> line 1 has 0, total 0. line 2 has 0, total 0. line 3 has 0, total 0. line 4 has 0, total 0. line 5 has 0, total 0. </think> Answer: 0",
+     "answer": 0
+    },
+    "put_in": {
+     "prompt": "1. She had a big smile and bright eyes.\n2. Every day she wanted to go outside and explore the world around her.\n3. One day when Lucy went outside she discovered a new place.\n4. It new was a patch of green ground.\n5. The ground was clean and the sunshine made it sparkle.\nQuestion: How many times does the word \"new\" appear?\n",
+     "text": "<think> line 1 has 0, total 0. line 2 has 0, total 0. line 3 has 1, total 1. line 4 has 1, total 2. line 5 has 0, total 2. </think> Answer: 2",
+     "answer": 2
+    }
+   },
+   {
+    "original": {
+     "prompt": "1. To her surprise, she really liked them!\n2. They were spicy and delicious.\n3. Now, here's your dessert.\n4. Enjoy!\"   Katie beamed with delight.\n5. She couldn't wait to dig into the yummy, sweet dessert.\nQuestion: How many times does the word \"them\" appear?\n",
+     "text": "<think> line 1 has 1, total 1. line 2 has 0, total 1. line 3 has 0, total 1. line 4 has 0, total 1. line 5 has 0, total 1. </think> Answer: 1",
+     "answer": 1
+    },
+    "taken_out": {
+     "prompt": "1. To her surprise, she really liked !\n2. They were spicy and delicious.\n3. Now, here's your dessert.\n4. Enjoy!\"   Katie beamed with delight.\n5. She couldn't wait to dig into the yummy, sweet dessert.\nQuestion: How many times does the word \"them\" appear?\n",
+     "text": "<think> line 1 has 0, total 0. line 2 has 0, total 0. line 3 has 0, total 0. line 4 has 0, total 0. line 5 has 0, total 0. </think> Answer: 0",
+     "answer": 0
+    },
+    "put_in": {
+     "prompt": "1. To her surprise, she really liked them!\n2. They were spicy and delicious.\n3. Now, here's them your dessert.\n4. Enjoy!\"   Katie beamed with delight.\n5. She couldn't wait to dig into the yummy, sweet dessert.\nQuestion: How many times does the word \"them\" appear?\n",
+     "text": "<think> line 1 has 1, total 1. line 2 has 0, total 1. line 3 has 0, total 1. line 4 has 0, total 1. line 5 has 0, total 1. </think> Answer: 1",
+     "answer": 2
+    }
+   },
+   {
+    "original": {
+     "prompt": "1. Jane was scared, but she decided to try and talk to the cook.\n2. She said, \"Hi Cook!\n3. What are you doing?\"  The cook looked up and smiled.\n4. He said, \"I am cooking up something special.\nQuestion: How many times does the word \"up\" appear?\n",
+     "text": "<think> line 1 has 0, total 0. line 2 has 0, total 0. line 3 has 1, total 1. line 4 has 1, total 2. </think> Answer: 2",
+     "answer": 2
+    },
+    "taken_out": {
+     "prompt": "1. Jane was scared, but she decided to try and talk to the cook.\n2. She said, \"Hi Cook!\n3. What are you doing?\" The cook looked and smiled.\n4. He said, \"I am cooking up something special.\nQuestion: How many times does the word \"up\" appear?\n",
+     "text": "<think> line 1 has 0, total 0. line 2 has 0, total 0. line 3 has 0, total 0. line 4 has 1, total 1. </think> Answer: 1",
+     "answer": 1
+    },
+    "put_in": {
+     "prompt": "1. Jane was scared, but she decided to try and talk to the cook.\n2. She said, \"Hi Cook!\n3. What are you up doing?\"  The cook looked up and smiled.\n4. He said, \"I am cooking up something special.\nQuestion: How many times does the word \"up\" appear?\n",
+     "text": "<think> line 1 has 0, total 0. line 2 has 0, total 0. line 3 has 1, total 1. line 4 has 1, total 2. </think> Answer: 2",
+     "answer": 3
+    }
+   },
+   {
+    "original": {
+     "prompt": "1. He loved counting all of the animals on the farm.\n2. The piggy was so happy and excited.\n3. He jumped up and down and promised to be ready the next day.\n4. The next day Reverend Goose and the piggy went for a walk.\n5. The sun was shining and the meadow was so big.\nQuestion: How many times does the word \"animals\" appear?\n",
+     "text": "<think> line 1 has 1, total 1. line 2 has 0, total 1. line 3 has 0, total 1. line 4 has 0, total 1. line 5 has 0, total 1. </think> Answer: 1",
+     "answer": 1
+    },
+    "taken_out": {
+     "prompt": "1. He loved counting all of the on the farm.\n2. The piggy was so happy and excited.\n3. He jumped up and down and promised to be ready the next day.\n4. The next day Reverend Goose and the piggy went for a walk.\n5. The sun was shining and the meadow was so big.\nQuestion: How many times does the word \"animals\" appear?\n",
+     "text": "<think> line 1 has 0, total 0. line 2 has 0, total 0. line 3 has 0, total 0. line 4 has 0, total 0. line 5 has 0, total 0. </think> Answer: 0",
+     "answer": 0
+    },
+    "put_in": {
+     "prompt": "1. He loved counting all of the animals on the farm.\n2. The piggy was so happy and excited.\n3. He jumped up and down and promised to be ready the next day.\n4. The next day Reverend Goose and the piggy went for a walk.\n5. The sun was animals shining and the meadow was so big.\nQuestion: How many times does the word \"animals\" appear?\n",
+     "text": "<think> line 1 has 1, total 1. line 2 has 0, total 1. line 3 has 0, total 1. line 4 has 0, total 1. line 5 has 1, total 2. </think> Answer: 2",
+     "answer": 2
+    }
+   },
+   {
+    "original": {
+     "prompt": "1. Her mom smiled and recorded it.\n2. Nancy gave a smile too.\n3. It felt good to have her mom listen to her song.\nQuestion: How many times does the word \"mom\" appear?\n",
+     "text": "<think> line 1 has 1, total 1. line 2 has 0, total 1. line 3 has 1, total 2. </think> Answer: 2",
+     "answer": 2
+    },
+    "taken_out": {
+     "prompt": "1. Her smiled and recorded it.\n2. Nancy gave a smile too.\n3. It felt good to have her mom listen to her song.\nQuestion: How many times does the word \"mom\" appear?\n",
+     "text": "<think> line 1 has 0, total 0. line 2 has 0, total 0. line 3 has 0, total 0. </think> Answer: 0",
+     "answer": 1
+    },
+    "put_in": {
+     "prompt": "1. Her mom smiled and recorded it.\n2. Nancy gave a smile too.\n3. It felt good to have her mom mom listen to her song.\nQuestion: How many times does the word \"mom\" appear?\n",
+     "text": "<think> line 1 has 1, total 1. line 2 has 0, total 1. line 3 has 1, total 2. </think> Answer: 2",
+     "answer": 3
+    }
+   },
+   {
+    "original": {
+     "prompt": "1. Once upon a time, in a little house, there lived a hairy witch.\n2. She had a big hat and a long broom.\n3. She liked to fly in the sky at night.\n4. One day, the hairy witch saw a little boy crying.\nQuestion: How many times does the word \"house\" appear?\n",
+     "text": "<think> line 1 has 1, total 1. line 2 has 0, total 1. line 3 has 0, total 1. line 4 has 0, total 1. </think> Answer: 1",
+     "answer": 1
+    },
+    "taken_out": {
+     "prompt": "1. Once upon a time, in a little , there lived a hairy witch.\n2. She had a big hat and a long broom.\n3. She liked to fly in the sky at night.\n4. One day, the hairy witch saw a little boy crying.\nQuestion: How many times does the word \"house\" appear?\n",
+     "text": "<think> line 1 has 0, total 0. line 2 has 0, total 0. line 3 has 0, total 0. line 4 has 0, total 0. </think> Answer: 0",
+     "answer": 0
+    },
+    "put_in": {
+     "prompt": "1. Once upon a time, in a little house, there lived a hairy witch.\n2. She had a big hat and a long broom.\n3. She liked to fly in the sky at night.\n4. One day, the hairy witch saw house a little boy crying.\nQuestion: How many times does the word \"house\" appear?\n",
+     "text": "<think> line 1 has 1, total 1. line 2 has 0, total 1. line 3 has 0, total 1. line 4 has 1, total 2. </think> Answer: 2",
+     "answer": 2
+    }
+   },
+   {
+    "original": {
+     "prompt": "1. Once upon a time there was a brave girl named Jane.\n2. She was in her bedroom when she noticed something on her shelf.\n3. It was a small bag made of cloth.\nQuestion: How many times does the word \"jane\" appear?\n",
+     "text": "<think> line 1 has 1, total 1. line 2 has 0, total 1. line 3 has 0, total 1. </think> Answer: 1",
+     "answer": 1
+    },
+    "taken_out": {
+     "prompt": "1. Once upon a time there was a brave girl named .\n2. She was in her bedroom when she noticed something on her shelf.\n3. It was a small bag made of cloth.\nQuestion: How many times does the word \"jane\" appear?\n",
+     "text": "<think> line 1 has 0, total 0. line 2 has 0, total 0. line 3 has 0, total 0. </think> Answer: 0",
+     "answer": 0
+    },
+    "put_in": {
+     "prompt": "1. Once upon a time there was a brave girl named Jane.\n2. She was in her bedroom when she noticed something jane on her shelf.\n3. It was a small bag made of cloth.\nQuestion: How many times does the word \"jane\" appear?\n",
+     "text": "<think> line 1 has 1, total 1. line 2 has 0, total 1. line 3 has 0, total 1. </think> Answer: 1",
+     "answer": 2
+    }
+   },
+   {
+    "original": {
+     "prompt": "1. The CD was very cheap, so they bought it.\n2. When they got home, they put the CD in the player and started to dance.\n3. But something was wrong with the CD.\n4. The music sounded strange and scary.\n5. Suddenly, Lily's mommy got very sick and had to call the doctor.\nQuestion: How many times does the word \"doctor\" appear?\n",
+     "text": "<think> line 1 has 0, total 0. line 2 has 0, total 0. line 3 has 0, total 0. line 4 has 0, total 0. line 5 has 1, total 1. </think> Answer: 1",
+     "answer": 1
+    },
+    "taken_out": {
+     "prompt": "1. The CD was very cheap, so they bought it.\n2. When they got home, they put the CD in the player and started to dance.\n3. But something was wrong with the CD.\n4. The music sounded strange and scary.\n5. Suddenly, Lily's mommy got very sick and had to call the .\nQuestion: How many times does the word \"doctor\" appear?\n",
+     "text": "<think> line 1 has 0, total 0. line 2 has 0, total 0. line 3 has 0, total 0. line 4 has 0, total 0. line 5 has 0, total 0. </think> Answer: 0",
+     "answer": 0
+    },
+    "put_in": {
+     "prompt": "1. The CD was very cheap, so they doctor bought it.\n2. When they got home, they put the CD in the player and started to dance.\n3. But something was wrong with the CD.\n4. The music sounded strange and scary.\n5. Suddenly, Lily's mommy got very sick and had to call the doctor.\nQuestion: How many times does the word \"doctor\" appear?\n",
+     "text": "<think> line 1 has 1, total 1. line 2 has 0, total 1. line 3 has 0, total 1. line 4 has 0, total 1. line 5 has 1, total 2. </think> Answer: 2",
+     "answer": 2
+    }
+   },
+   {
+    "original": {
+     "prompt": "1. The train stopped moving.\n2. They looked at the broken switch and felt sad.\n3. They hugged each other and said they were sorry.\n4. Then they went to find their mom and dad and told them what happened.\n5. Their mom and dad were not angry.\nQuestion: How many times does the word \"train\" appear?\n",
+     "text": "<think> line 1 has 1, total 1. line 2 has 0, total 1. line 3 has 0, total 1. line 4 has 0, total 1. line 5 has 0, total 1. </think> Answer: 1",
+     "answer": 1
+    },
+    "taken_out": {
+     "prompt": "1. The stopped moving.\n2. They looked at the broken switch and felt sad.\n3. They hugged each other and said they were sorry.\n4. Then they went to find their mom and dad and told them what happened.\n5. Their mom and dad were not angry.\nQuestion: How many times does the word \"train\" appear?\n",
+     "text": "<think> line 1 has 0, total 0. line 2 has 0, total 0. line 3 has 0, total 0. line 4 has 0, total 0. line 5 has 0, total 0. </think> Answer: 0",
+     "answer": 0
+    },
+    "put_in": {
+     "prompt": "1. The train stopped moving.\n2. They looked at the broken switch and felt sad.\n3. They hugged each other and said they were sorry.\n4. Then they went to find their mom and dad and told them what happened.\n5. Their mom and dad train were not angry.\nQuestion: How many times does the word \"train\" appear?\n",
+     "text": "<think> line 1 has 1, total 1. line 2 has 0, total 1. line 3 has 0, total 1. line 4 has 0, total 1. line 5 has 1, total 2. </think> Answer: 2",
+     "answer": 2
+    }
+   },
+   {
+    "original": {
+     "prompt": "1. Bob was so mad that he threw his teddy bear.\n2. Sara was sad and went to the toilet.\n3. Then, something rare happened.\nQuestion: How many times does the word \"teddy\" appear?\n",
+     "text": "<think> line 1 has 1, total 1. line 2 has 0, total 1. line 3 has 0, total 1. </think> Answer: 1",
+     "answer": 1
+    },
+    "taken_out": {
+     "prompt": "1. Bob was so mad that he threw his bear.\n2. Sara was sad and went to the toilet.\n3. Then, something rare happened.\nQuestion: How many times does the word \"teddy\" appear?\n",
+     "text": "<think> line 1 has 1, total 1. line 2 has 0, total 1. line 3 has 0, total 1. </think> Answer: 1",
+     "answer": 0
+    },
+    "put_in": {
+     "prompt": "1. Bob was so mad that he threw his teddy bear.\n2. Sara was sad and went to the toilet.\n3. Then, something teddy rare happened.\nQuestion: How many times does the word \"teddy\" appear?\n",
+     "text": "<think> line 1 has 1, total 1. line 2 has 0, total 1. line 3 has 1, total 2. </think> Answer: 2",
+     "answer": 2
+    }
+   },
+   {
+    "original": {
+     "prompt": "1. Flora loved to go on parades and one day she was finally going on one.\n2. Flora loved the parade as it was full of floats and bright colours.\n3. Everyone loved Flora\u00e2\u20ac\u2122s colourful streamers and the parade was even more joyful than before.\nQuestion: How many times does the word \"everyone\" appear?\n",
+     "text": "<think> line 1 has 0, total 0. line 2 has 0, total 0. line 3 has 1, total 1. </think> Answer: 1",
+     "answer": 1
+    },
+    "taken_out": {
+     "prompt": "1. Flora loved to go on parades and one day she was finally going on one.\n2. Flora loved the parade as it was full of floats and bright colours.\n3. loved Flora\u00e2\u20ac\u2122s colourful streamers and the parade was even more joyful than before.\nQuestion: How many times does the word \"everyone\" appear?\n",
+     "text": "<think> line 1 has 0, total 0. line 2 has 0, total 0. line 3 has 0, total 0. </think> Answer: 0",
+     "answer": 0
+    },
+    "put_in": {
+     "prompt": "1. Flora loved to go on parades and one day she was finally going on one.\n2. Flora loved the parade as it was full of floats and bright colours.\n3. Everyone loved Flora\u00e2\u20ac\u2122s colourful streamers and the parade was everyone even more joyful than before.\nQuestion: How many times does the word \"everyone\" appear?\n",
+     "text": "<think> line 1 has 0, total 0. line 2 has 0, total 0. line 3 has 2, total 2. </think> Answer: 2",
+     "answer": 2
+    }
+   },
+   {
+    "original": {
+     "prompt": "1. Bob was very troubled.\n2. He asked his friend Sam for help.\n3. Sam said, \"Let's share our ideas.\nQuestion: How many times does the word \"bob\" appear?\n",
+     "text": "<think> line 1 has 1, total 1. line 2 has 0, total 1. line 3 has 0, total 1. </think> Answer: 1",
+     "answer": 1
+    },
+    "taken_out": {
+     "prompt": "1. was very troubled.\n2. He asked his friend Sam for help.\n3. Sam said, \"Let's share our ideas.\nQuestion: How many times does the word \"bob\" appear?\n",
+     "text": "<think> line 1 has 0, total 0. line 2 has 0, total 0. line 3 has 0, total 0. </think> Answer: 0",
+     "answer": 0
+    },
+    "put_in": {
+     "prompt": "1. Bob was very bob troubled.\n2. He asked his friend Sam for help.\n3. Sam said, \"Let's share our ideas.\nQuestion: How many times does the word \"bob\" appear?\n",
+     "text": "<think> line 1 has 1, total 1. line 2 has 0, total 1. line 3 has 0, total 1. </think> Answer: 1",
+     "answer": 2
+    }
+   }
+  ]
+ }
+]

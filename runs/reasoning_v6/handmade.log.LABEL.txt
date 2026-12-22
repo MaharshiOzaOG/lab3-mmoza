@@ -1,0 +1,5 @@
+Run:      handmade stories and new question wordings, three models
+Verdict:  AUDIT - only 11 to 14 of 24 right: the models fail on words they were not trained on
+When:     2026-12-22 01:30
+Result:   Trained words: extra SFT 10 of 16, GRPO 14 of 16. Other words: 1 of 8 and 0 of 8.
+Files:    runs\reasoning_v6\handmade.log; handmade_stories.txt

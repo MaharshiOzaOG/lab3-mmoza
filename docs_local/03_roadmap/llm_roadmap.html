@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LLM roadmap</title>
+<meta name="claude:search" content="A transit-map style roadmap for building a small language model from scratch and then rebuilding Qwen2.5 on top of it. Stations are phases: fix the baseline, retrain on Shakespeare, mixture of experts, modernize the architecture, add reasoning, add retrieval, then load open Qwen weights, chat, reason and retrieve. Each step lists its goal, files, time, what you learn and a done-when check, with a GPU memory fit chart and a skills panel.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;
+--bg:light-dark(#ffffff,#0f1215);--ink:light-dark(#121417,#e9ecef);--mute:light-dark(#5b636b,#9aa3ab);
+--rule:light-dark(#e3e6e9,#262b31);--card:light-dark(#f5f6f7,#171b20);
+--red:light-dark(#c8102e,#ff5a6e);--blue:light-dark(#0057b8,#5aa2ff);--ink2:light-dark(#121417,#e9ecef);
+--redt:light-dark(#fbe7ea,#3a1820);--bluet:light-dark(#e5effa,#132640);--stn:light-dark(#ffffff,#0f1215)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.ov{font-family:Overpass,Inter,sans-serif}
+h1{font-size:clamp(32px,5vw,52px);line-height:1.05;margin:0 0 10px;font-weight:800;letter-spacing:-.01em}
+h2{font-size:clamp(26px,3.4vw,36px);line-height:1.1;margin:0 0 6px;font-weight:800}
+h3{font-size:19px;line-height:1.25;margin:0 0 4px;font-weight:600}
+a{color:inherit}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere;font:13.5px "JetBrains Mono",ui-monospace,monospace}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+nav{border-bottom:1px solid var(--rule);background:var(--bg);z-index:5}
+@media(min-width:900px){nav{position:sticky;top:0}}
+nav .scroll{display:flex;gap:6px;padding:10px 0;white-space:nowrap}
+nav a{flex:none;text-decoration:none;padding:8px 12px;border-radius:999px;font-size:14px;font-weight:500;color:var(--mute)}
+nav a:hover,nav a:focus-visible{background:var(--card);color:var(--ink)}
+nav a.g{color:var(--ink);border:1px solid var(--rule)}
+a:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+header{padding:34px 0 8px}
+.lede{font-size:18px;color:var(--mute);max-width:64ch;margin:0}
+.key{display:flex;flex-wrap:wrap;gap:8px 22px;margin:16px 0 0;font-size:14px;color:var(--mute)}
+.key span{display:inline-flex;align-items:center;gap:8px}
+.key i{display:inline-block;width:28px;height:6px;border-radius:3px}
+#map{margin:10px 0 8px}
+#map svg{display:block;width:100%}
+#map a text{cursor:pointer}
+#map a:hover circle,#map a:focus circle{stroke-width:7}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);margin:10px 0 0}
+.stats div{padding:14px 16px 14px 0}
+.stats b{display:block;font:800 30px/1.1 Overpass,sans-serif}
+.stats span{font-size:14px;color:var(--mute)}
+section{padding:46px 0 10px}
+.band{border-top:1px solid var(--rule)}
+.phead{display:flex;gap:16px;align-items:flex-start;margin-bottom:18px}
+.dot{flex:none;width:44px;height:44px;border-radius:50%;border:7px solid currentColor;background:var(--stn);display:grid;place-items:center;font:800 15px Overpass,sans-serif;color:var(--c)}
+.dot b{color:var(--ink)}
+.phead p{margin:0;color:var(--mute);max-width:70ch}
+.meta{font-size:14px;color:var(--mute);margin-top:4px}
+.meta b{color:var(--c)}
+.meter{display:inline-block;vertical-align:middle;width:70px;height:8px;border-radius:4px;background:var(--rule);margin:0 8px 0 14px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--c)}
+.hrow{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr);gap:4px 16px;align-items:center;padding:7px 0;border-bottom:1px solid var(--rule)}
+.hrow .n{font-size:15px;font-weight:500}.hrow .n small{display:block;font-size:13px;color:var(--mute);font-weight:400}
+.hrow .t{height:14px;background:var(--card);border-radius:4px;overflow:hidden}.hrow .t i{display:block;height:100%;background:var(--c);border-radius:4px}
+@media(max-width:600px){.hrow{grid-template-columns:1fr}}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,350px),1fr));gap:14px}
+.step{background:var(--card);border-radius:14px;padding:16px 18px 14px;display:flex;flex-direction:column;gap:9px}
+.step .top{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.num{font:800 14px Overpass,sans-serif;color:var(--c)}
+.time{font-size:13px;color:var(--mute);white-space:nowrap}
+.goal{margin:0;font-size:15.5px}
+.files{display:flex;flex-wrap:wrap;gap:6px}
+.files code{background:var(--bg);border:1px solid var(--rule);border-radius:6px;padding:2px 7px;font-size:12.5px}
+.files code.new{border-style:dashed}
+.learn{align-self:flex-start;font-size:13px;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--t);color:var(--c)}
+.done{display:flex;gap:9px;font-size:14px;border-top:1px solid var(--rule);padding-top:9px;margin-top:auto}
+.done::before{content:"";flex:none;width:18px;height:18px;margin-top:2px;border-radius:50%;background:var(--c) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 10.5l3.2 3L15 7' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/14px no-repeat}
+.done b{font-weight:600}
+.note{font-size:13.5px;color:var(--mute);margin:12px 0 0}
+.red{--c:var(--red);--t:var(--redt)}.blue{--c:var(--blue);--t:var(--bluet)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:34px}
+.bars{display:flex;flex-direction:column;gap:12px;margin-top:14px}
+.bar .lab{display:flex;justify-content:space-between;gap:10px;font-size:14px;margin-bottom:5px}
+.bar .lab span:last-child{color:var(--mute);white-space:nowrap}
+.track{position:relative;height:16px;background:var(--card);border-radius:4px;overflow:hidden}
+.fill{height:100%;border-radius:4px;background:var(--blue)}
+.fill.tight{background:repeating-linear-gradient(135deg,var(--blue) 0 8px,color-mix(in srgb,var(--blue) 70%,var(--bg)) 8px 14px)}
+.fill.no{background:var(--red)}
+.cap{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink)}
+.scale{display:flex;justify-content:space-between;font-size:12.5px;color:var(--mute);margin-top:2px}
+.skills{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:2px 26px;margin-top:14px}
+.sk{padding:12px 0;border-bottom:1px solid var(--rule)}
+.sk h3{font-size:16.5px;display:flex;gap:10px;align-items:center}
+.sk h3 i{flex:none;width:12px;height:12px;border-radius:50%;background:var(--c)}
+.sk p{margin:2px 0 0;font-size:14px;color:var(--mute)}
+.verdict{background:var(--card);color:var(--ink);border:1px solid var(--rule);border-radius:18px;padding:28px clamp(20px,4vw,40px);margin:8px 0 0}
+.verdict h2{color:var(--ink)}
+.verdict .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:22px;margin-top:16px}
+.verdict h3{font-size:16px;color:var(--ink);opacity:.75}
+.verdict ul{margin:6px 0 0;padding-left:18px}
+.verdict li{margin:4px 0}
+footer{padding:40px 0 50px;color:var(--mute);font-size:14px}
+
+.study{--c:var(--ink);margin:22px 0 0;background:var(--card);border-radius:14px;padding:20px 22px}
+.study h2{font-size:clamp(20px,2.4vw,26px);margin:0 0 4px}
+.study .sub{margin:0;color:var(--mute);max-width:75ch;font-size:15px}
+.passes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;margin-top:16px}
+.pass{border-top:3px solid var(--c);padding-top:10px}
+.pass h3{font-size:16px;margin:0 0 4px}
+.pass p{margin:0;font-size:14.5px}
+.pass .path{font:13px "JetBrains Mono",ui-monospace,monospace;color:var(--mute);margin-top:6px;overflow-wrap:anywhere}
+.study .skim{margin:14px 0 0;font-size:14px;color:var(--mute)}
+.mk{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:14px;margin-top:18px}
+.mk>div{border-radius:14px;padding:14px 18px 12px}
+.mk h3{font-size:16px;display:flex;gap:9px;align-items:baseline;flex-wrap:wrap}
+.mk h3 small{font:400 13px Inter,sans-serif;color:var(--mute)}
+.mk ul{margin:6px 0 0;padding-left:20px;font-size:14.5px}
+.mk li{margin:5px 0}
+.mk .must{background:var(--t);border-left:5px solid var(--c)}
+.mk .must h3{color:var(--c)}
+.mk .deep{border:1px dashed var(--mute)}
+</style>
+</head>
+<body>
+<nav><div class="wrap scroll">
+<a href="#top">Map</a><a href="#p0">Phase 0</a><a href="#p1">Phase 1</a><a href="#p2">Phase 2</a><a href="#p3">Phase 3</a><a href="#p4">Phase 4</a><a href="#p5">Phase 5</a><a href="#hard">Difficulty</a><a href="#qwen">Qwen line</a><a href="#gpu">GPU fit</a><a href="#skills">Skills</a><a href="#after">After the roadmap</a>
+<a class="g" href="../01_understand_math/1_llm_math_guide.html">Guide 1: the math</a><a class="g" href="../02_understand_code/2_code_highway.html">Guide 2: the code path</a>
+</div></nav>
+
+<header id="top" class="wrap">
+<h1>From your Shakespeare model to a rebuilt Qwen</h1>
+<p class="lede">Two lines. The red line makes your own model correct, modern, sparse, able to reason and able to look things up. The blue line branches off once your blocks are Qwen-shaped, then loads real open weights. Click any station to jump to its steps.</p>
+<div class="key">
+<span><i style="background:var(--red)"></i>Shakespeare line: your weights, your data</span>
+<span><i style="background:var(--blue)"></i>Qwen line: your code, open weights</span>
+</div>
+<div id="map" role="img" aria-label="Transit map of the roadmap"><svg id="svg"></svg></div>
+<div class="stats">
+<div><b>6 + 6</b><span>stations on the two lines</span></div>
+<div><b>9–11 wks</b><span>end to end, at your pace</span></div>
+<div><b>0 ₹ / $</b><span>everything runs on your RTX 3050</span></div>
+<div><b>1e-4</b><span>logit match against Hugging Face: the final exam</span></div>
+</div>
+<div class="study" id="study">
+<h2>How to study this code</h2>
+<p class="sub">Companies don't test line-by-line recall. They want you to explain the model, change it, debug it and measure it. So study in two passes.</p>
+<div class="passes">
+<div class="pass"><h3>Pass 1: follow the data</h3>
+<p>Walk one prompt through the whole model and say the shape at every step.</p>
+<div class="path">text → ids (B,T) → embeddings (B,T,d) → attention (B,T,d) → feed-forward (B,T,d) → logits (B,T,V) → next token</div></div>
+<div class="pass"><h3>Pass 2: go deep where there's math</h3>
+<p>Slow down only on blocks that handle tensors: attention, positional encoding, feed-forward, normalization, loss. Be able to write the formula and the shapes without looking.</p></div>
+</div>
+<p class="skim"><b>Skim, one line each:</b> file paths, imports, loading files, argument parsing, library internals. Know what they do, not how they're written.</p>
+</div>
+
+</header>
+
+<section id="hard" class="band"><div class="wrap">
+<h2>RAG retrieval is easier than MoE, and both are far easier than reasoning with RL.</h2>
+<p class="phead" style="margin:0 0 10px"><span style="color:var(--mute);max-width:70ch">Relative difficulty, split where a phase has an easy half and a hard half. On the Qwen line, reasoning flips to easy: R1-Distill is a weights swap.</span></p>
+<div id="hb"></div>
+</div></section>
+<main id="phases"></main>
+
+<section id="gpu" class="band"><div class="wrap two">
+<div>
+<h2>What fits on a 4 GB RTX 3050</h2>
+<p class="phead" style="margin:0"><span style="color:var(--mute)">Rough VRAM per job. Inference needs about 2 bytes per parameter in fp16. Full training with AdamW needs about 16 bytes per parameter before activations, which is why the training ceiling sits near 100–150M.</span></p>
+<div class="bars" id="bars"></div>
+<div class="scale"><span>0 GB</span><span>2 GB</span><span>4 GB limit</span></div>
+<p class="note">Estimates, not measurements. Striped means it fits with short contexts and nothing else on the GPU.</p>
+</div>
+<div id="skills">
+<h2>Skills you walk away with</h2>
+<div class="skills" id="sk"></div>
+</div>
+</div></section>
+
+<section id="after" class="band"><div class="wrap">
+<div class="verdict">
+<h2>Where this leaves you</h2>
+<p style="margin:0;max-width:70ch;opacity:.9">Finishing both lines, and being able to explain every line you wrote, puts your understanding of LLM internals ahead of most early-career ML engineers. "Seasoned" is a different axis: it's earned by years of shipping models that real users depend on.</p>
+<div class="cols">
+<div><h3>What this roadmap proves</h3><ul>
+<li>You can build, debug and train a transformer from an empty file</li>
+<li>You can read a model card and reproduce the architecture to 1e-4</li>
+<li>You can run controlled experiments and report them honestly</li>
+<li>You've done post-training (SFT, GRPO) and retrieval end to end, on your own model and on Qwen</li></ul></div>
+<div><h3>What "seasoned" adds on top</h3><ul>
+<li>Data pipelines at scale: cleaning, dedup, evals that catch regressions</li>
+<li>Multi-GPU training, serving, latency and cost budgets</li>
+<li>Monitoring models in production and fixing them when they drift</li>
+<li>Years of judgment from projects that failed in instructive ways</li></ul></div>
+<div><h3>Honest label after this</h3><ul>
+<li>A strong junior or early-career ML engineer with real LLM depth</li>
+<li>Portfolio: results with numbers (baseline, ablation table, MoE vs dense, reasoning gain, Qwen parity)</li>
+<li>Next lever: an internship or open-source contributions to inference or training libraries</li></ul></div>
+</div>
+</div>
+</div></section>
+
+<footer class="wrap">Built from the plan in this project. Files marked with a dashed border don't exist yet. Exact Qwen numbers (heads, theta, sizes) are read from each model's config.json when you build that step.</footer>
+
+<script>
+{
+const P=[
+{id:"p0",line:"red",code:"0",name:"Fix the baseline",short:"Fix",time:"1–2 days",diff:15,dl:"Easy",
+ intro:"Four known bugs stand between the repo and a clean run. Nothing new, just make what's there correct.",
+ steps:[
+ {t:"Real weight init",g:"Fill in _init_weights with normal(0, 0.02) for Linear and Embedding, zeros for biases.",f:["src/model/language_model.py"],tm:"1 hr",l:"Why init sets the starting loss",d:"Step-0 loss ≈ ln(8192) ≈ 9.0, not 187"},
+ {t:"Config matches checkpoint",g:"Make model_config.json describe the model you actually train and save.",f:["submission/model_config.json","configs/*.yaml"],tm:"1 hr",l:"How state_dict shapes bind to config",d:"load_state_dict(strict=True) loads with no size mismatch"},
+ {t:"Drop BOS/EOS around the prompt",g:"The model trained without special tokens, so stop wrapping the prompt in them.",f:["submission/standalone_inference.py"],tm:"30 min",l:"Train/inference format must match",d:'First token is " there" (p≈0.99), not ","'},
+ {t:"Sane generation",g:"Crop context to 512, make top-p actually filter, and treat temperature 0 as greedy.",f:["src/generation/generator.py","src/model/language_model.py"],tm:"half a day",l:"Sampling is just logit surgery",d:"Long prompts don't crash, temp 0 is deterministic, top-p changes output"}]},
+{id:"p1",line:"red",code:"1",name:"Retrain properly",short:"Retrain",time:"2–3 days",diff:30,dl:"Easy",
+ intro:"Size the model to the data, then get one honest baseline number everything later is compared against.",
+ steps:[
+ {t:"Right-sized model",g:"Train ~5–10M params (e.g. d=256, 6 layers) with dropout 0.1 on Shakespeare.",f:["configs/small.yaml","scripts/train_model.py","src/training/trainer.py"],tm:"1–2 days",l:"Params vs tokens: when a model memorizes",d:"Val loss tracks train loss, no early blow-up of the gap"},
+ {t:"Validation and best checkpoint",g:"Log val loss and perplexity each eval and keep the best checkpoint, not the last.",f:["src/training/trainer.py","src/training/loss.py"],tm:"half a day",l:"Perplexity as a model's report card",d:"Baseline val perplexity written down; samples read like plausible dialogue"}]},
+{id:"p2",line:"red",code:"2",name:"Modernize, one piece at a time",short:"Modernize",time:"≈ 1 week",interchange:1,diff:55,dl:"Medium",
+ intro:"Swap in each modern component, retrain, and compare to the baseline. You see what each one buys, and your blocks end up Qwen-shaped. Change to the blue line here.",
+ steps:[
+ {t:"RMSNorm",g:"Replace LayerNorm with RMSNorm (no mean, no bias, just scale).",f:["src/components/normalization.py","src/components/transformer.py"],tm:"half a day",l:"What normalization is really for",d:"Val loss within noise of baseline, slightly faster step"},
+ {t:"SwiGLU feed-forward",g:"Gate, up and down projections with SiLU, hidden size cut to keep params equal.",f:["src/components/feedforward.py","src/components/activation.py"],tm:"1 day",l:"Gated MLPs and fair param matching",d:"Lower val loss than GELU at equal parameter count"},
+ {t:"RoPE",g:"Remove the sinusoidal add; rotate Q and K inside attention instead.",f:["src/components/positional.py","src/components/attention.py","src/model/language_model.py"],tm:"1–2 days",l:"Relative position as a rotation",d:"Unit test: q·k depends only on the position offset; val loss ≤ baseline"},
+ {t:"Grouped-query attention",g:"Several query heads share each K/V head.",f:["src/components/attention.py"],tm:"1 day",l:"Trading K/V heads for memory",d:"KV memory drops by heads ÷ kv_heads with small loss change"},
+ {t:"KV cache",g:"Store past K and V so each new token only computes itself.",f:["src/components/attention.py","src/components/transformer.py","src/model/language_model.py"],tm:"2 days",l:"Why decoding is memory-bound",d:"Greedy output identical with and without cache, several× faster at 512 tokens"}],
+ note:"Keep one table: val loss, tokens/sec and peak memory for baseline + each change. That table is the deliverable of this phase."},
+{id:"p3",line:"red",code:"3",name:"Mixture of experts",short:"MoE",time:"1–3 days",diff:45,dl:"Easy to medium",
+ intro:"Swap the single feed-forward for several experts and a router. Parameters go up about 4×, compute per token only about 2×. On one GPU it's one class plus an extra loss term.",
+ steps:[
+ {t:"MoEFeedForward",g:"A router scores 4 experts per token and keeps the top 2; each expert reuses your FFN class.",f:["src/components/feedforward.py"],tm:"1 day",l:"Sparse activation",d:"Unit test: output shape matches input and each token hits exactly top_k experts"},
+ {t:"Load-balancing loss",g:"Add load_balance_loss and put 0.01 × aux loss on top of cross-entropy in the training step.",f:["src/components/feedforward.py","src/training/trainer.py"],tm:"half a day",l:"Routing collapse and how to prevent it",d:"Expert-usage chart shows every expert in use"},
+ {t:"Wire it through config",g:"Add ffn_type, n_experts and top_k; the decoder layer's constructor picks MoE or dense.",f:["src/model/config.py","src/components/transformer.py"],tm:"2 hrs",l:"Routing: the constructor is the plug-in point",d:"Flipping ffn_type switches between dense and MoE with no other code change"},
+ {t:"Dense vs MoE",g:"Train both at equal active compute per token and compare.",f:["configs/*.yaml"],tm:"half a day",l:"Total vs active parameters",d:"MoE val loss is below dense at equal active compute"}]},
+{id:"p4",line:"red",code:"4",name:"Reasoning on Shakespeare",short:"Reason",time:"1–2 weeks",diff:95,dl:"Hardest: GRPO",
+ intro:"No new datasets. A script turns your own text into checkable questions, so every answer can be graded automatically.",
+ steps:[
+ {t:"Generate questions",g:"Speaker tracking, word counting and ordering questions, with answers computed from the text.",f:["scripts/make_reasoning_data.py"],nf:[0],tm:"2 days",l:"Verifiable rewards start with verifiable data",d:"Thousands of items; held-out passages never appear in training"},
+ {t:"Format fine-tune (SFT)",g:"Teach the <think>…</think> answer format, starting from the Phase 1 checkpoint.",f:["scripts/train_sft.py","src/data/sft_dataset.py"],tm:"2 days",l:"SFT teaches format, not truth",d:"95%+ of samples parse as think block + answer"},
+ {t:"GRPO",g:"Sample 8 answers per question, reward correct ones relative to the group, update.",f:["src/training/grpo.py"],nf:[0],tm:"3–5 days",l:"Policy gradients without a value model",d:"Mean reward rises; held-out accuracy beats SFT"},
+ {t:"Evaluate",g:"Score base, SFT and RL on held-out passages with the same grader.",f:["scripts/eval_reasoning.py"],nf:[0],tm:"1 day",l:"Ablations that convince",d:"One table: base vs SFT vs RL accuracy"}]},
+{id:"p5",line:"red",code:"5",name:"RAG on Shakespeare",short:"RAG",time:"≈ 1.5–2 weeks",diff:50,dl:"Easy retrieval, medium training",
+ intro:"Let the model look things up. Retrieval is the easy half; a small model only uses retrieved text if it was trained on passage + question → answer. Everything must fit the 512-token context.",
+ steps:[
+ {t:"Chunk the corpus",g:"Split the plays into speech-sized chunks small enough that 3 of them plus the question fit in 512 tokens.",f:["src/rag/chunk.py"],nf:[0],tm:"half a day",l:"Context budget is a design constraint",d:"Every chunk ≤ ~130 tokens; 3 chunks + question + answer room ≤ 512"},
+ {t:"Index: BM25 first",g:"Keyword index with BM25 now; swap in embeddings later behind the same interface.",f:["src/rag/index.py"],nf:[0],tm:"1 day",l:"Sparse vs dense retrieval",d:"Index builds and saves; query returns scored chunks"},
+ {t:"Retrieve top-3",g:"Return the 3 best chunks for a question and format them as a context block.",f:["src/rag/retrieve.py"],nf:[0],tm:"1 day",l:"Recall@k as the retrieval metric",d:"Recall@3 measured on Phase 4 questions whose source passage is known"},
+ {t:"Plug into inference",g:"Prepend retrieved context to the prompt just before tokenizer.encode.",f:["submission/standalone_inference.py"],tm:"half a day",l:"Where RAG lives in the code path",d:"--rag flag adds context; prompt length never exceeds 512 tokens"},
+ {t:"Teach the model to use it",g:"Fine-tune on passage + question → answer, reusing the Phase 4 generator to build examples.",f:["scripts/train_sft.py","src/data/sft_dataset.py"],tm:"≈ 1 week",l:"Models must learn to read context",d:"Held-out accuracy with retrieval beats the same model without it"}],
+ note:"Qwen-Instruct already reads retrieved context out of the box, so on the blue line this phase is just a plug-in."},
+{id:"qwen",line:"blue",code:"Q",name:"The Qwen line",short:"Qwen",time:"≈ 3 weeks",diff:70,dl:"Medium-hard: the 1e-4 match",
+ intro:"Same code, real weights. Target: Qwen2.5-0.5B-Instruct. DeepSeek-R1-Distill-Qwen-1.5B uses the same architecture, so reasoning is a weights swap.",
+ steps:[
+ {s:"Q1",t:"Qwen-shaped block",g:"Add Q/K/V bias, tied embeddings, final RMSNorm and rope_theta from config.",f:["src/components/attention.py","src/model/language_model.py","src/model/config.py"],tm:"2 days",l:"Reading a model card as a spec",d:"Your model builds with Qwen's exact shapes and param count"},
+ {s:"Q2",t:"Load 0.5B weights",g:"Read config.json and map safetensors names to your module names.",f:["src/model/load_qwen.py","src/model/config.py"],nf:[0],tm:"2–3 days",l:"Checkpoints are just named tensors",d:"strict load: zero missing, zero unexpected keys"},
+ {s:"Q3",t:"Match Hugging Face",g:"Same prompt into your model and transformers; compare logits layer by layer.",f:["scripts/compare_hf.py"],nf:[0],tm:"1–2 days",l:"Numerical debugging, one layer at a time",d:"max |Δ logits| ≤ 1e-4 in fp32. You've rebuilt Qwen."},
+ {s:"Q4",t:"Tokenizer + chat",g:"Load Qwen's tokenizer.json (~151k vocab) and apply its chat template.",f:["src/tokenizer/loading.py","src/generation/generator.py"],tm:"1–2 days",l:"Chat is a string format, not magic",d:"Token ids match HF's tokenizer; it answers a chat turn"},
+ {s:"Q5",t:"Reasoning model",g:"Load R1-Distill-Qwen-1.5B unchanged, parse <think>, sample at temperature ~0.6.",f:["src/generation/generator.py"],tm:"2–4 days",l:"Distilled reasoning vs RL reasoning",d:"Correct answers on a small math set with a visible think block"},
+ {s:"Q6",t:"RAG with Qwen",g:"Reuse your Phase 5 retriever; swap BM25 for embeddings and use Qwen's 32k context.",f:["src/rag/index.py","src/rag/retrieve.py"],tm:"1–2 days",l:"Retrieval quality beats model size",d:"Answers cite the retrieved chunk; accuracy beats no-retrieval on your test questions"}],
+ note:"Stretch: GRPO with LoRA on the 0.5B model using your Phase 4 grader. It fits on 4 GB only with short sequences and small groups."}
+];
+
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+const M={
+p0:{must:[
+"Why init sets the first loss: small random weights mean an even guess over 8192 tokens, so loss ≈ ln(8192) ≈ 9.0. A loss of 187 means the weights start too big.",
+"The shapes, from memory: ids (B,T) → embeddings (B,T,d) → logits (B,T,8192).",
+"Config and checkpoint must agree: every weight's shape comes from the config. Read a size-mismatch error and name the culprit.",
+"Training and inference must see the same text format. Check it by printing the first predicted token and its probability.",
+"How to measure: step-0 loss, first-token probability, and a fixed-seed greedy output you can compare before and after."],
+deep:[
+"The loop that visits every module inside _init_weights.",
+"Argument parsing and file loading in standalone_inference.py.",
+"How the checkpoint is saved and loaded (torch.save and torch.load details).",
+"The sorting and cumulative-sum lines inside top-p."]},
+p1:{must:[
+"Parameters versus tokens: why a model with too many parameters memorizes (train loss keeps falling, val loss turns up).",
+"The loss: logits (B,T,V) against targets (B,T), where targets are the inputs shifted by one. Perplexity is e^loss, roughly how many tokens it's choosing between.",
+"Read a loss curve and say whether it's learning rate too high, overfitting or underfitting.",
+"Count the parameters of a config by hand: embeddings, attention and feed-forward per layer.",
+"One benchmark table: val loss, perplexity, tokens per second, peak memory."],
+deep:[
+"The learning-rate schedule code: warmup and decay.",
+"How the data loader cuts and batches the text.",
+"Saving, resuming and logging plumbing.",
+"Reading the yaml config files."]},
+p2:{must:[
+"For each piece (RMSNorm, SwiGLU, RoPE, GQA, KV cache): the formula, what it replaces, and the shape going in and out.",
+"RoPE: why rotating q and k makes their dot product depend only on how far apart the tokens are.",
+"KV cache size from layers × kv heads × head size × length × bytes, and why decoding is limited by memory, not maths.",
+"How to prove a change is safe: greedy output identical with and without the cache, and a shape test for each block.",
+"How to compare fairly: one change at a time, same seed, same data, one results table."],
+deep:[
+"The pairing and indexing tricks inside the RoPE rotation, and the cached sin/cos tables.",
+"The expand-and-reshape lines that repeat K/V heads for GQA.",
+"The causal mask when the cache shifts positions.",
+"Fused attention kernels, mixed precision and torch.compile internals."]},
+p3:{must:[
+"The router in math: score every expert, softmax, keep the top 2, renormalize, then add up weight × expert output. Know the shape at each step.",
+"Total versus active parameters: why parameters grow about 4× while compute per token grows about 2×.",
+"Routing collapse (a few experts get everything) and how the balance loss pushes against it.",
+"How to debug it: count tokens per expert and check every token hits exactly top_k.",
+"How to measure it: dense versus MoE at equal active compute, plus an expert-usage chart."],
+deep:[
+"The gather and scatter code that sends tokens to experts and back.",
+"Capacity limits and dropped tokens.",
+"Shared experts and the DeepSeek-style variant.",
+"How experts are spread over many GPUs (read only, you have one)."]},
+p4:{must:[
+"The pipeline end to end: question built from the text → answer computed by code → prompt → <think> output → parsed answer → reward.",
+"SFT loss only on the answer part. The prompt is masked out, and you can say why.",
+"GRPO in plain math: sample a group of answers, score each, advantage = (reward − group average) ÷ group spread, push up the better ones. No value model needed.",
+"Reward design: what counts as correct, how a model could cheat it, and how you'd notice.",
+"How to measure: base vs SFT vs RL on held-out passages, with the same grader."],
+deep:[
+"The log-probability gathering and padding bookkeeping.",
+"KL penalty and clipping variants from PPO.",
+"The question templates and text-cleaning code.",
+"Making the sampling loop faster."]},
+p5:{must:[
+"The flow: question → search → top 3 chunks → prompt = chunks + question → tokens (at most 512) → answer. Know that it plugs in just before tokenizer.encode.",
+"BM25 in plain math: how rare a word is, times how often it appears, adjusted for chunk length.",
+"The context budget: 3 chunks + question + room for the answer must fit 512 tokens.",
+"Recall@3: measure the search on its own, before blaming the model.",
+"Why the model must be trained on passage + question → answer, and how to test with and without retrieval."],
+deep:[
+"Saving and loading the index.",
+"Embeddings and vector search, for later.",
+"Chunk overlap and text cleaning.",
+"Prompt template details."]},
+qwen:{must:[
+"Each Qwen difference and why it's there: Q/K/V bias, tied embeddings, final RMSNorm, rope_theta, the head counts. Read a model card and state the shapes.",
+"Count the parameters from config.json and match the number on the file.",
+"Debug layer by layer against Hugging Face: the first layer that differs is where the bug is.",
+"The chat template is just a text format. R1 reasoning is a <think> block you parse, sampled at temperature ~0.6 (greedy loops).",
+"How to measure: max logit difference ≤ 1e-4, tokens per second and VRAM at fp16."],
+deep:[
+"The safetensors reading and name-mapping loops.",
+"How the tokenizer.json merge rules work inside.",
+"Hugging Face library internals.",
+"LoRA details, if you take the stretch goal."]}
+};
+const mk=id=>M[id]?`<div class="mk">
+<div class="must"><h3>Must know <small>what a company expects: explain it, change it, debug it, measure it</small></h3><ul>${M[id].must.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>
+<div class="deep"><h3>Go deeper <small>for your own appetite, later</small></h3><ul>${M[id].deep.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>
+</div>`:"";
+document.getElementById("phases").innerHTML=P.map(p=>`
+<section id="${p.id}" class="band ${p.line}"><div class="wrap">
+<div class="phead"><span class="dot">${p.code}</span><div>
+<h2>${p.line==="red"?"Phase "+p.code+": ":""}${esc(p.name)}</h2>
+<p>${esc(p.intro)}</p><div class="meta"><b>${p.time}</b> · ${p.steps.length} steps<span class="meter" title="Difficulty"><i style="width:${p.diff}%"></i></span>${esc(p.dl)}</div></div></div>
+<div class="grid">${p.steps.map((s,i)=>`
+<article class="step"><div class="top"><span class="num">${s.s||("Step "+p.code+"."+(i+1))}</span><span class="time">${s.tm}</span></div>
+<h3>${esc(s.t)}</h3><p class="goal">${esc(s.g)}</p>
+<div class="files">${s.f.map((f,j)=>`<code class="${(s.nf||[]).includes(j)?"new":""}">${esc(f)}</code>`).join("")}</div>
+<span class="learn">You'll learn: ${esc(s.l)}</span>
+<div class="done"><span><b>Done when</b> ${esc(s.d)}</span></div></article>`).join("")}</div>
+${mk(p.id)}
+${p.note?`<p class="note">${esc(p.note)}</p>`:""}
+</div></section>`).join("");
+
+const B=[["Shakespeare model training, 10M",.5,""],["Qwen2.5-0.5B inference, fp16",1.3,""],["Full training ceiling, ~120M",3.6,"tight"],["R1-Distill-Qwen-1.5B inference, fp16",3.5,"tight"],["Qwen2.5-7B inference, fp16",14,"no"]];
+document.getElementById("bars").innerHTML=B.map(([n,g,c])=>`<div class="bar"><div class="lab"><span>${n}</span><span>${c==="no"?"≈ 14 GB, won't fit":"≈ "+g+" GB"}</span></div><div class="track"><div class="fill ${c}" style="width:${Math.min(100,g/4*100)}%"></div></div></div>`).join("");
+
+const S=[["red","Transformer internals","Every tensor shape from token id to logit, and why."],["red","Training dynamics","Init, LR schedules, overfitting, reading loss curves."],["red","Experiment discipline","Baselines, ablations, one change at a time."],["red","Modern architecture","RMSNorm, SwiGLU, RoPE, GQA: what each buys."],["blue","Inference engineering","KV cache, sampling, memory and throughput."],["blue","Weight interop","safetensors, name mapping, numerical parity."],["red","Mixture of experts","Sparse activation, routing, load balancing."],["red","Post-training","SFT for format, GRPO with verifiable rewards."],["blue","Retrieval","Embeddings, chunking, grounding answers."]];
+document.getElementById("sk").innerHTML=S.map(([c,h,p])=>`<div class="sk ${c}"><h3><i></i>${h}</h3><p>${p}</p></div>`).join("");
+
+const H=[
+["red","RAG: chunk, BM25, top-3","Plain Python, no training",20],
+["blue","Q5 reasoning with R1-Distill","Same code, different weights",20],
+["red","Phase 0: fix","Bugs already found",15],
+["red","Phase 1: retrain","Mostly waiting on the GPU",30],
+["red","Reasoning: SFT for format","Standard fine-tune",40],
+["red","Phase 3: MoE","One class plus an aux loss",45],
+["red","RAG: teach a small model to use passages","An SFT run plus a 512-token budget",50],
+["red","Phase 2: modernize","RoPE and KV cache need care",55],
+["blue","Q3 match Hugging Face to 1e-4","Layer-by-layer numerical debugging",70],
+["red","Reasoning: GRPO","Noisy RL, reward and stability tuning",95]].sort((a,b)=>a[3]-b[3]);
+document.getElementById("hb").innerHTML=H.map(([c,n,s,v])=>`<div class="hrow ${c}"><div class="n">${n}<small>${s}</small></div><div class="t"><i style="width:${v}%"></i></div></div>`).join("");
+const R=[["p0","Fix"],["p1","Retrain"],["p2","Modernize"],["p3","MoE"],["p4","Reasoning"],["p5","RAG"]];
+const Q=[["Q1","Qwen block"],["Q2","Load 0.5B"],["Q3","Match HF"],["Q4","Chat"],["Q5","Reasoning"],["Q6","RAG"]];
+const svg=document.getElementById("svg"),cs=getComputedStyle(document.documentElement);
+function stn(x,y,href,label,col,big,lx,ly,anchor,sub){
+ return `<a href="#${href}"><circle cx="${x}" cy="${y}" r="${big?13:10}" fill="var(--stn)" stroke="${col}" stroke-width="${big?6:5}"/>${big?`<circle cx="${x}" cy="${y}" r="13" fill="none" stroke="var(--ink)" stroke-width="2" />`:""}
+ <text x="${lx}" y="${ly}" text-anchor="${anchor}" font-family="Overpass,sans-serif" font-weight="800" font-size="16" fill="var(--ink)">${label}</text>${sub?`<text x="${lx}" y="${ly+18}" text-anchor="${anchor}" font-family="Inter,sans-serif" font-size="13" fill="var(--mute)">${sub}</text>`:""}</a>`}
+function draw(){
+ const w=svg.clientWidth||900,r="var(--red)",b="var(--blue)";let h,o="";
+ if(w>=900){
+  h=Math.max(260,Math.min(380,w*.32));const ya=h*.3,yb=h*.74,X=f=>20+f*(w-40);
+  const xa=[.03,.15,.28,.43,.58,.73].map(X),xq=[.47,.57,.67,.77,.87,.97].map(X);
+  const sub=["1–2 days","2–3 days","≈ 1 week","1–3 days","1–2 weeks","1.5–2 weeks"];
+  o+=`<path d="M${xa[0]} ${ya}H${xa[5]+30}" stroke="${r}" stroke-width="10" stroke-linecap="round" fill="none"/>`;
+  o+=`<path d="M${xa[2]} ${ya}L${xa[2]+ (yb-ya)*.6} ${yb}H${xq[5]}" stroke="${b}" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`;
+  o+=`<text x="${xa[5]+44}" y="${ya+5}" font-family="Overpass" font-size="13" font-weight="600" fill="${r}">Your own full stack</text>`;
+    R.forEach(([id,n],i)=>o+=stn(xa[i],ya,id,`${i} ${n}`,r,i===2,xa[i],ya-30,i===0?"start":"middle",null)+`<text x="${i===2?xa[i]-10:xa[i]}" y="${ya+38}" text-anchor="${i===0?"start":i===2?"end":"middle"}" font-family="Inter" font-size="13" fill="var(--mute)">${sub[i]}</text>`);
+  Q.forEach(([c,n],i)=>{const up=i%2===0;o+=stn(xq[i],yb,"qwen",c,b,false,xq[i],up?yb-26:yb+34,"middle",null)+`<text x="${xq[i]}" y="${up?yb-44:yb+52}" text-anchor="middle" font-family="Inter" font-size="13" fill="var(--mute)">${n}</text>`});
+ }else{
+  const gap=46,x1=26,x2=54,tx=84;const rows=[...R.map(([id,n],i)=>[id,`${i} ${n}`,r,i===2]),...Q.map(([c,n])=>["qwen",`${c} ${n}`,b,false])];
+  h=rows.length*gap+20;const y=i=>24+i*gap,n=R.length;
+  o+=`<path d="M${x1} ${y(0)}V${y(n-1)}" stroke="${r}" stroke-width="9" stroke-linecap="round" fill="none"/>`;
+  o+=`<path d="M${x1} ${y(2)}Q${x2} ${y(2)} ${x2} ${y(2)+gap*.8}V${y(rows.length-1)}" stroke="${b}" stroke-width="9" stroke-linecap="round" fill="none"/>`;
+  rows.forEach(([id,l,c,big],i)=>o+=stn(i<n?x1:x2,y(i),id,l,c,big,tx,y(i)+5,"start",null));
+ }
+ svg.setAttribute("viewBox",`0 0 ${w} ${h}`);svg.setAttribute("height",h);svg.innerHTML=o;
+}
+const ro=new ResizeObserver(draw);ro.observe(svg);draw();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+Run:      nine change tests on words never asked in training
+Verdict:  AUDIT - 22.0% (extra SFT) and 20.0% (GRPO) of 300 right, guessing gets 25%
+When:     2026-12-22 01:32
+Because:  The training asked about only about 200 different words. For a new word the models mostly write 0.
+Files:    runs\reasoning_v6\new_words_1.log; changes_new_words_1.json

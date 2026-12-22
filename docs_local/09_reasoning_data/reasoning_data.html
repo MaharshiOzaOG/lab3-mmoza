@@ -1,0 +1,290 @@
+<!DOCTYPE html><meta charset=utf-8><title>Reasoning data</title><style>body{font-family:Segoe UI,sans-serif;max-width:1200px;margin:24px auto;padding:0 16px;color:#e5e7eb;background:#0f172a}summary{cursor:pointer;font-size:17px;font-weight:600;margin:12px 0}.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:12px}.c{border:1px solid #334155;border-radius:8px;padding:10px;background:#1e293b}pre{white-space:pre-wrap;font:14px Consolas,monospace;margin:4px 0 10px}.o{color:#86efac}mark{background:#ca8a04;color:#fff}html{color-scheme:dark}</style><h1>The reasoning data: training, validation, test</h1><h2>1. Fair questions: used for the SFT model (fine-tuning)</h2><p><code>output\reasoning_fair</code></p><details open><summary>train.jsonl: 95,520 questions. the model LEARNS from these</summary><p>The first 12 in the file:</p><div class=g><div class=c><b>Prompt</b><pre>1. He loved to play with his favorite purple cup.
+2. She was holding a special surprise.
+3. She said, "This is a new purple cup, just for you.
+4. I got it to replace your old one!"   Georgie smiled at the shiny new cup.
+Question: How many times does the word "<mark>jake</mark>" appear?</pre><b>Correct output</b><pre class=o>&lt;think&gt; line 1 has 0, total 0. line 2 has 0, total 0. line 3 has 0, total 0. line 4 has 0, total 0. &lt;/think&gt; Answer: 0</pre></div><div class=c><b>Prompt</b><pre>1. We <mark>will</mark> be careful.
+2. We <mark>will</mark> listen to you.
+3. We <mark>will</mark> learn new words.
+Question: How many times does the word "<mark>will</mark>" appear?</pre><b>Correct output</b><pre class=o>&lt;think&gt; line 1 has 1, total 1. line 2 has 1, total 2. line 3 has 1, total 3. &lt;/think&gt; Answer: 3</pre></div><div class=c><b>Prompt</b><pre>1. She had so much fun spinning the rope.
+2. The little girl <mark>tried</mark> and <mark>tried</mark>, but she couldnâ€™t get it back.
+3. She was very sad and still very hungry.
+Question: How many times does the word "<mark>tried</mark>" appear?</pre><b>Correct output</b><pre class=o>&lt;think&gt; line 1 has 0, total 0. line 2 has 2, total 2. line 3 has 0, total 2. &lt;/think&gt; Answer: 2</pre></div><div class=c><b>Prompt</b><pre>1. <mark>Mary</mark> was very wise.
+2. Tom said, "Hi <mark>Mary</mark>, look what I found.
+3. It's too heavy for me to carry!"  <mark>Mary</mark> smiled and said, "Never mind, Tom.
+Question: How many times does the word "<mark>mary</mark>" appear?</pre><b>Correct output</b><pre class=o>&lt;think&gt; line 1 has 1, total 1. line 2 has 1, total 2. line 3 has 1, total 3. &lt;/think&gt; Answer: 3</pre></div><div class=c><b>Prompt</b><pre>1. Milly loved writing and so she began scribbling on the paper.
+2. Then Dad came in with a big tray of something delicious.
+3. It was ice cream!
+4. But this wasn't any normal ice cream, it was pink and sparkly.
+5. Milly dipped her pencil into the creamy ice cream and continued writing.
+Question: How many times does the word "<mark>sara</mark>" appear?</pre><b>Correct output</b><pre class=o>&lt;think&gt; line 1 has 0, total 0. line 2 has 0, total 0. line 3 has 0, total 0. line 4 has 0, total 0. line 5 has 0, total 0. &lt;/think&gt; Answer: 0</pre></div><div class=c><b>Prompt</b><pre>1. We don't want you here!" But the monster just laughed.
+2. Then the blocks thought of another idea.
+3. They used their color to make a rainbow.
+Question: How many times does the word "<mark>fish</mark>" appear?</pre><b>Correct output</b><pre class=o>&lt;think&gt; line 1 has 0, total 0. line 2 has 0, total 0. line 3 has 0, total 0. &lt;/think&gt; Answer: 0</pre></div><div class=c><b>Prompt</b><pre>1. The game was hard, but <mark>Jake</mark> tried his best.
+2. <mark>Jake</mark> had lots of fun playing with the kids.
+3. The kids waved back as <mark>Jake</mark> walked away.
+Question: How many times does the word "<mark>jake</mark>" appear?</pre><b>Correct output</b><pre class=o>&lt;think&gt; line 1 has 1, total 1. line 2 has 1, total 2. line 3 has 1, total 3. &lt;/think&gt; Answer: 3</pre></div><div class=c><b>Prompt</b><pre>1. She found a package with a big green bow.
+2. <mark>Molly</mark> opened the package and found a sparkly poster and some glittery paper.
+3. <mark>Molly</mark> was so happy with how her house looked.
+4. She would have an adventurous party and everyone would love it.
+Question: How many times does the word "<mark>molly</mark>" appear?</pre><b>Correct output</b><pre class=o>&lt;think&gt; line 1 has 0, total 0. line 2 has 1, total 1. line 3 has 1, total 2. line 4 has 0, total 2. &lt;/think&gt; Answer: 2</pre></div><div class=c><b>Prompt</b><pre>1. It was an old <mark>toy</mark> with an image of a happy dog on it.
+2. Tim took the broken <mark>toy</mark> to his mom.
+3. She looked at the image of the happy dog and smiled.
+4. She told Tim that they could fix the <mark>toy</mark> together.
+Question: How many times does the word "<mark>toy</mark>" appear?</pre><b>Correct output</b><pre class=o>&lt;think&gt; line 1 has 1, total 1. line 2 has 1, total 2. line 3 has 0, total 2. line 4 has 1, total 3. &lt;/think&gt; Answer: 3</pre></div><div class=c><b>Prompt</b><pre>1. Once upon a time, there was a little girl named Lily.
+2. She loved to play with her toys and go on adventures in her backyard.
+3. She looked everywhere but couldn't figure out where it went.
+4. Lily started to feel scared because she couldn't find her toy.
+5. She was so happy to have found it and hugged it tightly.
+Question: How many times does the word "<mark>emily</mark>" appear?</pre><b>Correct output</b><pre class=o>&lt;think&gt; line 1 has 0, total 0. line 2 has 0, total 0. line 3 has 0, total 0. line 4 has 0, total 0. line 5 has 0, total 0. &lt;/think&gt; Answer: 0</pre></div><div class=c><b>Prompt</b><pre>1. It had a sticker that said "mail".
+2. They wondered what was inside.
+3. Maybe it was a present for them!
+4. They ran to the box and tried to open it.
+Question: How many times does the word "<mark>go</mark>" appear?</pre><b>Correct output</b><pre class=o>&lt;think&gt; line 1 has 0, total 0. line 2 has 0, total 0. line 3 has 0, total 0. line 4 has 0, total 0. &lt;/think&gt; Answer: 0</pre></div><div class=c><b>Prompt</b><pre>1. <mark>Daisy</mark> was very excited when she saw the shelves filled with toys.
+2. She wanted to buy everything in the store!
+3. But her mommy said she could only choose one toy.
+4. So <mark>Daisy</mark> looked and looked until she found a happy teddy bear.
+Question: How many times does the word "<mark>daisy</mark>" appear?</pre><b>Correct output</b><pre class=o>&lt;think&gt; line 1 has 1, total 1. line 2 has 0, total 1. line 3 has 0, total 1. line 4 has 1, total 2. &lt;/think&gt; Answer: 2</pre></div></div></details><details ><summary>dev.jsonl: 2,388 questions. validation: only to check the score during training</summary><p>The first 12 in the file:</p><div class=g><div class=c><b>Prompt</b><pre>1. She was very curious and liked to explore the world around her.
+2. One day, she found a diary outside her house.
+3. She opened it and started to read it, but it was too tough for her.
+Question: How many times does the word "<mark>baby</mark>" appear?</pre><b>Correct output</b><pre class=o>&lt;think&gt; line 1 has 0, total 0. line 2 has 0, total 0. line 3 has 0, total 0. &lt;/think&gt; Answer: 0</pre></div><div class=c><b>Prompt</b><pre>1. The three year old shrugged and said, "I don't <mark>like</mark> the colors.
+2. I don't <mark>like</mark> the red or the green.
+3. I don't <mark>like</mark> the yellow either."  "Oh, don't be worried," said Mummy.
+Question: How many times does the word "<mark>like</mark>" appear?</pre><b>Correct output</b><pre class=o>&lt;think&gt; line 1 has 1, total 1. line 2 has 1, total 2. line 3 has 1, total 3. &lt;/think&gt; Answer: 3</pre></div><div class=c><b>Prompt</b><pre>1. He was so happy.
+2. He put it inside of his pocket and went on his way.
+3. He spread his wings and <mark>flew</mark> around the world.
+4. Everywhere he went, he saw exciting new sights.
+5. He <mark>flew</mark> over the mountains, the ocean and the forest.
+Question: How many times does the word "<mark>flew</mark>" appear?</pre><b>Correct output</b><pre class=o>&lt;think&gt; line 1 has 0, total 0. line 2 has 0, total 0. line 3 has 1, total 1. line 4 has 0, total 1. line 5 has 1, total 2. &lt;/think&gt; Answer: 2</pre></div><div class=c><b>Prompt</b><pre>1. Lily went to the garden and picked some green leaves.
+2. She put them in the bowl and started mixing.
+3. Suddenly, she heard a loud noise.
+Question: How many times does the word "<mark>anna</mark>" appear?</pre><b>Correct output</b><pre class=o>&lt;think&gt; line 1 has 0, total 0. line 2 has 0, total 0. line 3 has 0, total 0. &lt;/think&gt; Answer: 0</pre></div><div class=c><b>Prompt</b><pre>1. He tried to hang it up again and again, but it wouldn't stay in place.
+2. That's when he came up with an idea.
+3. This time it worked; the poster stayed in place!
+4. <mark>Max</mark> was so proud of himself.
+Question: How many times does the word "<mark>max</mark>" appear?</pre><b>Correct output</b><pre class=o>&lt;think&gt; line 1 has 0, total 0. line 2 has 0, total 0. line 3 has 0, total 0. line 4 has 1, total 1. &lt;/think&gt; Answer: 1</pre></div><div class=c><b>Prompt</b><pre>1. She spotted a friendly looking <mark>puppy</mark> in the park.
+2. She flew down and poised gracefully in front of him.
+3. The <mark>puppy</mark> chased after her, barking excitedly.
+4. Finally, after a long game of tag, the blue bird flew away.
+Question: How many times does the word "<mark>puppy</mark>" appear?</pre><b>Correct output</b><pre class=o>&lt;think&gt; line 1 has 1, total 1. line 2 has 0, total 1. line 3 has 1, total 2. line 4 has 0, total 2. &lt;/think&gt; Answer: 2</pre></div><div class=c><b>Prompt</b><pre>1. She had a fancy dress with a big bow in the back.
+2. One day she wanted to wear her dress to a party.
+3. â€œMommy, can I wear my fancy dress to the party?â€ Lily asked.
+4. She wanted to wear the dress, as it seemed so special to her.
+5. It was a little teddy bear.
+Question: How many times does the word "<mark>have</mark>" appear?</pre><b>Correct output</b><pre class=o>&lt;think&gt; line 1 has 0, total 0. line 2 has 0, total 0. line 3 has 0, total 0. line 4 has 0, total 0. line 5 has 0, total 0. &lt;/think&gt; Answer: 0</pre></div><div class=c><b>Prompt</b><pre>1. Finally, they saw something shiny in the distance.
+2. It was Mr.
+3. <mark>Crab</mark>'s big pile of shells!
+Question: How many times does the word "<mark>crab</mark>" appear?</pre><b>Correct output</b><pre class=o>&lt;think&gt; line 1 has 0, total 0. line 2 has 0, total 0. line 3 has 1, total 1. &lt;/think&gt; Answer: 1</pre></div><div class=c><b>Prompt</b><pre>1. The <mark>truck</mark> was putting oil on the road.
+2. The oil was black and shiny.
+3. "Look, Jen, oil!" Tim said.
+4. "Let's go touch it!"  "No, Tim, oil is bad!" Jen said.
+5. "It is dirty and sticky.
+Question: How many times does the word "<mark>truck</mark>" appear?</pre><b>Correct output</b><pre class=o>&lt;think&gt; line 1 has 1, total 1. line 2 has 0, total 1. line 3 has 0, total 1. line 4 has 0, total 1. line 5 has 0, total 1. &lt;/think&gt; Answer: 1</pre></div><div class=c><b>Prompt</b><pre>1. The fox wanted to make the creek feel less lonely, so he came closer.
+2. The fox asked the creek if it wanted to play together.
+3. The creek was so happy!
+Question: How many times does the word "<mark>daddy</mark>" appear?</pre><b>Correct output</b><pre class=o>&lt;think&gt; line 1 has 0, total 0. line 2 has 0, total 0. line 3 has 0, total 0. &lt;/think&gt; Answer: 0</pre></div><div class=c><b>Prompt</b><pre>1. One spring day, Kate was out for a walk with her mom.
+2. She saw the pretty flowers that were blooming, and the sky that was so blue.
+3. She asked her mom if they could get ice <mark>cream</mark>.
+4. Kate and her mom began walking quickly, and soon they arrived home.
+5. Spring had made it possible for Kate to have this special surprise.
+Question: How many times does the word "<mark>cream</mark>" appear?</pre><b>Correct output</b><pre class=o>&lt;think&gt; line 1 has 0, total 0. line 2 has 0, total 0. line 3 has 1, total 1. line 4 has 0, total 1. line 5 has 0, total 1. &lt;/think&gt; Answer: 1</pre></div><div class=c><b>Prompt</b><pre>1. Tim and Sam are friends.
+2. They like to play with cars.
+3. They have many cars of different colors and sizes.
+4. They pretend to race them on the floor.
+5. One day, Tim has a new <mark>car</mark>.
+Question: How many times does the word "<mark>car</mark>" appear?</pre><b>Correct output</b><pre class=o>&lt;think&gt; line 1 has 0, total 0. line 2 has 0, total 0. line 3 has 0, total 0. line 4 has 0, total 0. line 5 has 1, total 1. &lt;/think&gt; Answer: 1</pre></div></div></details><details ><summary>test.jsonl: 4,776 questions. final exam: only used at the end</summary><p>The first 12 in the file:</p><div class=g><div class=c><b>Prompt</b><pre>1. She had a big smile and bright eyes.
+2. Every day she wanted to go outside and explore the world around her.
+3. One day when Lucy went outside she discovered a <mark>new</mark> place.
+4. It was a patch of green ground.
+5. The ground was clean and the sunshine made it sparkle.
+Question: How many times does the word "<mark>new</mark>" appear?</pre><b>Correct output</b><pre class=o>&lt;think&gt; line 1 has 0, total 0. line 2 has 0, total 0. line 3 has 1, total 1. line 4 has 0, total 1. line 5 has 0, total 1. &lt;/think&gt; Answer: 1</pre></div><div class=c><b>Prompt</b><pre>1. To her surprise, she really liked <mark>them</mark>!
+2. They were spicy and delicious.
+3. Now, here's your dessert.
+4. Enjoy!"   Katie beamed with delight.
+5. She couldn't wait to dig into the yummy, sweet dessert.
+Question: How many times does the word "<mark>them</mark>" appear?</pre><b>Correct output</b><pre class=o>&lt;think&gt; line 1 has 1, total 1. line 2 has 0, total 1. line 3 has 0, total 1. line 4 has 0, total 1. line 5 has 0, total 1. &lt;/think&gt; Answer: 1</pre></div><div class=c><b>Prompt</b><pre>1. Jane was scared, but she decided to try and talk to the cook.
+2. She said, "Hi Cook!
+3. What are you doing?"  The cook looked <mark>up</mark> and smiled.
+4. He said, "I am cooking <mark>up</mark> something special.
+Question: How many times does the word "<mark>up</mark>" appear?</pre><b>Correct output</b><pre class=o>&lt;think&gt; line 1 has 0, total 0. line 2 has 0, total 0. line 3 has 1, total 1. line 4 has 1, total 2. &lt;/think&gt; Answer: 2</pre></div><div class=c><b>Prompt</b><pre>1. He loved counting all of the <mark>animals</mark> on the farm.
+2. The piggy was so happy and excited.
+3. He jumped up and down and promised to be ready the next day.
+4. The next day Reverend Goose and the piggy went for a walk.
+5. The sun was shining and the meadow was so big.
+Question: How many times does the word "<mark>animals</mark>" appear?</pre><b>Correct output</b><pre class=o>&lt;think&gt; line 1 has 1, total 1. line 2 has 0, total 1. line 3 has 0, total 1. line 4 has 0, total 1. line 5 has 0, total 1. &lt;/think&gt; Answer: 1</pre></div><div class=c><b>Prompt</b><pre>1. Her <mark>mom</mark> smiled and recorded it.
+2. Nancy gave a smile too.
+3. It felt good to have her <mark>mom</mark> listen to her song.
+Question: How many times does the word "<mark>mom</mark>" appear?</pre><b>Correct output</b><pre class=o>&lt;think&gt; line 1 has 1, total 1. line 2 has 0, total 1. line 3 has 1, total 2. &lt;/think&gt; Answer: 2</pre></div><div class=c><b>Prompt</b><pre>1. Once upon a time, in a little <mark>house</mark>, there lived a hairy witch.
+2. She had a big hat and a long broom.
+3. She liked to fly in the sky at night.
+4. One day, the hairy witch saw a little boy crying.
+Question: How many times does the word "<mark>house</mark>" appear?</pre><b>Correct output</b><pre class=o>&lt;think&gt; line 1 has 1, total 1. line 2 has 0, total 1. line 3 has 0, total 1. line 4 has 0, total 1. &lt;/think&gt; Answer: 1</pre></div><div class=c><b>Prompt</b><pre>1. Once upon a time there was a brave girl named <mark>Jane</mark>.
+2. She was in her bedroom when she noticed something on her shelf.
+3. It was a small bag made of cloth.
+Question: How many times does the word "<mark>jane</mark>" appear?</pre><b>Correct output</b><pre class=o>&lt;think&gt; line 1 has 1, total 1. line 2 has 0, total 1. line 3 has 0, total 1. &lt;/think&gt; Answer: 1</pre></div><div class=c><b>Prompt</b><pre>1. The CD was very cheap, so they bought it.
+2. When they got home, they put the CD in the player and started to dance.
+3. But something was wrong with the CD.
+4. The music sounded strange and scary.
+5. Suddenly, Lily's mommy got very sick and had to call the <mark>doctor</mark>.
+Question: How many times does the word "<mark>doctor</mark>" appear?</pre><b>Correct output</b><pre class=o>&lt;think&gt; line 1 has 0, total 0. line 2 has 0, total 0. line 3 has 0, total 0. line 4 has 0, total 0. line 5 has 1, total 1. &lt;/think&gt; Answer: 1</pre></div><div class=c><b>Prompt</b><pre>1. One day, Sarah had to go to school.
+2. She was very excited but, deep down inside, she was a bit worried.
+3. She started to worry even more.
+4. Sarah asked her mum, "Mummy, why do people worry about life so much?
+5. It can be quite confusing, but that's ok.
+Question: How many times does the word "<mark>flew</mark>" appear?</pre><b>Correct output</b><pre class=o>&lt;think&gt; line 1 has 0, total 0. line 2 has 0, total 0. line 3 has 0, total 0. line 4 has 0, total 0. line 5 has 0, total 0. &lt;/think&gt; Answer: 0</pre></div><div class=c><b>Prompt</b><pre>1. Once upon a time, there was a boy named Timmy.
+2. Timmy liked to go to the gym <mark>with</mark> his mommy.
+3. The gym was a big room <mark>with</mark> lots of toys to play <mark>with</mark>.
+Question: How many times does the word "<mark>with</mark>" appear?</pre><b>Correct output</b><pre class=o>&lt;think&gt; line 1 has 0, total 0. line 2 has 1, total 1. line 3 has 2, total 3. &lt;/think&gt; Answer: 3</pre></div><div class=c><b>Prompt</b><pre>1. The helicopter decided to help the bird.
+2. It <mark>flew</mark> down and passed the bird.
+3. The bird was happy and <mark>flew</mark> with the helicopter.
+4. They <mark>flew</mark> over mountains, rivers, and trees.
+Question: How many times does the word "<mark>flew</mark>" appear?</pre><b>Correct output</b><pre class=o>&lt;think&gt; line 1 has 0, total 0. line 2 has 1, total 1. line 3 has 1, total 2. line 4 has 1, total 3. &lt;/think&gt; Answer: 3</pre></div><div class=c><b>Prompt</b><pre>1. The <mark>train</mark> stopped moving.
+2. They looked at the broken switch and felt sad.
+3. They hugged each other and said they were sorry.
+4. Then they went to find their mom and dad and told them what happened.
+5. Their mom and dad were not angry.
+Question: How many times does the word "<mark>train</mark>" appear?</pre><b>Correct output</b><pre class=o>&lt;think&gt; line 1 has 1, total 1. line 2 has 0, total 1. line 3 has 0, total 1. line 4 has 0, total 1. line 5 has 0, total 1. &lt;/think&gt; Answer: 1</pre></div></div></details><h2>2. Same kind, the word often twice in one line: used for GRPO</h2><p><code>output\reasoning_v6_short</code></p><details open><summary>train.jsonl: 45,280 questions. the model LEARNS from these</summary><p>The first 12 in the file:</p><div class=g><div class=c><b>Prompt</b><pre>1. Then they saw a <mark>fish</mark> who sold a scarf.
+2. It was red and soft and warm.
+3. "Hello, little <mark>fish</mark>!" the <mark>fish</mark> said.
+4. "Do you like this scarf?
+5. It is very good for cold days.
+Question: How many times does the word "<mark>fish</mark>" appear?</pre><b>Correct output</b><pre class=o>&lt;think&gt; line 1 has 1, total 1. line 2 has 0, total 1. line 3 has 2, total 3. line 4 has 0, total 3. line 5 has 0, total 3. &lt;/think&gt; Answer: 3</pre></div><div class=c><b>Prompt</b><pre>1. Inside were two tickets to her favorite fair!
+2. Clementine said with a huge grin, "Mom, I can't believe it!
+3. You're the best!"  Clementine's mom smiled and said, "Now go have some fun!".
+Question: How many times does the word "<mark>for</mark>" appear?</pre><b>Correct output</b><pre class=o>&lt;think&gt; line 1 has 0, total 0. line 2 has 0, total 0. line 3 has 0, total 0. &lt;/think&gt; Answer: 0</pre></div><div class=c><b>Prompt</b><pre>1. He took care of Andy and protected him.
+2. One day, Andy went outside and got lost.
+3. He started to yell for help.
+Question: How many times does the word "<mark>sam</mark>" appear?</pre><b>Correct output</b><pre class=o>&lt;think&gt; line 1 has 0, total 0. line 2 has 0, total 0. line 3 has 0, total 0. &lt;/think&gt; Answer: 0</pre></div><div class=c><b>Prompt</b><pre>1. Once upon a time there was a little kitten.
+2. It jumped around the room and ran out the door.
+3. It explored the world and found lots of new and difficult things.
+4. But <mark>its</mark> curiosity was rewarded, because the kitten had lots of fun.
+5. When the kitten came home, it told <mark>its</mark> mommy all about <mark>its</mark> adventures.
+Question: How many times does the word "<mark>its</mark>" appear?</pre><b>Correct output</b><pre class=o>&lt;think&gt; line 1 has 0, total 0. line 2 has 0, total 0. line 3 has 0, total 0. line 4 has 1, total 1. line 5 has 2, total 3. &lt;/think&gt; Answer: 3</pre></div><div class=c><b>Prompt</b><pre>1. Lucy looked around and found a stick.
+2. She used the stick to turn the fan.
+3. She laughed as the fan spun faster and faster.
+Question: How many times does the word "<mark>daisy</mark>" appear?</pre><b>Correct output</b><pre class=o>&lt;think&gt; line 1 has 0, total 0. line 2 has 0, total 0. line 3 has 0, total 0. &lt;/think&gt; Answer: 0</pre></div><div class=c><b>Prompt</b><pre>1. But the bull did not know how to drive.
+2. The truck went very fast.
+3. The bull <mark>was</mark> scared.
+4. The truck hit a tree.
+Question: How many times does the word "<mark>was</mark>" appear?</pre><b>Correct output</b><pre class=o>&lt;think&gt; line 1 has 0, total 0. line 2 has 0, total 0. line 3 has 1, total 1. line 4 has 0, total 1. &lt;/think&gt; Answer: 1</pre></div><div class=c><b>Prompt</b><pre>1. She says, "Anna!
+2. Come down now!
+3. You are not allowed to climb the <mark>tree</mark>.
+Question: How many times does the word "<mark>tree</mark>" appear?</pre><b>Correct output</b><pre class=o>&lt;think&gt; line 1 has 0, total 0. line 2 has 0, total 0. line 3 has 1, total 1. &lt;/think&gt; Answer: 1</pre></div><div class=c><b>Prompt</b><pre>1. <mark>There</mark> was a small boat, all alone in the harbor.
+2. The boat stayed <mark>there</mark>, still and quiet.
+3. It was so lonely.
+4. No one was around to keep it warm.
+Question: How many times does the word "<mark>there</mark>" appear?</pre><b>Correct output</b><pre class=o>&lt;think&gt; line 1 has 1, total 1. line 2 has 1, total 2. line 3 has 0, total 2. line 4 has 0, total 2. &lt;/think&gt; Answer: 2</pre></div><div class=c><b>Prompt</b><pre>1. "That's so cool!"  The woman smiled back.
+2. "Yes it is.
+3. Now, Tommy, do you have any <mark>more</mark> questions?"  Tommy shook his head.
+4. "No, thanks for explaining it to me."   The woman smiled and nodded.
+Question: How many times does the word "<mark>more</mark>" appear?</pre><b>Correct output</b><pre class=o>&lt;think&gt; line 1 has 0, total 0. line 2 has 0, total 0. line 3 has 1, total 1. line 4 has 0, total 1. &lt;/think&gt; Answer: 1</pre></div><div class=c><b>Prompt</b><pre>1. The bird flew down to eat the apple.
+2. Suddenly, a big cat appeared.
+3. The cat said, "This apple is mine!" The bird knew the cat was a threat.
+4. The bird was scared but wanted the apple very much.
+5. The bird said, "Please, can I have <mark>some</mark> apple?
+Question: How many times does the word "<mark>some</mark>" appear?</pre><b>Correct output</b><pre class=o>&lt;think&gt; line 1 has 0, total 0. line 2 has 0, total 0. line 3 has 0, total 0. line 4 has 0, total 0. line 5 has 1, total 1. &lt;/think&gt; Answer: 1</pre></div><div class=c><b>Prompt</b><pre>1. John had a great time playing with his cars.
+2. He loved to drive them around and make noises.
+3. His favorite car was red and shiny.
+4. But one day, John didn't feel so fine.
+Question: How many times does the word "<mark>help</mark>" appear?</pre><b>Correct output</b><pre class=o>&lt;think&gt; line 1 has 0, total 0. line 2 has 0, total 0. line 3 has 0, total 0. line 4 has 0, total 0. &lt;/think&gt; Answer: 0</pre></div><div class=c><b>Prompt</b><pre>1. He asked what it was doing in the jar.
+2. But the monster only growled in reply and refused to answer.
+3. Furious, the <mark>rabbit</mark> tried to get the monster back inside the jar.
+4. But he was too weak and the monster managed to escape.
+Question: How many times does the word "<mark>rabbit</mark>" appear?</pre><b>Correct output</b><pre class=o>&lt;think&gt; line 1 has 0, total 0. line 2 has 0, total 0. line 3 has 1, total 1. line 4 has 0, total 1. &lt;/think&gt; Answer: 1</pre></div></div></details><details ><summary>dev.jsonl: 2,264 questions. validation: only to check the score during training</summary><p>The first 12 in the file:</p><div class=g><div class=c><b>Prompt</b><pre>1. Once upon a time, there was a baby bear who lived deep in the woods.
+2. He was very small, but he was also very brave.
+3. He wanted to sit down and rest, so he jumped onto the bench.
+4. The bench was soft and easy, and before long the baby bear closed his eyes.
+Question: How many times does the word "<mark>can</mark>" appear?</pre><b>Correct output</b><pre class=o>&lt;think&gt; line 1 has 0, total 0. line 2 has 0, total 0. line 3 has 0, total 0. line 4 has 0, total 0. &lt;/think&gt; Answer: 0</pre></div><div class=c><b>Prompt</b><pre>1. The snake was very fast.
+2. All the animals <mark>were</mark> envious.
+3. One day the snake saw something that it really wanted.
+4. It was a shiny apple, sitting all alone on the ground.
+Question: How many times does the word "<mark>were</mark>" appear?</pre><b>Correct output</b><pre class=o>&lt;think&gt; line 1 has 0, total 0. line 2 has 1, total 1. line 3 has 0, total 1. line 4 has 0, total 1. &lt;/think&gt; Answer: 1</pre></div><div class=c><b>Prompt</b><pre>1. Once there was a happy baby.
+2. The baby giggled and smiled a lot.
+3. The moral of this story <mark>is</mark> that every little one <mark>is</mark> a blessing from above.
+4. Every baby <mark>is</mark> a special gift and should be cherished and loved.
+Question: How many times does the word "<mark>is</mark>" appear?</pre><b>Correct output</b><pre class=o>&lt;think&gt; line 1 has 0, total 0. line 2 has 0, total 0. line 3 has 2, total 2. line 4 has 1, total 3. &lt;/think&gt; Answer: 3</pre></div><div class=c><b>Prompt</b><pre>1. He watched as the lady sprinkled the perfume on her dress.
+2. Mike smiled too.
+3. He wished he had some money to buy the old lady's perfume.
+Question: How many times does the word "<mark>there</mark>" appear?</pre><b>Correct output</b><pre class=o>&lt;think&gt; line 1 has 0, total 0. line 2 has 0, total 0. line 3 has 0, total 0. &lt;/think&gt; Answer: 0</pre></div><div class=c><b>Prompt</b><pre>1. He wanted to part in a game with Tommy.
+2. He took some toys from his house, and got Tommy to come over.
+3. The neighbor showed Tommy how to <mark>play</mark> with the toys.
+4. Tommy was scared at first but after a while, he started to have fun.
+5. They part in the game for several hours, playing and laughing.
+Question: How many times does the word "<mark>play</mark>" appear?</pre><b>Correct output</b><pre class=o>&lt;think&gt; line 1 has 0, total 0. line 2 has 0, total 0. line 3 has 1, total 1. line 4 has 0, total 1. line 5 has 0, total 1. &lt;/think&gt; Answer: 1</pre></div><div class=c><b>Prompt</b><pre>1. It was a bunch of colorful shapes!
+2. The bull's eyes lit up.
+3. He knew that they <mark>were</mark> decorations.
+4. He ran around the field and soon he was surrounded by the decorations!
+5. He looked up and saw enormous ribbons, tiny stars and big balloons in the sky.
+Question: How many times does the word "<mark>were</mark>" appear?</pre><b>Correct output</b><pre class=o>&lt;think&gt; line 1 has 0, total 0. line 2 has 0, total 0. line 3 has 1, total 1. line 4 has 0, total 1. line 5 has 0, total 1. &lt;/think&gt; Answer: 1</pre></div><div class=c><b>Prompt</b><pre>1. She <mark>looked</mark> for her favorite crayon, but she couldn't find it.
+2. She <mark>looked</mark> and <mark>looked</mark>, but it was nowhere to be found.
+3. Lily started to feel impatient and sad.
+Question: How many times does the word "<mark>looked</mark>" appear?</pre><b>Correct output</b><pre class=o>&lt;think&gt; line 1 has 1, total 1. line 2 has 2, total 3. line 3 has 0, total 3. &lt;/think&gt; Answer: 3</pre></div><div class=c><b>Prompt</b><pre>1. She dances with her doll and her teddy bear in her bedroom.
+2. She dances with the sun and the wind in the garden.
+3. Dancing makes Lia happy.
+4. One day, Lia sees a big black bird in the garden.
+Question: How many times does the word "<mark>them</mark>" appear?</pre><b>Correct output</b><pre class=o>&lt;think&gt; line 1 has 0, total 0. line 2 has 0, total 0. line 3 has 0, total 0. line 4 has 0, total 0. &lt;/think&gt; Answer: 0</pre></div><div class=c><b>Prompt</b><pre>1. They want to try the spell.
+2. Repeat after me," the man says.
+3. "<mark>Ball</mark>, <mark>ball</mark>, come to me.
+4. Dog, dog, let it be."  Lily and Ben say the spell with the man.
+5. They say it loud and clear.
+Question: How many times does the word "<mark>ball</mark>" appear?</pre><b>Correct output</b><pre class=o>&lt;think&gt; line 1 has 0, total 0. line 2 has 0, total 0. line 3 has 2, total 2. line 4 has 0, total 2. line 5 has 0, total 2. &lt;/think&gt; Answer: 2</pre></div><div class=c><b>Prompt</b><pre>1. She said yes and soon the group was jogging together.
+2. The group would jog a regular route each morning.
+3. They would jog around the park, down the street and back up the hill.
+4. The girl enjoyed jogging with the group.
+Question: How many times does the word "<mark>more</mark>" appear?</pre><b>Correct output</b><pre class=o>&lt;think&gt; line 1 has 0, total 0. line 2 has 0, total 0. line 3 has 0, total 0. line 4 has 0, total 0. &lt;/think&gt; Answer: 0</pre></div><div class=c><b>Prompt</b><pre>1. The <mark>tree</mark> was so tall that it reached up to the sky.
+2. Now the <mark>tree</mark> looked like part of the landscape.
+3. The giant was very pleased.
+4. He had used his huge hand to replace the house with a beautiful <mark>tree</mark>.
+Question: How many times does the word "<mark>tree</mark>" appear?</pre><b>Correct output</b><pre class=o>&lt;think&gt; line 1 has 1, total 1. line 2 has 1, total 2. line 3 has 0, total 2. line 4 has 1, total 3. &lt;/think&gt; Answer: 3</pre></div><div class=c><b>Prompt</b><pre>1. Every day he spread butter on warm toast for his breakfast.
+2. He was <mark>very</mark> kind and gentle.
+3. One day, something bad happened to the man.
+4. He became <mark>very</mark> sick and started to feel <mark>very</mark> bitter.
+Question: How many times does the word "<mark>very</mark>" appear?</pre><b>Correct output</b><pre class=o>&lt;think&gt; line 1 has 0, total 0. line 2 has 1, total 1. line 3 has 0, total 1. line 4 has 2, total 3. &lt;/think&gt; Answer: 3</pre></div></div></details><details ><summary>test.jsonl: 4,528 questions. final exam: only used at the end</summary><p>The first 12 in the file:</p><div class=g><div class=c><b>Prompt</b><pre>1. I'm very hungry.
+2. Do <mark>you</mark> have any food to eat?"  Jill said, "Yes!
+3. Jill gave Jack some crackers and juice.
+4. They had lots of fun together.
+5. Jill said goodbye and told him to come back soon!
+Question: How many times does the word "<mark>you</mark>" appear?</pre><b>Correct output</b><pre class=o>&lt;think&gt; line 1 has 0, total 0. line 2 has 1, total 1. line 3 has 0, total 1. line 4 has 0, total 1. line 5 has 0, total 1. &lt;/think&gt; Answer: 1</pre></div><div class=c><b>Prompt</b><pre>1. They were playing outside in the garden.
+2. John suddenly thought of an impressive idea.
+3. He said to <mark>Sue</mark>: "Let's plan something special!" <mark>Sue</mark> was very excited and agreed.
+4. John suggested they make a weapon.
+5. John remembered they could climb the tree to get some branches.
+Question: How many times does the word "<mark>sue</mark>" appear?</pre><b>Correct output</b><pre class=o>&lt;think&gt; line 1 has 0, total 0. line 2 has 0, total 0. line 3 has 2, total 2. line 4 has 0, total 2. line 5 has 0, total 2. &lt;/think&gt; Answer: 2</pre></div><div class=c><b>Prompt</b><pre>1. She tore <mark>some</mark> pages and made them into hats and crowns.
+2. She rolled <mark>some</mark> pages and made them into swords and wands.
+3. She folded <mark>some</mark> pages and made them into boats and planes.
+Question: How many times does the word "<mark>some</mark>" appear?</pre><b>Correct output</b><pre class=o>&lt;think&gt; line 1 has 1, total 1. line 2 has 1, total 2. line 3 has 1, total 3. &lt;/think&gt; Answer: 3</pre></div><div class=c><b>Prompt</b><pre>1. Daddy closed the door and turned on the water.
+2. They both got into the bath and started to splash and giggle.
+3. After the bath, the mummy and daddy <mark>were</mark> all dry and clean!
+Question: How many times does the word "<mark>were</mark>" appear?</pre><b>Correct output</b><pre class=o>&lt;think&gt; line 1 has 0, total 0. line 2 has 0, total 0. line 3 has 1, total 1. &lt;/think&gt; Answer: 1</pre></div><div class=c><b>Prompt</b><pre>1. My jet split," said Tim.
+2. <mark>Sam</mark> looked at the broken jet and thought for a moment.
+3. "I will try my best to fix it," <mark>Sam</mark> replied.
+Question: How many times does the word "<mark>sam</mark>" appear?</pre><b>Correct output</b><pre class=o>&lt;think&gt; line 1 has 0, total 0. line 2 has 1, total 1. line 3 has 1, total 2. &lt;/think&gt; Answer: 2</pre></div><div class=c><b>Prompt</b><pre>1. Suddenly, she heard a clam in the sand.
+2. Lila knelt down and scooped up the sand.
+3. Out popped a big clam!
+4. <mark>Its</mark> shell was so pretty with <mark>its</mark> pinkish-purple shine.
+Question: How many times does the word "<mark>its</mark>" appear?</pre><b>Correct output</b><pre class=o>&lt;think&gt; line 1 has 0, total 0. line 2 has 0, total 0. line 3 has 0, total 0. line 4 has 2, total 2. &lt;/think&gt; Answer: 2</pre></div><div class=c><b>Prompt</b><pre>1. We have to release it so it <mark>can</mark> fly again," the veterinarian says.
+2. "<mark>Can</mark> we see it when you release it?" Ben asks.
+3. I will call you when the bird is better.
+4. You <mark>can</mark> come and say goodbye to it.
+5. You did a good thing today.
+Question: How many times does the word "<mark>can</mark>" appear?</pre><b>Correct output</b><pre class=o>&lt;think&gt; line 1 has 1, total 1. line 2 has 1, total 2. line 3 has 0, total 2. line 4 has 1, total 3. line 5 has 0, total 3. &lt;/think&gt; Answer: 3</pre></div><div class=c><b>Prompt</b><pre>1. So she started down the path.
+2. Every once in a while, she <mark>would</mark> stop to take a look around.
+3. She wanted to make sure she didnâ€™t get lost.
+Question: How many times does the word "<mark>would</mark>" appear?</pre><b>Correct output</b><pre class=o>&lt;think&gt; line 1 has 0, total 0. line 2 has 1, total 1. line 3 has 0, total 1. &lt;/think&gt; Answer: 1</pre></div><div class=c><b>Prompt</b><pre>1. Once upon a time there were two best friends, Jack and Jill.
+2. They were always together and had lots of fun playing.
+3. One day, Jack and Jill went to the park when a storm started.
+4. The sky filled with dark clouds and there were flashes of lightning.
+5. Jack and Jill were scared, but Jill wasn't so scared.
+Question: How many times does the word "<mark>wanted</mark>" appear?</pre><b>Correct output</b><pre class=o>&lt;think&gt; line 1 has 0, total 0. line 2 has 0, total 0. line 3 has 0, total 0. line 4 has 0, total 0. line 5 has 0, total 0. &lt;/think&gt; Answer: 0</pre></div><div class=c><b>Prompt</b><pre>1. Once upon a time, there was a bear that loved to sing.
+2. She was so <mark>happy</mark> when she sang and it made her smile.
+3. The bear sang loud and <mark>happy</mark> for her friend and the bird wrote everything down.
+4. When the bear finished singing, the bird said to the bear, "You sang so well!
+5. The bear was so <mark>happy</mark>!
+Question: How many times does the word "<mark>happy</mark>" appear?</pre><b>Correct output</b><pre class=o>&lt;think&gt; line 1 has 0, total 0. line 2 has 1, total 1. line 3 has 1, total 2. line 4 has 0, total 2. line 5 has 1, total 3. &lt;/think&gt; Answer: 3</pre></div><div class=c><b>Prompt</b><pre>1. Amy's mom called out to <mark>her</mark>, "Amy, it's ok.
+2. She approached the stranger and said, "Hello.
+3. I forgive you."  The stranger smiled.
+4. He put his hand up, and made the sign for peace.
+5. Amy smiled too.
+Question: How many times does the word "<mark>her</mark>" appear?</pre><b>Correct output</b><pre class=o>&lt;think&gt; line 1 has 1, total 1. line 2 has 0, total 1. line 3 has 0, total 1. line 4 has 0, total 1. line 5 has 0, total 1. &lt;/think&gt; Answer: 1</pre></div><div class=c><b>Prompt</b><pre>1. She waved to them and shouted "Hello!"  The other bulbs waved back and said "Hi!
+2. It's great to meet you!"   The small bulb was so happy!
+3. She and her new friends had a wonderful time <mark>together</mark>, growing bigger and bigger.
+Question: How many times does the word "<mark>together</mark>" appear?</pre><b>Correct output</b><pre class=o>&lt;think&gt; line 1 has 0, total 0. line 2 has 0, total 0. line 3 has 1, total 1. &lt;/think&gt; Answer: 1</pre></div></div></details>

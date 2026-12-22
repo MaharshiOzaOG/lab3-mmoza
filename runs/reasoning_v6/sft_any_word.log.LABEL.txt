@@ -1,0 +1,12 @@
+Run:      reasoning_sft_v7_any_word (SFT on questions about 5,167 different words)
+Verdict:  STOPPED - Maharshi stopped it at about step 3,500 of 6,000 after the audit found a shortcut in the data
+When:     2026-12-22 01:36 to 01:50
+What:     Plain SFT, 32 questions per step, lr 3e-4.
+Why:      The models before it counted only trained words (99.4%), not new ones (22.0%).
+Code:     scripts\train_reasoning_sft_v2.py, started by runs\reasoning_v6\sft_any_word.ps1
+Data:     output\reasoning_v7_any_word + output\reasoning_v6_short
+From:     checkpoints\reasoning_sft_v6_same_time\best_model.pt
+Result:   Step 3,000: 72.2% on 500 v7 dev questions, 95.6% on 500 v6 dev questions. New-word tests never ran.
+Because:  The asked word is swapped in and may repeat, but the other swapped-in words never repeat. Counting the odd
+          word that repeats scores 83% on the v7 test (audit), so a good score would not prove counting.
+Files:    runs\reasoning_v6\sft_any_word.log; checkpoints\reasoning_sft_v7_any_word\ (best_model.pt = step 3,000)

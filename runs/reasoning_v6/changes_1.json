@@ -1,0 +1,188 @@
+[
+ {
+  "name": "New SFT",
+  "checkpoint": "checkpoints\\reasoning_sft_fair\\step_6000.pt",
+  "data": "output\\reasoning_v6_short\\test.jsonl",
+  "n": 500,
+  "tests": {
+   "one_out": {
+    "n": 379,
+    "moved_right": 0.7071240105540897,
+    "both_right": 0.6754617414248021
+   },
+   "one_in": {
+    "n": 385,
+    "moved_right": 0.5142857142857142,
+    "both_right": 0.4779220779220779
+   },
+   "swapped": {
+    "n": 379,
+    "moved_right": 0.6965699208443272,
+    "both_right": 0.6649076517150396
+   },
+   "two": {
+    "n": 500,
+    "moved_right": 0.57,
+    "both_right": 0.552
+   },
+   "other_word": {
+    "n": 500,
+    "moved_right": 0.548,
+    "both_right": 0.532
+   },
+   "different_out": {
+    "n": 500,
+    "moved_right": 0.988,
+    "both_right": 0.788
+   },
+   "different_in": {
+    "n": 500,
+    "moved_right": 0.982,
+    "both_right": 0.788
+   },
+   "shuffled": {
+    "n": 500,
+    "moved_right": 0.854,
+    "both_right": 0.738
+   },
+   "moved": {
+    "n": 379,
+    "moved_right": 0.6728232189973615,
+    "both_right": 0.5197889182058048
+   }
+  },
+  "right": 0.796,
+  "passed_of_five": {
+   "0": 75,
+   "1": 2,
+   "2": 18,
+   "3": 40,
+   "4": 74,
+   "5": 55
+  }
+ },
+ {
+  "name": "New SFT + GRPO",
+  "checkpoint": "checkpoints\\reasoning_rl_v6_short1\\best_model.pt",
+  "data": "output\\reasoning_v6_short\\test.jsonl",
+  "n": 500,
+  "tests": {
+   "one_out": {
+    "n": 379,
+    "moved_right": 0.8575197889182058,
+    "both_right": 0.8548812664907651
+   },
+   "one_in": {
+    "n": 385,
+    "moved_right": 0.6545454545454545,
+    "both_right": 0.6441558441558441
+   },
+   "swapped": {
+    "n": 379,
+    "moved_right": 0.8680738786279684,
+    "both_right": 0.8575197889182058
+   },
+   "two": {
+    "n": 500,
+    "moved_right": 0.736,
+    "both_right": 0.73
+   },
+   "other_word": {
+    "n": 500,
+    "moved_right": 0.814,
+    "both_right": 0.814
+   },
+   "different_out": {
+    "n": 500,
+    "moved_right": 0.992,
+    "both_right": 0.916
+   },
+   "different_in": {
+    "n": 500,
+    "moved_right": 0.986,
+    "both_right": 0.908
+   },
+   "shuffled": {
+    "n": 500,
+    "moved_right": 0.964,
+    "both_right": 0.904
+   },
+   "moved": {
+    "n": 379,
+    "moved_right": 0.7361477572559367,
+    "both_right": 0.6754617414248021
+   }
+  },
+  "right": 0.918,
+  "passed_of_five": {
+   "0": 23,
+   "1": 0,
+   "2": 8,
+   "3": 35,
+   "4": 84,
+   "5": 114
+  }
+ },
+ {
+  "name": "SFT + same time SFT",
+  "checkpoint": "checkpoints\\reasoning_sft_v6_same_time\\best_model.pt",
+  "data": "output\\reasoning_v6_short\\test.jsonl",
+  "n": 500,
+  "tests": {
+   "one_out": {
+    "n": 379,
+    "moved_right": 0.9815303430079155,
+    "both_right": 0.9762532981530343
+   },
+   "one_in": {
+    "n": 385,
+    "moved_right": 0.7532467532467533,
+    "both_right": 0.7506493506493507
+   },
+   "swapped": {
+    "n": 379,
+    "moved_right": 0.9815303430079155,
+    "both_right": 0.978891820580475
+   },
+   "two": {
+    "n": 500,
+    "moved_right": 0.854,
+    "both_right": 0.852
+   },
+   "other_word": {
+    "n": 500,
+    "moved_right": 0.976,
+    "both_right": 0.976
+   },
+   "different_out": {
+    "n": 500,
+    "moved_right": 0.992,
+    "both_right": 0.986
+   },
+   "different_in": {
+    "n": 500,
+    "moved_right": 0.996,
+    "both_right": 0.99
+   },
+   "shuffled": {
+    "n": 500,
+    "moved_right": 0.99,
+    "both_right": 0.99
+   },
+   "moved": {
+    "n": 379,
+    "moved_right": 0.7810026385224275,
+    "both_right": 0.7757255936675461
+   }
+  },
+  "right": 0.994,
+  "passed_of_five": {
+   "0": 3,
+   "1": 0,
+   "2": 2,
+   "3": 22,
+   "4": 75,
+   "5": 162
+  }
+ }
+]

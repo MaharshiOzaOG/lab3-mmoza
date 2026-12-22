@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Can you build Ask my files on your laptop?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;
+--bg:light-dark(#e7e4df,#171513);--panel:light-dark(#fff,#211f1c);--ink:light-dark(#161514,#ece8e2);
+--mute:light-dark(#625d56,#a39d94);--line:light-dark(#d3cec6,#34312c);--acc:light-dark(#c8371e,#e8603f);
+--soft:light-dark(#f3f1ed,#2a2724);--accsoft:light-dark(#f7ddd6,#4a2a22);--fill:light-dark(#4d4842,#bdb6ac)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,"Segoe UI",sans-serif;overflow-x:clip}
+main{max-width:1120px;margin:0 auto;padding:32px 20px 64px}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.05;margin:0 0 10px;font-weight:700;text-wrap:balance}
+h2{font-size:clamp(24px,3.2vw,33px);line-height:1.12;margin:0 0 6px;text-wrap:balance}
+h3{font-size:18px;margin:24px 0 8px}
+p{margin:6px 0;max-width:74ch}
+a{color:var(--acc)}
+code,pre{font-family:ui-monospace,Consolas,monospace;font-size:14px}
+code{overflow-wrap:anywhere}
+.lead{font-size:18px;max-width:66ch;color:var(--mute)}
+.small{font-size:14px;color:var(--mute)}
+section{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:24px 24px 20px;margin:26px 0 0}
+.sub{color:var(--mute);font-size:17px;margin:0 0 16px}
+.est{display:inline-block;font-size:12.5px;border:1px dashed var(--mute);border-radius:5px;padding:0 5px;color:var(--mute);white-space:nowrap;font-weight:400}
+.answer{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:24px 0 0;background:var(--panel);border:2px solid var(--ink);border-radius:14px;overflow:hidden}
+.answer div{padding:16px 18px;border-right:1px solid var(--line)}
+.answer div:last-child{border-right:0}
+.answer span{display:block;font-size:14px;color:var(--mute)}
+.answer b{display:block;font-size:23px;line-height:1.15;margin:2px 0 4px}
+.answer em{font-style:normal;font-size:15px}
+.scroll{overflow-x:auto}
+/* terminal */
+.term{background:light-dark(#1d1b19,#100f0d);color:#ece8e2;border-radius:12px;padding:18px 20px;font:14.5px/1.6 ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+.term .q{color:#fff;font-weight:700}
+.term .q::before{content:"> ";color:#e8603f}
+.term .th{color:#b0a99f}
+.term .src{color:#f0a58f}
+.term div + .q{margin-top:16px}
+/* tables */
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{font-weight:500;color:var(--mute);text-align:left;font-size:14px;padding:6px 12px 8px 0;border-bottom:2px solid var(--ink);vertical-align:bottom}
+td{padding:11px 12px 11px 0;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td b{font-size:16px}
+.pick td{background:var(--accsoft)}
+.pick td:first-child{box-shadow:inset 4px 0 0 var(--acc);padding-left:14px}
+.d{display:inline-flex;gap:3px;padding-top:6px}
+.d i{width:13px;height:13px;border-radius:3px;border:1.5px solid var(--fill)}
+.d i.f{background:var(--fill)}
+/* memory chart */
+.mem{display:grid;grid-template-columns:130px 142px minmax(0,1fr);column-gap:16px;min-width:640px;font-size:15px}
+.mem > div{padding:9px 0;border-bottom:1px solid var(--line);display:flex;align-items:center}
+.mem .hd{color:var(--mute);font-size:14px;border-bottom:2px solid var(--ink);align-items:flex-end}
+.mem .plot{position:relative;padding:0;min-height:44px}
+.mem .plot::before{content:"";position:absolute;left:32%;top:0;bottom:0;border-left:2px dashed var(--acc)}
+.mem .hd.plot{min-height:46px}
+.mem .hd.plot span{position:absolute;left:32%;transform:translateX(8px);bottom:6px;color:var(--ink);font-weight:700}
+.mem .plot i{display:block;height:18px;background:var(--fill);border-radius:0 4px 4px 0;flex:none}
+.mem .plot i.over{background:var(--acc)}
+.mem .plot em{font-style:normal;padding:0 6px;margin-left:4px;background:var(--panel);position:relative;font-size:14.5px;white-space:nowrap}
+.mem .p{font-weight:700}
+/* flow */
+.flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:22px;margin:6px 0 4px}
+.flow .s{background:var(--soft);border-radius:10px;padding:12px;font-size:14.5px;position:relative}
+.flow .s b{display:block;font-size:17px;margin-bottom:3px}
+.flow .s:not(:last-child)::after{content:"→";position:absolute;right:-11px;top:50%;transform:translate(50%,-50%);color:var(--mute);font-size:18px}
+.flow .now{display:block;margin-top:8px;padding-top:8px;border-top:1px solid var(--line);color:var(--mute);font-size:14px}
+.box{border-left:5px solid var(--acc);background:var(--soft);border-radius:8px;padding:12px 16px;margin:16px 0 0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+pre.cmd{background:var(--soft);border-radius:8px;padding:12px 14px;margin:8px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+/* mix */
+.mix{display:flex;gap:2px;height:34px;margin:8px 0 14px}
+.mix i{display:flex;align-items:center;justify-content:center;font-style:normal;font-size:14px;background:var(--fill);color:var(--panel);font-weight:700}
+.mix i:first-child{border-radius:6px 0 0 6px}.mix i:last-child{border-radius:0 6px 6px 0;background:var(--acc);color:#fff}
+/* time */
+.time{display:grid;grid-template-columns:170px minmax(0,1fr);gap:0 16px;font-size:15px}
+.time > div{padding:12px 0;border-bottom:1px solid var(--line)}
+.time > div:nth-last-child(-n+2){border-bottom:0}
+.rng{position:relative;height:20px;background:var(--soft);border-radius:4px;margin-top:3px}
+.rng i{position:absolute;top:0;bottom:0;background:var(--fill);border-radius:4px}
+.time p{margin:5px 0 0;font-size:14.5px;color:var(--mute)}
+/* before-after */
+.ba{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,2fr);gap:0 20px;font-size:15px}
+.ba > div{padding:12px 0;border-bottom:1px solid var(--line)}
+.ba > div:nth-last-child(-n+2){border-bottom:0}
+.ba .b{display:grid;grid-template-columns:48px minmax(0,1fr) 50px;gap:8px;align-items:center;font-size:14px;margin:3px 0}
+.ba .t{height:14px;background:var(--soft);border-radius:4px}
+.ba .t i{display:block;height:14px;background:var(--fill);border-radius:0 4px 4px 0}
+.ba .t i.a{background:var(--acc)}
+.blank td:not(:first-child){color:var(--mute)}
+.cell{display:inline-block;width:64px;border:1.5px dashed var(--mute);border-radius:6px;height:26px}
+ul.lim{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:0 32px}
+ul.lim li{padding:12px 0;border-bottom:1px solid var(--line);font-size:15px}
+ul.lim li b{display:block;font-size:16.5px}
+details{margin-top:14px}
+summary{cursor:pointer;color:var(--mute);font-size:15px}
+summary:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px;border-radius:4px}
+details[open] summary{margin-bottom:8px}
+.src-list{font-size:14.5px;margin:0;padding-left:20px}
+.src-list li{margin:4px 0}
+footer{margin-top:28px;color:var(--mute);font-size:15px}
+@media(max-width:860px){.answer{grid-template-columns:1fr 1fr}.answer div:nth-child(2){border-right:0}.answer div:nth-child(-n+2){border-bottom:1px solid var(--line)}
+.flow{grid-template-columns:minmax(0,1fr)}.flow .s:not(:last-child)::after{content:"↓";right:50%;top:auto;bottom:-23px;transform:translateX(50%)}
+.two,ul.lim{grid-template-columns:minmax(0,1fr);gap:0}}
+@media(max-width:560px){section{padding:18px 16px}.answer{grid-template-columns:minmax(0,1fr)}.answer div{border-right:0;border-bottom:1px solid var(--line)}.answer div:last-child{border-bottom:0}
+.time,.ba{grid-template-columns:minmax(0,1fr)}.time > div:nth-child(odd),.ba > div:nth-child(odd){border-bottom:0;padding-bottom:0}.time > div:nth-last-child(2),.ba > div:nth-last-child(2){padding-bottom:0}}
+.dif{color:var(--acc);font-weight:700}
+.cmp .small,.mk .small{line-height:1.4}
+.mk td:nth-child(2){font-weight:700}.mk th,.mk td{padding-left:10px}.mk th:first-child,.mk td:first-child{padding-left:0}
+.eq{background:var(--accsoft)}
+.wbar{display:grid;grid-template-columns:110px minmax(0,1fr);gap:12px;align-items:center;font-size:15px;margin:6px 0}
+.wbar > div{display:flex;gap:2px}
+.wbar > div > i{height:30px;font-style:normal;font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center;background:var(--soft);box-shadow:inset 0 0 0 1.5px var(--fill);color:var(--ink)}
+.wbar i.m{background:var(--acc);box-shadow:none;color:#fff}.wbar i.k{background:var(--fill);box-shadow:none;color:var(--panel)}
+.wbar.key > div{flex-wrap:wrap;gap:4px 18px}.wbar em{font-style:normal;font-size:14px;color:var(--mute);display:inline-flex;align-items:center;gap:6px}
+.wbar em i{width:14px;height:14px;border-radius:3px;background:var(--soft);box-shadow:inset 0 0 0 1.5px var(--fill)}
+@media(max-width:560px){.wbar{grid-template-columns:minmax(0,1fr);gap:4px}}
+.tm{display:grid;grid-template-columns:190px 44px minmax(0,1fr);column-gap:12px;min-width:640px;font-size:15px;padding-right:22px}
+.tm > div{padding:6px 0;display:flex;align-items:center}
+.tm .hd{color:var(--mute);font-size:14px;border-bottom:2px solid var(--ink)}
+.tm .ax{position:relative;height:36px}.tm .ax span{position:absolute;white-space:nowrap;transform:translateX(-50%)}.tm .ax span:first-child{transform:none}
+.tm .st{display:block;font-size:14px;color:var(--mute);line-height:1.35;grid-row:span 1}.tm .st b{display:block;color:var(--ink);font-size:16px}
+.tm .pl{position:relative;background:repeating-linear-gradient(90deg,var(--line) 0 1px,transparent 1px 25%)}
+.tm .pl i{height:20px;border-radius:4px;background:var(--soft);box-shadow:inset 0 0 0 2px var(--fill);flex:none}.tm .pl i.b{background:var(--fill);box-shadow:none}
+.tm .pl em{font-style:normal;margin-left:8px;background:var(--panel);padding:0 4px;white-space:nowrap}
+.tm .pl em.in{position:absolute;left:45%;margin-left:10px;background:none;color:var(--panel);font-weight:700}
+</style>
+</head>
+<body>
+<main>
+
+<h1>Can you build “Ask my files” on your laptop?</h1>
+<p class="lead"><b style="color:var(--ink)">Yes with a 1B model. Very likely with a 2B, after one short trial.</b> The tool: put your PDFs, notes and code in a folder. Ask a question, or ask for an email written from them. You get the answer with the page it came from, or an honest “not in your files”. It runs offline on your laptop.</p>
+
+<div class="answer">
+  <div><span>Model to train</span><b>MiniCPM5</b><em>The 1B first, then the 2B. Both free, both should fit your 4 GB</em></div>
+  <div><span>Running time on your GPU</span><b>8 to 36 hours</b><em>1B: 8 to 16. 2B: 18 to 36. Tests included <span class="est" style="display:inline-block">my estimate</span></em></div>
+  <div><span>Qwen 3.8 at 2B?</span><b>Doesn’t exist</b><em>The smallest open Qwen 3.8 is 27B</em></div>
+  <div><span>What it won’t be</span><b>A ChatGPT</b><em>It is good at your files, not at everything</em></div>
+</div>
+<p class="small">Checked on the web on 22 December 2026. <span class="est">my estimate</span> marks numbers I worked out myself, not measured on your laptop.</p>
+
+<section id="feasible">
+<h2>What it needs, and what your laptop has</h2>
+<p class="sub">Nothing is started or decided. This is only a check of whether it can work.</p>
+<div class="scroll">
+<table style="min-width:680px">
+<tr><th style="width:20%">Needs</th><th style="width:33%">How much</th><th style="width:27%">Your laptop</th><th>OK?</th></tr>
+<tr><td><b>GPU memory</b></td><td>1B: about 2 GB. 2B: about 3 GB <span class="est">my estimate</span></td><td>4 GB</td><td><b>1B yes.</b> 2B yes for SFT, <span class="dif">unsure for GRPO</span></td></tr>
+<tr><td><b>Disk</b></td><td>about 30 GB for models, data and saved copies <span class="est">my estimate</span></td><td>230 GB free on M:</td><td><b>Yes</b></td></tr>
+<tr><td><b>Time</b></td><td>1B: 8 to 16 h. 2B: 18 to 36 h <span class="est">my estimate</span></td><td>You said days are fine</td><td><b>Yes</b></td></tr>
+<tr><td><b>Software</b></td><td>PyTorch with GPU support, plus free training tools</td><td>PyTorch is installed. The tools are not yet</td><td><b>Yes</b></td></tr>
+<tr><td><b>Normal memory</b></td><td>about 8 GB free, to join the 2B at the end <span class="est">my estimate</span></td><td>I couldn’t see this from here</td><td class="dif">Check it</td></tr>
+</table>
+</div>
+<div class="box"><b>One 10-minute trial of the 2B settles it.</b> It works if GPU memory stays under about 3.7 GB and the speed is above 100 tokens per second. At 100, SFT takes about 28 hours. If the 2B fails, the 1B is still a real, useful version.</div>
+<p class="small">Someone has already trained a 3B model on a 4 GB laptop card, at 143 tokens per second and 2.15 GB, by loading one layer at a time. So there is a backup route if the normal way doesn’t fit.</p>
+</section>
+
+<section id="time">
+<h2>How long training takes, 1B and 2B</h2>
+<p class="sub">Both are trained while squeezed to 4 bits. Do the 1B first to get everything working, then repeat with the 2B.</p>
+<div class="scroll">
+<div class="tm">
+  <div class="hd">Step</div><div class="hd">Model</div><div class="hd ax"><span style="left:0">0 h</span><span style="left:25%">5 h</span><span style="left:50%">10 h</span><span style="left:75%">15 h</span><span style="left:100%">20 h</span></div>
+  <div class="st"><b>SFT</b>10,000 examples</div><div>1B</div><div class="pl"><i style="margin-left:20%;width:20%"></i><em>4 to 8 h</em></div>
+  <div></div><div>2B</div><div class="pl"><i class="b" style="margin-left:45%;width:50%"></i><em class="in">9 to 19 h</em></div>
+  <div class="st"><b>GRPO</b>500 to 1,000 steps</div><div>1B</div><div class="pl"><i style="margin-left:15%;width:15%"></i><em>3 to 6 h</em></div>
+  <div></div><div>2B</div><div class="pl"><i class="b" style="margin-left:30%;width:30%"></i><em>6 to 12 h</em></div>
+  <div class="st"><b>Tests</b>300 questions, 4 times</div><div>1B</div><div class="pl"><i style="margin-left:5%;width:5%"></i><em>1 to 2 h</em></div>
+  <div></div><div>2B</div><div class="pl"><i class="b" style="margin-left:15%;width:10%"></i><em>3 to 5 h</em></div>
+</div>
+</div>
+<div class="scroll">
+<table style="min-width:560px;margin-top:18px">
+<tr><th></th><th>MiniCPM5-1B</th><th>MiniCPM5-2B</th></tr>
+<tr><td>Total GPU time</td><td><b>8 to 16 hours</b>, one or two nights</td><td><b>18 to 36 hours</b>, three or four nights</td></tr>
+<tr><td>Memory while training</td><td>about 2 GB, comfortable</td><td>about 3 GB. GRPO will be tight</td></tr>
+<tr><td>Finished 4-bit file</td><td>0.7 GB</td><td>1.6 GB</td></tr>
+<tr><td>How good</td><td>In May’s independent test it beat Qwen3.5-2B, 17.9 to 16.3</td><td>Better at reasoning</td></tr>
+</table>
+</div>
+<p class="small">Times and training memory are <span class="est">my estimate</span>. They come from published speeds on similar laptop cards: 150 to 300 tokens per second for the 2B, and about 2.5 times faster for the 1B. The 10-minute trial gives the real number.</p>
+
+<h3>The whole path, all on your laptop</h3>
+<div class="flow">
+  <div class="s"><b>1. Download</b>The free 1B or 2B model.<span class="now">minutes</span></div>
+  <div class="s"><b>2. Train at 4 bits</b>SFT on all the data, then GRPO.<span class="now">the hours above</span></div>
+  <div class="s"><b>3. Join</b>Put what it learned back into the model.<span class="now">minutes, uses normal memory</span></div>
+  <div class="s"><b>4. Shrink</b>Save it at 4 bits.<span class="now">minutes</span></div>
+  <div class="s"><b>5. Use</b>Run it offline with your files.<span class="now">seconds per answer</span></div>
+</div>
+<div class="box"><b>Watch for the trap you already hit.</b> When 4 GB is full, Windows doesn’t stop. It quietly uses normal memory and gets several times slower, like your batch of 24 did. In the trial, check that “Shared GPU memory” in Task Manager stays near zero.</div>
+<details><summary>Settings to start with, and how the GRPO score works</summary>
+<p><b>SFT:</b> weights at 4 bits, small add-on weights trained on top (QLoRA, rank 16), 1 example at a time, examples up to about 1,000 tokens.</p>
+<p><b>GRPO score per try:</b> +1 right answer, +0.5 right source, +1 correct “not in your files”, −1 for making something up. Writing is learned in SFT only, because a script can’t score an email reliably.</p>
+<p><b>GRPO is the risky part on 4 GB.</b> Unsloth’s guide says about 5 GB for a 1.5B model. Keep the texts short and handle the 4 tries one by one. If the 2B still doesn’t fit, do GRPO on the 1B only. The same guide says to expect no rise in score before about 300 steps. Your backup run stopped at 200.</p>
+</details>
+</section>
+
+<section>
+<h2>What using it looks like, with no UI</h2>
+<p class="sub">Uploading a file just means copying it into a folder. The questions go in the terminal.</p>
+<div class="term">
+  <div class="q">python ask.py "What learning rate did the RAG training use?"</div>
+  <div>1e-4 <span class="src">[BACKUP_STATUS.txt]</span></div>
+  <div class="q">python ask.py "Out of 720 questions, how many more did RAG get right?"</div>
+  <div class="th">think: RAG 100% of 720 = 720. No RAG 5.6% of 720 = about 40. 720 − 40 = 680.</div>
+  <div>About 680 more. <span class="src">[RESULTS.html, part 5]</span></div>
+  <div class="q">python ask.py "When is my VLSI exam?"</div>
+  <div>Not in your files.</div>
+  <div class="q">python ask.py "Write a short email to my teammate with the RAG result"</div>
+  <div>Hi, quick update: with RAG the model got 100% of the 720 test questions right, against 5.6% without it. <span class="src">[RESULTS.html, part 5]</span></div>
+</div>
+<p class="small">I wrote this example to show the goal. It is not a real run, and <code>ask.py</code> doesn’t exist yet. The facts are from your backup project.</p>
+<p>Those are the four skills to train: <b>find it</b>, <b>work it out</b>, <b>admit it’s missing</b>, <b>write it up</b>. A UI can be added later on top of the same script.</p>
+<p><b>Everyday uses:</b> questions on course notes and manuals, an email or report from your own results, or a job post checked against your resume with a draft cover letter.</p>
+</section>
+
+<section>
+<h2>Why this one and not another tool</h2>
+<p class="sub">It is the only idea here that needs both RAG and reasoning, and that you’d open every day.</p>
+<div class="scroll">
+<table style="min-width:720px">
+<tr><th>Tool</th><th>Daily use</th><th>Uses RAG</th><th>Uses reasoning</th><th>Easy to prove</th><th style="width:36%">In short</th></tr>
+<tr class="pick"><td><b>Ask my files</b></td><td><span class="d" role="img" aria-label="3 out of 3"><i class="f"></i><i class="f"></i><i class="f"></i></span></td><td><span class="d" role="img" aria-label="3 out of 3"><i class="f"></i><i class="f"></i><i class="f"></i></span></td><td><span class="d" role="img" aria-label="3 out of 3"><i class="f"></i><i class="f"></i><i class="f"></i></span></td><td><span class="d" role="img" aria-label="3 out of 3"><i class="f"></i><i class="f"></i><i class="f"></i></span></td><td>Course notes, manuals, papers, code, and emails written from them. Private and offline.</td></tr>
+<tr><td><b>Ask my tables</b></td><td><span class="d" role="img" aria-label="2 out of 3"><i class="f"></i><i class="f"></i><i></i></span></td><td><span class="d" role="img" aria-label="1 out of 3"><i class="f"></i><i></i><i></i></span></td><td><span class="d" role="img" aria-label="3 out of 3"><i class="f"></i><i class="f"></i><i class="f"></i></span></td><td><span class="d" role="img" aria-label="3 out of 3"><i class="f"></i><i class="f"></i><i class="f"></i></span></td><td>A question becomes a database query on your CSV or Excel. Best second skill to add. Models of 0.5B to 1.5B got 55–67% on a hard public test after SFT and RL.</td></tr>
+<tr><td><b>Messy text to clean rows</b></td><td><span class="d" role="img" aria-label="2 out of 3"><i class="f"></i><i class="f"></i><i></i></span></td><td><span class="d" role="img" aria-label="0 out of 3"><i></i><i></i><i></i></span></td><td><span class="d" role="img" aria-label="1 out of 3"><i class="f"></i><i></i><i></i></span></td><td><span class="d" role="img" aria-label="3 out of 3"><i class="f"></i><i class="f"></i><i class="f"></i></span></td><td>Receipts or emails into a spreadsheet. Easiest to get working, but it doesn’t show off RAG or reasoning.</td></tr>
+<tr><td><b>Error-log helper</b></td><td><span class="d" role="img" aria-label="2 out of 3"><i class="f"></i><i class="f"></i><i></i></span></td><td><span class="d" role="img" aria-label="2 out of 3"><i class="f"></i><i class="f"></i><i></i></span></td><td><span class="d" role="img" aria-label="3 out of 3"><i class="f"></i><i class="f"></i><i class="f"></i></span></td><td><span class="d" role="img" aria-label="1 out of 3"><i class="f"></i><i></i><i></i></span></td><td>Explains build and simulation errors. Useful, but good training data is hard to find.</td></tr>
+<tr><td><b>General chatbot</b></td><td><span class="d" role="img" aria-label="1 out of 3"><i class="f"></i><i></i><i></i></span></td><td><span class="d" role="img" aria-label="0 out of 3"><i></i><i></i><i></i></span></td><td><span class="d" role="img" aria-label="2 out of 3"><i class="f"></i><i class="f"></i><i></i></span></td><td><span class="d" role="img" aria-label="1 out of 3"><i class="f"></i><i></i><i></i></span></td><td>Skip. Free online ones are far better.</td></tr>
+</table>
+</div>
+<p class="small">The squares are my own rating, out of 3.</p>
+</section>
+
+<section>
+<h2>Which model can you train on 4 GB?</h2>
+<p class="sub">Running a model is easy. Training needs more memory, and that is what rules most of them out.</p>
+<div class="scroll">
+<div class="mem">
+  <div class="hd">Model</div><div class="hd">Runs on 4 GB?</div><div class="hd plot"><span>your GPU: 4 GB</span>Memory to train</div>
+  <div class="p">MiniCPM5-1B</div><div>Yes, about 1 GB</div><div class="plot"><i style="width:16%"></i><em><b>about 2 GB</b></em></div>
+  <div class="p">MiniCPM5-2B</div><div>Yes, about 2.5 GB</div><div class="plot"><i style="width:24%"></i><em><b>about 3 GB</b></em></div>
+  <div>Qwen3-1.7B</div><div>Yes, about 2.5 GB</div><div class="plot"><i style="width:20%"></i><em>about 2.5 GB</em></div>
+  <div>Qwen3.5-0.8B</div><div>Yes, about 2 GB</div><div class="plot"><i style="width:24%"></i><em>3 GB</em></div>
+  <div>Qwen3.5-2B</div><div>Yes, about 3.5 GB</div><div class="plot"><i class="over" style="width:40%"></i><em>5 GB, too big</em></div>
+  <div>Qwen3.5-4B</div><div>Just, 3.4 GB</div><div class="plot"><i class="over" style="width:80%"></i><em>10 GB, too big</em></div>
+</div>
+</div>
+<p class="small">The Qwen3.5 training numbers are from Unsloth, a popular training tool. The other three are <span class="est">my estimate</span> from Unsloth’s table (a 3B model needs 3.5 GB when its weights are squeezed to 4 bits).</p>
+
+<div class="two">
+<div>
+<h3>Why MiniCPM5</h3>
+<p>The 2B is in the top three of an independent December ranking of tiny models. Of the two above it, K2 Horizon 3.7B is too big to train here, and LFM3-1.7B isn’t made for multi-step reasoning.</p>
+<p>It is built from the same parts as your backup model, so what you are studying carries over: RoPE, RMSNorm, SwiGLU and grouped-query attention. <a href="#compare">See the check</a></p>
+<p>It knows few facts by itself (8% right on a facts test), but it usually stays silent instead of guessing. That suits a tool that reads your files.</p>
+</div>
+<div>
+<h3>If you want a Qwen</h3>
+<p><b>Qwen3-1.7B</b> is the one to train. It is older (April 2025) and weaker, but it fits easily.</p>
+<p><b>Qwen3.5-2B</b> runs fine, but Unsloth advises against training it at 4 bits because it loses too much, and unsqueezed it needs 5 GB.</p>
+<p><b>“Qwen3.8-2B”</b> downloads online are fan-made: Qwen3.5-2B trained on about 30,000 answers from the big Qwen 3.8.</p>
+</div>
+</div>
+
+<details><summary>Other options I looked at</summary>
+<p><b>LFM3-1.7B</b> is newer (October 2026), smaller and scores well, but its makers say it is not for complex multi-step reasoning, its design is different from what you’re studying, and it has its own licence.</p>
+<p><b>Bigger models later:</b> a new trick loads one layer at a time onto the GPU. On a 4 GB laptop card it trained a 3B model in 2.15 GB and an 8B model in 3.32 GB, at about 120–143 tokens per second. The tool for it is still in beta.</p>
+<p><b>Qwen 4:</b> the smallest open one is 35B. Smaller ones are promised with no date. If a 2B comes out, you can swap it in and reuse all the data and tests.</p>
+</details>
+</section>
+
+<section id="compare">
+<h2>How do I know it has the same parts as your model?</h2>
+<p class="sub">I read your backup code and saved weights, then MiniCPM5-2B’s config file, and compared them part by part.</p>
+<div class="scroll">
+<table style="min-width:820px" class="cmp">
+<tr><th style="width:17%">Part</th><th style="width:36%">Your backup model</th><th style="width:27%">MiniCPM5-2B</th><th>Same?</th></tr>
+<tr><td><b>Positions</b></td><td>RoPE, turns Q and K<br><span class="small"><code>positional.py</code> 133, 227. Base 10,000</span></td><td>RoPE, turns Q and K<br><span class="small">Base 5,000,000, for long inputs</span></td><td>Same method</td></tr>
+<tr><td><b>Attention</b></td><td>6 query heads share 2 key-value heads<br><span class="small"><code>attention.py</code> 250, 411</span></td><td>16 query heads share 2 key-value heads</td><td>Same method</td></tr>
+<tr><td><b>Feed-forward</b></td><td>SwiGLU: one half × SiLU of the other half<br><span class="small"><code>feedforward.py</code> 160</span></td><td>SwiGLU, with the two halves kept as two matrices</td><td>Same math</td></tr>
+<tr><td><b>Norm</b></td><td>RMSNorm<br><span class="small"><code>normalization.py</code> 160</span></td><td>RMSNorm</td><td>Same</td></tr>
+<tr><td><b>Order in a layer</b></td><td>norm, attention, add, norm, feed-forward, add<br><span class="small"><code>transformer.py</code> 296–314</span></td><td>The same order</td><td>Same</td></tr>
+<tr><td><b>Output head</b></td><td>Reuses the token table<br><span class="small"><code>language_model.py</code> 115</span></td><td>Its own separate matrix</td><td class="dif">Different</td></tr>
+<tr><td><b>Bias numbers</b></td><td>Yes, 20,736 of them (0.2% of the model)</td><td>None</td><td class="dif">Different</td></tr>
+</table>
+</div>
+<p class="small">MiniCPM5-2B’s config file says it is a plain Llama model (<code>LlamaForCausalLM</code>), so I compared your code with the public Llama code. Line numbers are in your backup’s <code>src\components</code> and <code>src\model</code> folders.</p>
+
+<div class="box"><b>The proof is in the count.</b> I put MiniCPM5-2B’s sizes into the Llama recipe and added up every weight. It gives 2,516,756,480, exactly the number on its page. A different feed-forward, extra biases or another kind of attention would have given another total. RoPE and the order in a layer have no weights to count, so those two come from the config and the Llama code.</div>
+
+<h3>Where the weights sit</h3>
+<div class="wbar"><span>Yours</span><div><i style="width:24.9%">25%</i><i class="m" style="width:18.8%">19%</i><i class="k" style="width:56.3%">56%</i></div></div>
+<div class="wbar"><span>MiniCPM5-2B</span><div><i style="width:21.2%">21%</i><i class="m" style="width:15.8%">16%</i><i class="k" style="width:63%">63%</i></div></div>
+<div class="wbar key"><span></span><div><em><i></i>token table and output head</em><em><i class="m"></i>attention</em><em><i class="k"></i>feed-forward</em></div></div>
+<details><summary>Both sums, step by step</summary>
+<div class="scroll"><table style="min-width:640px">
+<tr><th></th><th>Yours</th><th>MiniCPM5-2B</th></tr>
+<tr><td>Token table</td><td>8,192 × 384 = 3,145,728</td><td>130,560 × 2,048 × 2 = 534,773,760<br><span class="small">× 2 because the output head is separate</span></td></tr>
+<tr><td>Attention, one layer</td><td>394,240</td><td>9,437,184</td></tr>
+<tr><td>Feed-forward, one layer</td><td>1,182,080</td><td>37,748,736</td></tr>
+<tr><td>Two norms, one layer</td><td>768</td><td>4,096</td></tr>
+<tr><td>All layers</td><td>6 × 1,577,088 = 9,462,528</td><td>42 × 47,190,016 = 1,981,980,672</td></tr>
+<tr><td>Last norm</td><td>384</td><td>2,048</td></tr>
+<tr><td><b>Total</b></td><td><b>12,608,640</b></td><td><b>2,516,756,480</b></td></tr>
+</table></div></details>
+</section>
+
+<section id="size">
+<h2>How big is your model?</h2>
+<p class="sub">12,608,640 weights, counted from the saved file. That is 12.6 million.</p>
+<div class="scroll">
+<table style="min-width:520px;max-width:800px">
+<tr><th>Saved as</th><th>Yours</th><th>MiniCPM5-2B</th></tr>
+<tr><td>32 bits per weight</td><td><b>50 MB</b>, how yours is saved</td><td>10 GB</td></tr>
+<tr><td>16 bits</td><td>25 MB</td><td><b>5 GB</b>, how theirs is saved</td></tr>
+<tr><td>4 bits</td><td>about 6 MB</td><td><b>1.6 GB</b>, what you’d run</td></tr>
+</table>
+</div>
+<p class="small">Your <code>checkpoints\base_quick\best_model.pt</code> is 151 MB because it also stores the optimizer’s notes for continuing training. <code>submission\best_model.pt</code> has only the weights: 50 MB.</p>
+<div class="box"><b>It isn’t one model with everything inside.</b> It is one base model and separately trained copies of it: a story copy, a RAG copy and a counting copy. Each copy learned one skill. The searching part of RAG is normal code outside the model.</div>
+</section>
+
+<section id="market">
+<h2>Which known model is yours most like?</h2>
+<p class="sub">By design, SmolLM2-135M. By size and training, stories15M. Shaded boxes match yours exactly.</p>
+<div class="scroll">
+<table style="min-width:860px" class="mk">
+<tr><th></th><th>Yours</th><th>stories15M<br>Andrej Karpathy</th><th>SmolLM2-135M<br>Hugging Face</th><th>MiniCPM5-2B<br>OpenBMB</th></tr>
+<tr><td>Weights</td><td>12.6 million</td><td>15.2 million</td><td>134.5 million</td><td>2,517 million</td></tr>
+<tr><td>Layers</td><td>6</td><td class="eq">6</td><td>30</td><td>42</td></tr>
+<tr><td>d_model</td><td>384</td><td>288</td><td>576</td><td>2,048</td></tr>
+<tr><td>Query heads / key-value heads</td><td>6 / 2</td><td>6 / 6</td><td>9 / 3</td><td>16 / 2</td></tr>
+<tr><td>Query heads sharing one key-value head</td><td>3</td><td>1</td><td class="eq">3</td><td>8</td></tr>
+<tr><td>Size of one head</td><td>64</td><td>48</td><td class="eq">64</td><td>128</td></tr>
+<tr><td>Feed-forward width ÷ d_model</td><td>2.67</td><td class="eq">2.67</td><td class="eq">2.67</td><td>3</td></tr>
+<tr><td>Output head reuses the token table</td><td>Yes</td><td class="eq">Yes</td><td class="eq">Yes</td><td>No</td></tr>
+<tr><td>RoPE, RMSNorm, SwiGLU</td><td>Yes</td><td class="eq">Yes</td><td class="eq">Yes</td><td class="eq">Yes</td></tr>
+<tr><td>Longest input, tokens</td><td>512</td><td>256</td><td>8,192</td><td>131,072</td></tr>
+<tr><td>Trained on</td><td>TinyStories, 61 million tokens</td><td class="eq">TinyStories</td><td>2 trillion tokens</td><td>total not stated</td></tr>
+</table>
+</div>
+<div class="two">
+<div>
+<h3>The training steps</h3>
+<p><b>SFT with think tags, then GRPO</b> is a tiny version of how DeepSeek-R1 was trained.</p>
+<p><b>Training with the top 3 found pieces, right and wrong ones together,</b> is the idea behind RAFT, a known method for RAG.</p>
+</div>
+<div>
+<h3>What it can do</h3>
+<p>Nothing on the market is a match here. Yours writes short stories, answers from simple fact cards and does a counting task. It has no general knowledge.</p>
+<p>Size matters a lot: SmolLM2-135M is 11 times bigger and still gets only 1.4% on school maths problems. That is why the practical tool starts from a 2B model.</p>
+</div>
+</div>
+</section>
+
+<section>
+<h2>How your files reach the model</h2>
+<p class="sub">Same RAG idea as your backup. Each step needs an upgrade to handle real files.</p>
+<div class="flow">
+  <div class="s"><b>Read</b>Turn PDF, Word, text and code into plain text, and keep the page number.<span class="now">You have: plain text only</span></div>
+  <div class="s"><b>Cut</b>Pieces of about 150 words that never cross a heading.<span class="now">You have: 80-word pieces</span></div>
+  <div class="s"><b>Search</b>By exact words, and by meaning with a small second model on the CPU.<span class="now">You have: exact words (BM25)</span></div>
+  <div class="s"><b>Pick</b>Best 4 pieces, each labelled with its file and page.<span class="now">You have: best 3, no labels</span></div>
+  <div class="s"><b>Answer</b>Short thinking, the answer, then the source.<span class="now">You have: answer only</span></div>
+</div>
+<div class="box"><b>This fixes what broke in your backup.</b> On free-style text, Max’s short paragraph got glued into Ella’s piece, so the model read Ella’s facts. Cutting at headings and paragraphs, and training on real writing instead of fact cards, are the two fixes.</div>
+</section>
+
+<section id="data">
+<h2>What to train it on</h2>
+<p class="sub">About 10,000 examples from free, ready-made datasets, plus 500 of your own.</p>
+<div class="mix" role="img" aria-label="Suggested mix of 10,000 examples: 3,500 finding, 4,000 reasoning, 2,000 writing, 500 from your own files"><i style="width:35%">Find: 3,500</i><i style="width:40%">Reason: 4,000</i><i style="width:20%">Write: 2,000</i><i style="width:5%">500</i></div>
+<div class="scroll">
+<table style="min-width:760px">
+<tr><th style="width:12%">Skill</th><th style="width:9%">Use</th><th style="width:23%">Dataset</th><th style="width:16%">Full size</th><th>What it teaches</th></tr>
+<tr><td rowspan="2"><b>Find</b></td><td>2,000</td><td><a href="https://huggingface.co/datasets/glaiveai/RAG-v1">RAG-v1</a></td><td>51,354</td><td>Answer from given documents and mark which one it used</td></tr>
+<tr><td>1,500</td><td><a href="https://huggingface.co/datasets/rajpurkar/squad_v2/blob/main/README.md?code=true">SQuAD 2.0</a></td><td>151,054</td><td>Say “not in your files”: 53,775 of its questions have no answer</td></tr>
+<tr><td rowspan="3"><b>Reason</b></td><td>1,500</td><td><a href="https://huggingface.co/datasets/hotpotqa/hotpot_qa/blob/main/README.md">HotpotQA</a></td><td>112,779</td><td>Join facts from two places</td></tr>
+<tr><td>1,500</td><td><a href="https://huggingface.co/datasets/dgslibisey/MuSiQue/tree/main">MuSiQue</a></td><td>24,814</td><td>Reason in 2 to 4 steps</td></tr>
+<tr><td>1,000</td><td><a href="https://huggingface.co/datasets/ibm/finqa">FinQA</a></td><td>8,281</td><td>Do arithmetic on numbers in reports and tables</td></tr>
+<tr><td rowspan="2"><b>Write</b></td><td>1,000</td><td><a href="https://huggingface.co/datasets/HuggingFaceH4/no_robots/blob/main/README.md">No Robots</a></td><td>10,000</td><td>Good writing, all by people. Free for personal use, not for selling</td></tr>
+<tr><td>1,000</td><td><a href="https://huggingface.co/datasets/HuggingFaceTB/smoltalk/blame/main/README.md">SmolTalk</a>, rewrite and summarize parts</td><td>50,000 and 100,000</td><td>Change the tone of a text, and shorten emails and news</td></tr>
+<tr class="pick"><td><b>Yours</b></td><td>500</td><td><b>Your own files</b></td><td>you make it</td><td>Your notes, your questions, your style of email. A big model can draft them, you check them.</td></tr>
+</table>
+</div>
+<p><b>Your own 500 matter most.</b> They are what makes it useful to you and not a general demo.</p>
+<p class="small">The mix is my suggestion. Pick only examples under about 1,000 tokens so they fit in 4 GB. For the Find and Reason ones, mix in three wrong pieces of text, and in about 1 of 5 leave the right piece out, so it learns to admit it.</p>
+</section>
+
+<section>
+<h2>How you prove it works</h2>
+<p class="sub">Write 300 questions it never trains on, 100 of them from your own files. Test the same 300 at every stage and fill this in.</p>
+<div class="scroll">
+<table class="blank" style="min-width:560px">
+<tr><th>Stage</th><th>Right answer</th><th>Right source</th><th>Honest “not in files”</th></tr>
+<tr><td>As downloaded, no files</td><td><span class="cell"></span></td><td>can’t have one</td><td><span class="cell"></span></td></tr>
+<tr><td>As downloaded, with your files</td><td><span class="cell"></span></td><td><span class="cell"></span></td><td><span class="cell"></span></td></tr>
+<tr><td>After SFT</td><td><span class="cell"></span></td><td><span class="cell"></span></td><td><span class="cell"></span></td></tr>
+<tr><td>After GRPO</td><td><span class="cell"></span></td><td><span class="cell"></span></td><td><span class="cell"></span></td></tr>
+</table>
+</div>
+<p><b>For writing,</b> read 20 drafts yourself. Every fact in them must be in your files.</p>
+<p><b>Rule:</b> with 300 questions, a gap under about 8 points can be luck. Your backup’s 66.0% and 63.4% (on 500 questions) were that close too, so GRPO didn’t clearly hurt it either.</p>
+
+<h3>What this kind of training has done before</h3>
+<div class="ba">
+  <div><b>Your backup, RAG</b><br><span class="small">made-up people, 720 questions</span></div>
+  <div><div class="b"><span>before</span><div class="t"><i style="width:5.6%"></i></div><span>5.6%</span></div><div class="b"><span>after</span><div class="t"><i class="a" style="width:100%"></i></div><span>100%</span></div></div>
+  <div><b>Your backup, reasoning</b><br><span class="small">counting words, SFT, 500 questions. Final answers only: in today’s check, just 31% of 358 right answers also had the right steps.</span></div>
+  <div><div class="b"><span>before</span><div class="t"><i style="width:0"></i></div><span>0%</span></div><div class="b"><span>after</span><div class="t"><i class="a" style="width:66%"></i></div><span>66%</span></div></div>
+  <div><b>Llama 3.1 8B on HotpotQA</b><br><span class="small">RAG both times, score out of 100, SFT</span></div>
+  <div><div class="b"><span>before</span><div class="t"><i style="width:19.6%"></i></div><span>19.6</span></div><div class="b"><span>after</span><div class="t"><i class="a" style="width:44.7%"></i></div><span>44.7</span></div></div>
+  <div><b>Llama 3.2 3B, admitting “no answer”</b><br><span class="small">reinforcement learning (PPO, a cousin of GRPO)</span></div>
+  <div><div class="b"><span>before</span><div class="t"><i style="width:62.7%"></i></div><span>63%</span></div><div class="b"><span>after</span><div class="t"><i class="a" style="width:90.3%"></i></div><span>90%</span></div></div>
+</div>
+<p class="small">The two Llama results used much bigger GPUs. They show the method works, not what you will score.</p>
+</section>
+
+<section>
+<h2>Honest limits</h2>
+<ul class="lim">
+<li><b>Open questions</b>ChatGPT or Claude will be better. Yours wins on private, offline, free and tied to your files.</li>
+<li><b>Long reasoning</b>2 to 4 steps is realistic. Ten-step problems will break.</li>
+<li><b>Whole-book summaries</b>It reads the best 4 pieces, not all 300 pages.</li>
+<li><b>Scans, photos, diagrams</b>It only sees text. Scanned pages need a text-reading step first.</li>
+<li><b>It can still make things up</b>In one local test it invented a database column. That’s why every answer shows its source.</li>
+<li><b>Languages</b>Mainly English and Chinese.</li>
+</ul>
+</section>
+
+<section>
+<h2>If you decide to go ahead, do this first</h2>
+<p class="sub">Half a day. It tells you how much training is really needed.</p>
+<p>Run the 1B as downloaded and paste in text from your own files, with 30 questions. The ones it gets wrong show you what to train.</p>
+<pre class="cmd">ollama run hf.co/openbmb/MiniCPM5-1B-GGUF:Q4_K_M</pre>
+<p class="small">A 0.7 GB download. The command is from the model’s own page and needs a recent version of Ollama.</p>
+<p>It doesn’t replace your 4-block plan. SFT, RAG and GRPO on the small model are the practice run for exactly this. <a href="../03_roadmap/plan_4_blocks.html">Open the 4-block plan</a></p>
+</section>
+
+<details><summary>Sources</summary>
+<ul class="src-list">
+<li>MiniCPM5-2B: <a href="https://huggingface.co/openbmb/MiniCPM5-2B">model page</a>, <a href="https://artificialanalysis.ai/articles/openbmb-releases-minicpm5-2b">independent scores</a>, <a href="https://www.mindstudio.ai/blog/minicpm5-2b-gguf-local-test">local test</a>, <a href="https://huggingface.co/openbmb/MiniCPM5-1B">1B sister model</a></li>
+<li>Qwen sizes: <a href="https://dev.to/roni_das_b1b76c5ee6583027/there-is-no-4b-qwen-38-the-smallest-open-model-is-27b-and-here-is-what-it-took-to-run-it-on-one-5151">no small Qwen 3.8</a>, <a href="https://aitoolsreview.co.uk/insights/qwen-4">Qwen 4 status</a>, <a href="https://tecadmin.net/models/qwen/">memory to run</a>, <a href="https://huggingface.co/empero-ai/Qwen3.8-2B-GGUF">the fan-made “Qwen3.8-2B”</a></li>
+<li>Memory to train: <a href="https://unsloth.ai/docs/zh/mo-xing/qwen3.5/fine-tune.md">Unsloth on Qwen3.5</a>, <a href="https://unsloth.ai/docs/get-started/fine-tuning-for-beginners/unsloth-requirements.md">Unsloth table by size</a>, <a href="https://unsloth.ai/docs/get-started/reinforcement-learning-rl-guide">Unsloth GRPO guide</a></li>
+<li>Speed: <a href="https://llmrun.dev/gpu/rtx-3050-laptop">RTX 3050 laptop estimates</a>, <a href="https://zenodo.org/records/21918325">training on a 4 GB laptop card, layer by layer</a>, <a href="https://arxiv.org/html/2509.12229v1">1.5B model on an RTX 4060 (360–628 tokens/s)</a></li>
+<li>Does the method work: <a href="https://arxiv.org/html/2403.10131v2">RAFT, training with right and wrong pieces</a>, <a href="https://arxiv.org/html/2409.17648v2">Llama 3.1 8B result</a>, <a href="https://staff.fnwi.uva.nl/m.derijke/wp-content/papercite-data/pdf/rajapakse-2026-reward.pdf">Llama 3.2 3B refusals</a>, <a href="https://arxiv.org/pdf/2507.22478">small models writing database queries</a></li>
+<li>Design check: <a href="https://huggingface.co/openbmb/MiniCPM5-2B/blob/main/config.json">MiniCPM5-2B config</a>, <a href="https://huggingface.co/zai-org/LongReward-llama3.1-8b-DPO/blob/main/modeling_llama.py">a public copy of the Llama code</a>, your <code>src\</code> folder, <code>configs\base_quick.yaml</code> and the saved weights</li>
+<li>Look-alikes: <a href="https://huggingface.co/HuggingFaceTB/SmolLM2-135M">SmolLM2-135M</a> and <a href="https://huggingface.co/duydl/SmolLM2-FT/blob/main/config.json">its config</a>, <a href="https://github.com/karpathy/llama2.c">stories15M</a> and <a href="https://huggingface.co/Xenova/llama2.c-stories15M/raw/main/config.json">its config</a>, <a href="https://huggingface.co/blog/NormalUhr/deepseek-r1-explained">how DeepSeek-R1 was trained</a></li>
+<li>MiniCPM5-1B: <a href="https://www.artificialanalysis.ai/articles/minicpm5-1b-the-leading-1b-open-weights-model">independent test, May 2026</a>, <a href="https://huggingface.co/openbmb/MiniCPM5-1B-GGUF">4-bit files</a></li>
+<li>Dataset papers: <a href="https://arxiv.org/html/1809.09600">HotpotQA</a>, <a href="https://ar5iv.labs.arxiv.org/html/2108.00573">MuSiQue</a>, <a href="https://arxiv.org/pdf/1806.03822">SQuAD 2.0</a>, <a href="https://ar5iv.labs.arxiv.org/html/2109.00122">FinQA</a></li>
+<li>Other models: <a href="https://huggingface.co/LiquidAI/LFM3-1.7B">LFM3-1.7B</a>, <a href="https://gpuwerk.com/blog/best-small-language-models/">December 2026 comparison</a></li>
+<li>Your numbers: <code>lab3-mmoza_backup_completed_optionals\RESULTS.html</code> and <code>BACKUP_STATUS.txt</code>, <code>runs\reasoning_v3\real_counting.log</code></li>
+</ul>
+</details>
+<footer><a href="../index.html">Back to the study folder</a></footer>
+</main>
+</body>
+</html>
