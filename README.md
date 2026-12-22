@@ -378,19 +378,21 @@ For the exact required, optional, and bonus deliverables, see
 ### Commit index
 | Commit | What |
 |---|---|
-| `c6dcbee` | 20 Dec 22:43: Study docs (docs_local), study comments in submission/, guide updates, local setup scripts (before the backup copy) |
-| `a7cb8bc` | 21 Dec 12:46: Backup project: bug fixes (init, config, sqrt scaling), optional features (RoPE, RMSNorm, SwiGLU, GQA, KV cache, MoE), tests fix |
-| `3fcc59d` | 21 Dec 14:33: RAG: BM25 retrieval, RAG SFT data and quick RAG run, base_quick training logs |
-| `9c2a6d5` | 21 Dec 19:11: Final tests, submission synced from src, RESULTS page, reasoning SFT/GRPO v1 |
-| `0da9062` | 21 Dec 23:24: Reasoning GRPO v2 and v3: step rewards, tuning runs |
-| `b8ed9ad` | 22 Dec 00:24: Reasoning v4: fair counting questions, guess checks, run labels for every run, RAG v2 data |
-| `1dc3da5` | 22 Dec 01:58: Reasoning v5-v7: GRPO v4, new-word tests, same-time SFT vs GRPO, any-word data (shortcut found) |
-| `1c2269d` | 22 Dec 02:37: Reasoning v8: count any word, 3-10 lines, independent audit |
-| `b29cb9c` | 22 Dec 02:54: Multiply v1: step-by-step multiplication data and audit |
-| `7edfaf1` | 22 Dec 03:12: MoE: DeepSeek-style MoE layer and routing analysis |
-| `f28c81c` | 22 Dec 10:07: MoE data v1/v2 and audit, chat page (tools/chat_ui) |
-| `47cefd9` | 22 Dec 12:02: Qwen3-1.7B on my own code: QK-norm, weight loader, 4-bit on GPU, thinking on/off, checks |
-| `952ffe9` | 22 Dec 15:50: qwen_run: self-contained Qwen runner (requirements.txt, SETUP.cmd, RUN_CHAT.cmd, README), saved 4-bit loader (identical logits) |
+| `d17b099` | 20 Dec 22:43: Study docs (docs_local), study comments in submission/, guide updates, local setup scripts (before the backup copy) |
+| `296af51` | 21 Dec 12:46: Backup project: bug fixes (init, config, sqrt scaling), optional features (RoPE, RMSNorm, SwiGLU, GQA, KV cache, MoE), tests fix |
+| `5d199d8` | 21 Dec 14:33: RAG: BM25 retrieval, RAG SFT data and quick RAG run, base_quick training logs |
+| `ddc2023` | 21 Dec 19:11: Final tests, submission synced from src, RESULTS page, reasoning SFT/GRPO v1 |
+| `76ade51` | 21 Dec 23:24: Reasoning GRPO v2 and v3: step rewards, tuning runs |
+| `f3d2714` | 22 Dec 00:24: Reasoning v4: fair counting questions, guess checks, run labels for every run, RAG v2 data |
+| `33bf841` | 22 Dec 01:58: Reasoning v5-v7: GRPO v4, new-word tests, same-time SFT vs GRPO, any-word data (shortcut found) |
+| `c53a951` | 22 Dec 02:37: Reasoning v8: count any word, 3-10 lines, independent audit |
+| `f4f881b` | 22 Dec 02:54: Multiply v1: step-by-step multiplication data and audit |
+| `847ba8d` | 22 Dec 03:12: MoE: DeepSeek-style MoE layer and routing analysis |
+| `8036ea0` | 22 Dec 10:07: MoE data v1/v2 and audit, chat page (tools/chat_ui) |
+| `e0bf5f6` | 22 Dec 12:02: Qwen3-1.7B on my own code: QK-norm, weight loader, 4-bit on GPU, thinking on/off, checks |
+| `ed17c92` | 22 Dec 15:50: qwen_run: self-contained Qwen runner (requirements.txt, SETUP.cmd, RUN_CHAT.cmd, README), saved 4-bit loader (identical logits) |
+| `da079dc` | 22 Dec 16:00: History page (timeline, verdicts, commit index), checkpoint labels and logs, README: how to run Qwen and where the big files are |
+| `10d0911` | 22 Dec 15:59: qwen_run: chat page on port 8770 (no clash with the old pages), README covers the saved 4-bit copy |
 
 To jump to any step, run `git checkout <commit>`. Each file is in the commit of the step that last changed it. Files changed in several steps were not saved in between.
 
