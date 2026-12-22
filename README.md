@@ -367,3 +367,41 @@ Use these report paths in your repository:
 
 For the exact required, optional, and bonus deliverables, see
 [What to Submit](docs/WHAT_TO_SUBMIT.md).
+
+
+## Qwen runner and project history (branch qwen-runner)
+
+- **Run Qwen3-1.7B on my code:** `qwen_run\SETUP.cmd` (one-time setup: .venv, requirements.txt, weights, GPU check), then `qwen_run\RUN_CHAT.cmd` (opens the chat page in the browser). The guide is in `qwen_run/README.html`.
+- **History:** `history/index.html` has the timeline from the lab to Qwen, with each step's verdict and commit.
+- **Run records:** `runs/*/RUN_LABEL.txt` and `checkpoint_records/*/RUN_LABEL.txt` hold the labels and logs only. The models are not in Git.
+
+### Commit index
+| Commit | What |
+|---|---|
+| `c6dcbee` | 20 Dec 22:43: Study docs (docs_local), study comments in submission/, guide updates, local setup scripts (before the backup copy) |
+| `a7cb8bc` | 21 Dec 12:46: Backup project: bug fixes (init, config, sqrt scaling), optional features (RoPE, RMSNorm, SwiGLU, GQA, KV cache, MoE), tests fix |
+| `3fcc59d` | 21 Dec 14:33: RAG: BM25 retrieval, RAG SFT data and quick RAG run, base_quick training logs |
+| `9c2a6d5` | 21 Dec 19:11: Final tests, submission synced from src, RESULTS page, reasoning SFT/GRPO v1 |
+| `0da9062` | 21 Dec 23:24: Reasoning GRPO v2 and v3: step rewards, tuning runs |
+| `b8ed9ad` | 22 Dec 00:24: Reasoning v4: fair counting questions, guess checks, run labels for every run, RAG v2 data |
+| `1dc3da5` | 22 Dec 01:58: Reasoning v5-v7: GRPO v4, new-word tests, same-time SFT vs GRPO, any-word data (shortcut found) |
+| `1c2269d` | 22 Dec 02:37: Reasoning v8: count any word, 3-10 lines, independent audit |
+| `b29cb9c` | 22 Dec 02:54: Multiply v1: step-by-step multiplication data and audit |
+| `7edfaf1` | 22 Dec 03:12: MoE: DeepSeek-style MoE layer and routing analysis |
+| `f28c81c` | 22 Dec 10:07: MoE data v1/v2 and audit, chat page (tools/chat_ui) |
+| `47cefd9` | 22 Dec 12:02: Qwen3-1.7B on my own code: QK-norm, weight loader, 4-bit on GPU, thinking on/off, checks |
+| `952ffe9` | 22 Dec 15:50: qwen_run: self-contained Qwen runner (requirements.txt, SETUP.cmd, RUN_CHAT.cmd, README), saved 4-bit loader (identical logits) |
+
+To jump to any step, run `git checkout <commit>`. Each file is in the commit of the step that last changed it. Files changed in several steps were not saved in between.
+
+### Left out of Git (kept on the laptop and in private Hugging Face repos)
+| What | Size | Laptop | Hugging Face (private) |
+|---|---|---|---|
+| Trained checkpoints (.pt) | 3.9 GB + 0.37 GB | `lab3-mmoza_backup_completed_optionals\checkpoints`, `lab3-mmoza\checkpoints` | `messiozark/lab3-mmoza-files` |
+| Datasets (`output\`) | 4.7 GB | `lab3-mmoza_backup_completed_optionals\output` | `messiozark/lab3-mmoza-files` |
+| Small test checkpoints, audit tar.gz | 0.7 GB | inside `runs\` | `messiozark/lab3-mmoza-files` |
+| My 4-bit Qwen3-1.7B | 1.35 GB | `qwen_run\models\Qwen3-1.7B-4bit-mine` | `messiozark/qwen3-1.7b-4bit-mine` |
+| Full Qwen3-1.7B weights | 3.8 GB | `qwen_run\models\Qwen3-1.7B` | public `Qwen/Qwen3-1.7B` (SETUP downloads it) |
+| .venv | about 3.5 GB | each folder | rebuilt by `qwen_run\SETUP.cmd` |
+
+Note: `submission/best_model.pt` in Git is still the original lab model. The resynced one is on Hugging Face (`backup/submission`).

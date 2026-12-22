@@ -1,0 +1,49 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>lab3 history</title><style>
+body{background:#0d1117;color:#e6edf3;font:15px/1.5 system-ui,Segoe UI,sans-serif;max-width:980px;margin:28px auto;padding:0 20px}
+a{color:#58a6ff}code{background:#161b22;border:1px solid #30363d;border-radius:4px;padding:0 4px;font:13px Consolas,monospace}
+h2{border-bottom:1px solid #30363d;padding-bottom:4px;margin-top:34px}
+.stage{background:#161b22;border:1px solid #30363d;border-left:6px solid;border-radius:6px;padding:10px 16px;margin:12px 0}
+.stage h3{margin:2px 0 4px}.when{color:#8b949e;font-size:13px}.verdict{font-weight:600}.small{color:#8b949e;font-size:13px}
+table{border-collapse:collapse;width:100%}td,th{border:1px solid #30363d;padding:5px 9px;text-align:left;vertical-align:top}th{background:#161b22}
+</style></head><body>
+<h1>lab3 history: from the lab to Qwen</h1>
+<p class="small">Green means a real result, red means a shortcut, bug or no gain, yellow means only partly real or stopped, and blue means waiting. Times are US Eastern.</p>
+<h2>Timeline</h2>
+<div class="stage" style="border-left-color:#8b949e"><div class="when">Apr to 20 Dec</div>
+<h3>01 Original lab</h3><p>Transformer from scratch for CSC591 Lab 3: baseline, post-norm, controlled experiments, report, study guides and study comments.</p><p class="verdict" style="color:#8b949e">Submitted. A bug was found later: the weight init was empty, so the first local smoke run is labelled BUG RUN.</p>
+<p class="small">Files: <a href="../report">report</a> · commit <code>c6dcbee</code></p></div><div class="stage" style="border-left-color:#3fb950"><div class="when">21 Dec 12:00</div>
+<h3>02 Backup and bug fixes</h3><p>Weight init fixed, model_config fixed to match the checkpoint, sqrt(d_model) embedding scaling, TinyStories 300k packed, base_quick trained.</p><p class="verdict" style="color:#3fb950">OK. Init fix: start loss 187 → 9. sqrt scaling: val loss 5.67 → 4.16. base_quick is the base for everything after.</p>
+<p class="small">Files: <a href="../runs">runs</a> · commit <code>a7cb8bc</code></p></div><div class="stage" style="border-left-color:#3fb950"><div class="when">21 Dec 12:30</div>
+<h3>03 Optional features</h3><p>RoPE, RMSNorm, SwiGLU/GeGLU/GLU, GQA, KV cache, top-p, MoE, cross-attention.</p><p class="verdict" style="color:#3fb950">OK. All feature checks pass, and pytest is 37/37.</p>
+<p class="small">Files: <a href="../runs/feature_checks">runs/feature_checks</a> · commit <code>a7cb8bc</code></p></div><div class="stage" style="border-left-color:#f85149"><div class="when">21 Dec 13:00</div>
+<h3>04 RAG</h3><p>BM25 retrieval plus SFT so the model reads the passages.</p><p class="verdict" style="color:#f85149">SHORTCUT. The 100% wasn't real: the model copied from passage 1 every time. The audit proved it.</p>
+<p class="small">Files: <a href="../runs/rag_audit">runs/rag_audit</a> · commit <code>3fcc59d</code></p></div><div class="stage" style="border-left-color:#f85149"><div class="when">21 Dec 14:00 to 23:30</div>
+<h3>05a Reasoning v1 to v3 (counting, SFT then GRPO)</h3><p>Count a word in a short story, step by step, with SFT then GRPO with step rewards.</p><p class="verdict" style="color:#f85149">GUESSING, then NO GAIN. The SFT model guessed from the word, GRPO v2 had reward bugs (one run collapsed to 33.5%), and v3 stayed at the noise level.</p>
+<p class="small">Files: <a href="../runs/reasoning_v3">runs/reasoning_v3</a> · commit <code>0da9062</code></p></div><div class="stage" style="border-left-color:#d29922"><div class="when">21 Dec 23:30 to 22 Dec 01:30</div>
+<h3>05b Reasoning v4 to v6 (fair questions)</h3><p>Fair questions where guessing scores 25%. Then GRPO compared with plain SFT given the same time.</p><p class="verdict" style="color:#d29922">OK, but only for trained words. SFT on fair questions went 25.5% → 91.2%, GRPO went 78.2% → 90.7%, and SFT in the same time reached 98.6%. On new words it scored 22% (guessing is 25%).</p>
+<p class="small">Files: <a href="../runs/reasoning_v6">runs/reasoning_v6</a> · commit <code>1dc3da5</code></p></div><div class="stage" style="border-left-color:#d29922"><div class="when">22 Dec 01:30 to 02:40</div>
+<h3>05c Reasoning v7 to v8 (any word)</h3><p>Count any word. v7's data had a shortcut, scoring 83% from the odd repeated word. v8 fixed it, and the independent audit said GO.</p><p class="verdict" style="color:#d29922">STOPPED. v7 was stopped at step 3,500, and the v8 SFT runs were stopped early on purpose (no training on the old model).</p>
+<p class="small">Files: <a href="../runs/reasoning_v8">runs/reasoning_v8</a> · commit <code>1c2269d</code></p></div><div class="stage" style="border-left-color:#8b949e"><div class="when">22 Dec 02:40</div>
+<h3>06 Multiply</h3><p>Multiplication from 1x1 to 3x3 with every digit step written out. The data passed the independent audit.</p><p class="verdict" style="color:#8b949e">DATA ONLY. Training was cancelled because the next model is the MoE model.</p>
+<p class="small">Files: <a href="../runs/multiply_v1">runs/multiply_v1</a> · commit <code>b29cb9c</code></p></div><div class="stage" style="border-left-color:#58a6ff"><div class="when">22 Dec 03:00 to 10:00</div>
+<h3>07 MoE</h3><p>DeepSeek-style MoE layer with routing analysis, a speed test, and task mixes v1/v2 (who, where, word math, counting).</p><p class="verdict" style="color:#58a6ff">DATA GO. Data v2 passed the independent audit. MoE training hasn't started yet.</p>
+<p class="small">Files: <a href="../runs/moe_data_v2_audit">runs/moe_data_v2_audit</a> · commit <code>f28c81c</code></p></div><div class="stage" style="border-left-color:#3fb950"><div class="when">22 Dec 10:00 to 15:50</div>
+<h3>08 Qwen3-1.7B on my code</h3><p>Qwen3 weights loaded into MY transformer (QK-norm, RoPE base 1M, joined up and gate), 4-bit on the 4 GB GPU, thinking on and off, chat page.</p><p class="verdict" style="color:#3fb950">OK. My code matches Hugging Face's Qwen3 (max score difference 6e-05, same top-1), and break tests change the answer. In 4-bit: 17*23=391 with full thinking at 5.8 tokens/s, peak 2.33 GB on the 4 GB card. The saved 4-bit copy gives identical logits.</p>
+<p class="small">Files: <a href="../qwen_run">qwen_run</a> · commit <code>47cefd9</code></p></div>
+<h2>Commit index (GitHub MaharshiOzaOG/lab3-mmoza, branch qwen-runner)</h2>
+<p>To jump to any step, run <code>git checkout &lt;id&gt;</code>. Each file is in the commit of the step that last changed it.</p>
+<table><tr><th>Commit</th><th>When</th><th>What</th></tr><tr><td><code>c6dcbee</code></td><td>20 Dec 22:43</td><td>Study docs (docs_local), study comments in submission/, guide updates, local setup scripts (before the backup copy)</td></tr>
+<tr><td><code>a7cb8bc</code></td><td>21 Dec 12:46</td><td>Backup project: bug fixes (init, config, sqrt scaling), optional features (RoPE, RMSNorm, SwiGLU, GQA, KV cache, MoE), tests fix</td></tr>
+<tr><td><code>3fcc59d</code></td><td>21 Dec 14:33</td><td>RAG: BM25 retrieval, RAG SFT data and quick RAG run, base_quick training logs</td></tr>
+<tr><td><code>9c2a6d5</code></td><td>21 Dec 19:11</td><td>Final tests, submission synced from src, RESULTS page, reasoning SFT/GRPO v1</td></tr>
+<tr><td><code>0da9062</code></td><td>21 Dec 23:24</td><td>Reasoning GRPO v2 and v3: step rewards, tuning runs</td></tr>
+<tr><td><code>b8ed9ad</code></td><td>22 Dec 00:24</td><td>Reasoning v4: fair counting questions, guess checks, run labels for every run, RAG v2 data</td></tr>
+<tr><td><code>1dc3da5</code></td><td>22 Dec 01:58</td><td>Reasoning v5-v7: GRPO v4, new-word tests, same-time SFT vs GRPO, any-word data (shortcut found)</td></tr>
+<tr><td><code>1c2269d</code></td><td>22 Dec 02:37</td><td>Reasoning v8: count any word, 3-10 lines, independent audit</td></tr>
+<tr><td><code>b29cb9c</code></td><td>22 Dec 02:54</td><td>Multiply v1: step-by-step multiplication data and audit</td></tr>
+<tr><td><code>7edfaf1</code></td><td>22 Dec 03:12</td><td>MoE: DeepSeek-style MoE layer and routing analysis</td></tr>
+<tr><td><code>f28c81c</code></td><td>22 Dec 10:07</td><td>MoE data v1/v2 and audit, chat page (tools/chat_ui)</td></tr>
+<tr><td><code>47cefd9</code></td><td>22 Dec 12:02</td><td>Qwen3-1.7B on my own code: QK-norm, weight loader, 4-bit on GPU, thinking on/off, checks</td></tr>
+<tr><td><code>952ffe9</code></td><td>22 Dec 15:50</td><td>qwen_run: self-contained Qwen runner (requirements.txt, SETUP.cmd, RUN_CHAT.cmd, README), saved 4-bit loader (identical logits)</td></tr></table>
+
+</body></html>

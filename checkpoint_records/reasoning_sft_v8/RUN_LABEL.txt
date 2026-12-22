@@ -1,0 +1,6 @@
+Run:      reasoning_sft_v8, first try (batch 32)
+Verdict:  STOPPED - on purpose, by Claude, at about step 150
+When:     2026-12-22 08:58 to 09:08
+Because:  It used 3.95 of 4 GB on the graphics card, so Windows moved part of it to slow memory: 524 min left instead of
+          about 2 hours. Started again with batch 16 (and twice the steps) in checkpoints\reasoning_sft_v8_b16.
+Files:    runs\reasoning_v8\sft.log; checkpoints\reasoning_sft_v8 (only the log, no model saved)
