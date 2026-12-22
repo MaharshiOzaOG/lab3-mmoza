@@ -1,0 +1,24 @@
+﻿params saved: 4992 = (2L+1) * d = 4992
+PASS
+
+check_02.py: exit 0
+output shape (2, 5, 384)
+PASS
+
+check_03.py: exit 0
+model with RoPE: (2, 16, 8192)
+PASS
+
+check_04.py: exit 0
+output (2, 10, 384)
+PASS
+
+check_05.py: exit 0
+{'attention_type': 'gqa', 'num_kv_heads': 2}: identical 200 tokens   no cache 9.72s   cache 2.51s   x3.9
+PASS
+
+check_06.py: exit 0
+aux losses per layer: [1.056, 1.036]
+PASS
+
+check_07.py: exit 0

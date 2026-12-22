@@ -1,0 +1,18 @@
+"""REASONING: the GRPO loss (DeepSeekMath), one update per batch of attempts."""
+import torch
+
+
+def grpo_loss(lp, lp_ref, rewards, mask, beta=0.04):
+    """lp, lp_ref, mask: (G, N).  rewards: (G,).  Returns the loss and the mean KL.
+
+    Advantage A: how much better each attempt is than the group average.
+    A > 0: make its tokens more likely. A < 0: less likely.
+    KL term: stay close to the frozen reference model, so the text does not fall apart.
+    """
+    A = (rewards - rewards.mean()) / (rewards.std() + 1e-4)    # (G,)
+    d = lp_ref - lp
+    kl = torch.exp(d) - d - 1                                   # (G, N) "k3" estimate: >= 0, 0 when equal
+    per_token = -(A.unsqueeze(1) * lp) + beta * kl              # (G, N)
+    per_seq = (per_token * mask).sum(1) / mask.sum(1).clamp(min=1)  # average over each answer's tokens
+    mean_kl = ((kl * mask).sum() / mask.sum().clamp(min=1)).detach()
+    return per_seq.mean(), mean_kl

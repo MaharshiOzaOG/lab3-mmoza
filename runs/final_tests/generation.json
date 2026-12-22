@@ -1,0 +1,64 @@
+{
+  "checkpoint": "checkpoints\\base_quick\\best_model.pt",
+  "parameters": 12608640,
+  "model_config": {
+    "vocab_size": 8192,
+    "d_model": 384,
+    "max_seq_len": 512,
+    "num_layers": 6,
+    "num_heads": 6,
+    "d_ff": 1024,
+    "dropout": 0.0,
+    "attention_type": "gqa",
+    "num_kv_heads": 2,
+    "pos_encoding_type": "rope",
+    "norm_type": "rmsnorm",
+    "norm_position": "pre",
+    "ffn_type": "swiglu",
+    "activation": "silu",
+    "num_experts": 8,
+    "top_k_experts": 2,
+    "pad_token_id": 0,
+    "bos_token_id": 1,
+    "eos_token_id": 2,
+    "tie_word_embeddings": true
+  },
+  "best_val_loss": 1.6627999686997783,
+  "global_step": 11967,
+  "samples": [
+    {
+      "prompt": "Once upon a time",
+      "sampled": "Once upon a time, there was a kind girl named Lily. She loved to help her mom clean the house. One day, her mom asked her to help in the kitchen. \n\nLily was so excited to help. She knew how to stir the big bowl together. She asked her mom if she could help. \n\nHer mom said, \"Yes, you can help me make the big bowl of hot water.\" \n\nLily stirred the hot water all around the kitchen. Then, she poured the hot water",
+      "greedy": "Once upon a time, there was a little girl named Lily. She loved to play outside in the park. One day, she saw a big, red ball. She wanted to play with it, but it was too high for her to reach.\n\nLily asked her friend, Timmy, \"Can you help me get the ball?\"\n\nTimmy said, \"Sure, let's ask our parents for help.\"\n\nTogether, they went to the store and found the ball. They brought it back to Lily"
+    },
+    {
+      "prompt": "The little dog was",
+      "sampled": "The little dog was sad. He looked out the window to see the sunset. He wanted to explore the world around him. He saw lots of things he had never seen before. He was so happy! He ran over to the sun and lay down in the grass.\n\nThe sun was shining and the sky was blue. The little dog was feeling very happy. He ran around and played all day. He ran and ran and ran until he was tired. He went to sleep in the sun and watched the sunset",
+      "greedy": "The little dog was very excited. He was going to go on an adventure. He hopped onto his bike and started to pedal. He pedalled and pedalled until he reached the end.\n\nHe was so happy to be on his adventure. He ran and ran and ran until he reached a big, dark cave. He was scared, but he kept going.\n\nHe kept pedaling and eventually he reached the end. He was so happy to be on his adventure. He looked around and saw"
+    },
+    {
+      "prompt": "Lily wanted to",
+      "sampled": "Lily wanted to go to the beach with her mom. She put on her boots and her shoes. She loved the way the waves moved in the sea. She saw many things like ducks, crabs and birds.\n\nBut then, her mom took her to a big cave. Lily was scared. She didn't want to go in the cave. She wanted to stay. She whispered to her mom. \"Mom, can we go in?\"\n\nHer mom said, \"No, Lily. The cave is",
+      "greedy": "Lily wanted to go to the park with her mom. She put on her shoes and her shoes and ran to the park. She saw a big slide and wanted to go on it.\n\n\"Mom, can I go on the slide?\" Lily asked.\n\n\"No, sweetie. It is too high and too high. You might hurt yourself or someone,\" Mom said.\n\nLily was sad and angry. She did not want to go on the slide. She wanted to go on the slide."
+    },
+    {
+      "prompt": "One day, Tom and his mom went to the park.",
+      "sampled": "One day, Tom and his mom went to the park. Tom was so excited to see all the different kinds of trees. He saw a big, round rock. He asked his mom, \"What is that?\"\n\nMom replied, \"It's a rock, Tom. It's very big and shiny.\"\n\nTom couldn't believe his eyes. He wanted to touch it so badly. So, he put his head in the middle of the park and started to slide down.\n\nHis mom watched from a safe distance. After a while,",
+      "greedy": "One day, Tom and his mom went to the park. Tom was so excited to see the big, bright sun. He ran to the park and saw a big, yellow sun. He ran to it and said, \"Mom, can I touch the sun?\"\n\nHis mom smiled and said, \"Yes, Tom. But be careful, the sun is very hot and it is very hot.\"\n\nTom touched the sun and it felt warm. He said, \"I want to touch the sun, Mom.\"\n\nHis mom said, \""
+    },
+    {
+      "prompt": "The sun was hot, so",
+      "sampled": "The sun was hot, so the family decided to go for a walk. They drove to a park and saw a big pile of waste. Everyone was looking at the waste and they got so mad that they started to shout and scream! The waste was everywhere and the ground was broken. Everyone started to cry and the ground was destroyed by the waste. The mom and dad were so sad and frustrated because they had to stop and say they couldn't have done it. They tried to fix the waste but it was too broken. \n",
+      "greedy": "The sun was hot, so the little girl decided to go for a walk. She was so excited to see the beautiful flowers and the birds singing. As she walked, she saw a big, red balloon. She was so excited and wanted to get it.\n\nThe little girl reached out her hand and grabbed the balloon. She held it close and felt the wind in her hair. She was so happy to have the balloon. She ran around the park, laughing and singing.\n\nThe little girl kept walking until she"
+    }
+  ],
+  "distinct_2": {
+    "sampled": 0.8631090487238979,
+    "greedy": 0.7675544794188862
+  },
+  "tokens_per_second": {
+    "kv_cache": 38.218929361108664,
+    "no_cache": 42.66416631690022,
+    "same_output": true
+  }
+}

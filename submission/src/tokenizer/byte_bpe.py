@@ -11,21 +11,21 @@ from __future__ import annotations
 from pathlib import Path
 from typing import List
 
-from tokenizers import Tokenizer
+from tokenizers import Tokenizer  # [study] Tokenizer = Hugging Face library class (compiled code, no need to look inside)
 from tokenizers import decoders, models, pre_tokenizers, trainers
 
 from .base import BaseTokenizer
 
 
-class ByteLevelBPETokenizer(BaseTokenizer):
+class ByteLevelBPETokenizer(BaseTokenizer):  # [study] our tokenizer class; it holds a Hugging Face byte-level BPE tokenizer inside
     """Wrapper around a Hugging Face byte-level BPE tokenizer."""
 
     TOKENIZER_TYPE = "byte_bpe"
 
     def __init__(self):
-        super().__init__()
-        self.tokenizer: Tokenizer | None = None
-        self.token_to_id = {}
+        super().__init__()  # [study] runs the parent's __init__ first (BaseTokenizer)
+        self.tokenizer: Tokenizer | None = None  # [study] empty slot (None) for the Hugging Face Tokenizer; ": Tokenizer" is only a label. Filled in load()
+        self.token_to_id = {}  # [study] self.x = this object's own variable (assigned, not declared like C++)
         self.id_to_token = {}
 
     def _find_token_id(self, *candidates: str, default: int | None = None) -> int:
@@ -47,12 +47,12 @@ class ByteLevelBPETokenizer(BaseTokenizer):
         if self.tokenizer is None:
             raise ValueError("Tokenizer has not been initialized")
 
-        vocab = self.tokenizer.get_vocab()
-        self.token_to_id = dict(vocab)
-        self.id_to_token = {idx: token for token, idx in vocab.items()}
+        vocab = self.tokenizer.get_vocab()  # [study] gives a dict {token: id}
+        self.token_to_id = dict(vocab)  # [study] our own copy of that dict
+        self.id_to_token = {idx: token for token, idx in vocab.items()}  # [study] the same dict flipped to {id: token}: the loop takes each (token, id) pair
         self.vocab = self.token_to_id
         self.inverse_vocab = self.id_to_token
-        self.special_tokens = {
+        self.special_tokens = {  # [study] looks up the ids of the pad, bos, eos, unk tokens
             "pad_token_id": self._find_token_id("<PAD>", "<|endoftext|>", default=0),
             "bos_token_id": self._find_token_id("<BOS>", "<|im_start|>", "<s>", default=1),
             "eos_token_id": self._find_token_id("<EOS>", "<|im_end|>", "</s>", default=2),
@@ -119,5 +119,5 @@ class ByteLevelBPETokenizer(BaseTokenizer):
         self.tokenizer.save(str(path_obj))
 
     def load(self, path: str):
-        self.tokenizer = Tokenizer.from_file(path)
-        self._sync_from_tokenizer()
+        self.tokenizer = Tokenizer.from_file(path)  # [study] Tokenizer.from_file makes the Hugging Face object from tokenizer.json and stores it in self.tokenizer, so we can use its methods  | real code runs in Rust
+        self._sync_from_tokenizer()  # [study] copies its vocab and special-token ids into our own variables

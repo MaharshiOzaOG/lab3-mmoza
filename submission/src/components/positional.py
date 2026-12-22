@@ -43,7 +43,7 @@ class SinusoidalPositionalEncoding(nn.Module):
 
     def __init__(self, d_model: int, max_len: int = 5000, dropout: float = 0.1):
         super().__init__()
-        self.dropout = nn.Dropout(p=dropout)
+        self.dropout = nn.Dropout(p=dropout)  # [study] no weights, so no matrix (unlike nn.Embedding): it only stores the probability (0.1). Later, in training only, it randomly zeroes ~10% of the numbers passing through
         self.d_model = d_model
 
         # Create a matrix of shape (max_len, d_model) to store positional encodings
@@ -51,19 +51,19 @@ class SinusoidalPositionalEncoding(nn.Module):
 
         # TODO: Create position indices [0, 1, 2, ..., max_len-1]
         # Hint: Use torch.arange() and unsqueeze to shape (max_len, 1)
-        position = torch.arange(max_len).unsqueeze(1)  # STUDENT TODO
+        position = torch.arange(max_len).unsqueeze(1)  # STUDENT TODO  # [study] unsqueeze(1) adds a size-1 axis at index 1: shape (512,) → (512, 1), a column
 
         # TODO: Create the division term for the sinusoidal functions
         # Formula: div_term = 10000^(2i/d_model) for i in [0, d_model/2)
         # Hint: Use torch.arange(0, d_model, 2) to get even indices
         # Then compute: exp(-log(10000.0) * arange / d_model)
-        div_term = torch.exp(torch.arange(0, d_model, 2).float() * -(math.log(10000.0) / d_model))  # STUDENT TODO
-
-        # TODO: Apply sine to even indices (0, 2, 4, ...)
-        # Formula: PE(pos, 2i) = sin(pos / div_term)
-        # Hint: pe[:, 0::2] selects even columns
-        pe[:, 0::2] = torch.sin(position * div_term)  # STUDENT TODO
-
+        div_term = torch.exp(torch.arange(0, d_model, 2).float() * -(math.log(10000.0) / d_model))  # STUDENT TODO  # [study] div_term[i] = exp(2i · (−ln 10000 / d_model)) = 1 / 10000^(2i/d_model), for i = 0..191 (shape (192,), d_model = 384)
+                                                                                    # [study] for (pos = 0; pos < max_len; pos++)                // pos = row = one token, 0..511  (C++ version of the lines below)
+        # TODO: Apply sine to even indices (0, 2, 4, ...)                           # [study]     for (i = 0; i < d_model; i += 2)                  // i = column number: 0, 2, 4 ... 382
+        # Formula: PE(pos, 2i) = sin(pos / div_term)                                # [study]         div   = exp(i * (-ln(10000) / d_model));
+        # Hint: pe[:, 0::2] selects even columns                                    # [study]         angle = pos * div;
+        pe[:, 0::2] = torch.sin(position * div_term)  # STUDENT TODO                # [study]         pe[pos][i]   = sin(angle);                      // sin goes in column i
+                                                                                    # [study]         pe[pos][i+1] = cos(angle);                      // cos goes in column i+1 (next block)
         # TODO: Apply cosine to odd indices (1, 3, 5, ...)
         # Formula: PE(pos, 2i+1) = cos(pos / div_term)
         # Hint: pe[:, 1::2] selects odd columns
@@ -75,12 +75,14 @@ class SinusoidalPositionalEncoding(nn.Module):
         # Register as buffer (not a parameter, but should be saved with the model)
         self.register_buffer("pe", pe)
 
-    def forward(self, x: torch.Tensor) -> torch.Tensor:
+    def forward(self, x: torch.Tensor, start_pos: int = 0) -> torch.Tensor:
         """
         Add positional encoding to input embeddings.
 
         Args:
             x: Input tensor of shape (batch_size, seq_len, d_model)
+            start_pos: Position of the first token in x. 0 normally; with the KV cache
+                       the new token sits at position start_pos, not 0.
 
         Returns:
             Tensor of shape (batch_size, seq_len, d_model) with positional encoding added
@@ -88,7 +90,7 @@ class SinusoidalPositionalEncoding(nn.Module):
         # TODO: Add positional encoding to input
         # Hint: self.pe[:, :x.size(1)] selects the encodings for the current sequence length
         # The positional encoding should be added to x
-        x = x + self.pe[:, :x.size(1)]  # STUDENT TODO
+        x = x + self.pe[:, start_pos:start_pos + x.size(1)]  # STUDENT TODO  # FEATURE: start_pos added for the KV cache
 
         return self.dropout(x)
 
@@ -128,7 +130,7 @@ class RotaryPositionalEmbedding(nn.Module):
         # Formula: θ_i = base^(-2i/dim) for i in [0, dim/2)
         # Hint: Use torch.arange(0, dim, 2) to get even indices
         # Then compute: base ** (-torch.arange(0, dim, 2).float() / dim)
-        inv_freq = None  # STUDENT TODO
+        inv_freq = base ** (-torch.arange(0, dim, 2).float() / dim)  # FEATURE: shape (dim/2,); fast angles first, slow angles last
 
         self.register_buffer("inv_freq", inv_freq)
 
@@ -146,19 +148,19 @@ class RotaryPositionalEmbedding(nn.Module):
 
         # TODO: Create position indices [0, 1, 2, ..., seq_len-1]
         # Hint: Use torch.arange()
-        t = None  # STUDENT TODO
+        t = torch.arange(seq_len, device=self.inv_freq.device, dtype=self.inv_freq.dtype)  # FEATURE: positions 0 .. seq_len-1
 
         # TODO: Compute frequencies for each position
         # Formula: freqs = outer_product(t, inv_freq)
         # Hint: Use torch.outer() or einsum('i,j->ij', t, self.inv_freq)
         # Result shape: (seq_len, dim/2)
-        freqs = None  # STUDENT TODO
+        freqs = torch.outer(t, self.inv_freq)  # FEATURE: (seq_len, dim/2), angle = position * theta_i
 
         # TODO: Concatenate frequencies to match the full dimension
         # We need to repeat each frequency for the pair of dimensions it affects
         # Hint: Use torch.cat([freqs, freqs], dim=-1)
         # Result shape: (seq_len, dim)
-        emb = None  # STUDENT TODO
+        emb = torch.cat([freqs, freqs], dim=-1)  # FEATURE: (seq_len, dim), column i and i+dim/2 share an angle
 
         # TODO: Compute cos and sin of the frequencies
         # These will be used to rotate the query and key vectors
@@ -180,50 +182,53 @@ class RotaryPositionalEmbedding(nn.Module):
         """
         # TODO: Split x into two halves along the last dimension
         # Hint: Use torch.chunk(x, 2, dim=-1) or x[..., :x.shape[-1]//2] and x[..., x.shape[-1]//2:]
-        x1, x2 = None, None  # STUDENT TODO
+        x1, x2 = torch.chunk(x, 2, dim=-1)  # FEATURE: first half, second half
 
         # TODO: Concatenate [-x2, x1]
         # This implements the rotation in the complex plane
         # Hint: Use torch.cat([-x2, x1], dim=-1)
-        return None  # STUDENT TODO
+        return torch.cat([-x2, x1], dim=-1)  # FEATURE: (a, b) -> (-b, a), a 90-degree turn
 
-    def forward(self, q: torch.Tensor, k: torch.Tensor) -> Tuple[torch.Tensor, torch.Tensor]:
+    def forward(self, q: torch.Tensor, k: torch.Tensor, start_pos: int = 0) -> Tuple[torch.Tensor, torch.Tensor]:
         """
         Apply rotary position embedding to query and key tensors.
 
         Args:
             q: Query tensor of shape (batch_size, num_heads, seq_len, head_dim)
             k: Key tensor of shape (batch_size, num_heads, seq_len, head_dim)
+            start_pos: How many tokens came before these ones (used by the KV cache).
+                       0 for a normal forward pass.
 
         Returns:
             Tuple of (rotated_q, rotated_k) with the same shapes as inputs
         """
         seq_len = q.shape[2]
+        end = start_pos + seq_len  # FEATURE: last absolute position + 1
 
         # Extend cache if needed
-        if seq_len > self.max_seq_len_cached:
-            self._set_cos_sin_cache(seq_len)
+        if end > self.max_seq_len_cached:
+            self._set_cos_sin_cache(end)
 
         # TODO: Get cos and sin values for the current sequence length
         # Hint: Use self.cos_cached[:seq_len] and self.sin_cached[:seq_len]
-        cos = None  # STUDENT TODO
-        sin = None  # STUDENT TODO
+        cos = self.cos_cached[start_pos:end]  # FEATURE: rows for positions start_pos .. end-1, shape (seq_len, dim)
+        sin = self.sin_cached[start_pos:end]
 
         # TODO: Reshape cos and sin for broadcasting
         # Current shape: (seq_len, dim)
         # Target shape: (1, 1, seq_len, dim) to broadcast with (batch, heads, seq_len, dim)
         # Hint: Use unsqueeze or view
-        cos = None  # STUDENT TODO
-        sin = None  # STUDENT TODO
+        cos = cos.view(1, 1, seq_len, self.dim)  # FEATURE: (1, 1, seq_len, dim), same for every batch and head
+        sin = sin.view(1, 1, seq_len, self.dim)
 
         # TODO: Apply rotation to query
         # Formula: q_rotated = q * cos + rotate_half(q) * sin
         # This implements: q * e^(i*θ) in the complex plane
-        q_embed = None  # STUDENT TODO
+        q_embed = q * cos + self._rotate_half(q) * sin  # FEATURE: rotate each pair by its angle
 
         # TODO: Apply rotation to key
         # Formula: k_rotated = k * cos + rotate_half(k) * sin
-        k_embed = None  # STUDENT TODO
+        k_embed = k * cos + self._rotate_half(k) * sin
 
         return q_embed, k_embed
 
@@ -247,14 +252,15 @@ class LearnedPositionalEmbedding(nn.Module):
         super().__init__()
         # TODO: Create an embedding layer for positions
         # Hint: Use nn.Embedding(max_len, d_model)
-        self.pos_embedding = None  # STUDENT TODO
+        self.pos_embedding = nn.Embedding(max_len, d_model)  # FEATURE: one trained vector per position
 
-    def forward(self, x: torch.Tensor) -> torch.Tensor:
+    def forward(self, x: torch.Tensor, start_pos: int = 0) -> torch.Tensor:
         """
         Add learned positional embeddings to input.
 
         Args:
             x: Input tensor of shape (batch_size, seq_len, d_model)
+            start_pos: Position of the first token in x (used by the KV cache)
 
         Returns:
             Tensor with positional embeddings added
@@ -263,12 +269,12 @@ class LearnedPositionalEmbedding(nn.Module):
 
         # TODO: Create position indices [0, 1, 2, ..., seq_len-1]
         # Hint: Use torch.arange(seq_len, device=x.device)
-        positions = None  # STUDENT TODO
+        positions = torch.arange(start_pos, start_pos + seq_len, device=x.device)  # FEATURE: (seq_len,)
 
         # TODO: Get position embeddings and add to input
         # Hint: self.pos_embedding(positions) gives shape (seq_len, d_model)
         # Need to add this to x (broadcasting will handle the batch dimension)
-        x = None  # STUDENT TODO
+        x = x + self.pos_embedding(positions)  # FEATURE: (B, T, d) + (T, d) -> (B, T, d)
 
         return x
 
