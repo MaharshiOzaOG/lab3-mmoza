@@ -1,0 +1,102 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Independent audit: counting SFT and GRPO</title>
+<style>
+:root{color-scheme:dark;--bg:#16181c;--fg:#e6e6e3;--muted:#a0a4ab;--line:#2f333a;--card:#1d2026;--acc:#58a6ff;--ok:#1a7f37;--bad:#cf222e;--warn:#b07800}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15.5px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1040px;margin:0 auto;padding:34px 22px 80px}h1{font-size:27px;margin:0 0 4px}h2{font-size:20px;margin:34px 0 10px}
+.sub{color:var(--muted);margin:0 0 18px}code{font:13px ui-monospace,Consolas,monospace}
+.verdict{border:2px solid var(--bad);border-radius:12px;padding:14px 18px;background:var(--card)}
+.verdict b{color:#ff7b72}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.tile{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--c);border-radius:10px;padding:10px 14px}
+.tile .n{font-size:26px;font-weight:700}.tile .t{color:var(--muted);font-size:14px}
+table{border-collapse:collapse;width:100%;background:var(--card);border-radius:10px;overflow:hidden;font-size:14.5px}
+th,td{border-bottom:1px solid var(--line);padding:7px 10px;text-align:left}th{color:var(--muted);font-weight:600}
+td.c{text-align:center;font-weight:700;color:#fff}
+details{background:var(--card);border:1px solid var(--line);border-radius:10px;margin:8px 0;padding:8px 14px}
+summary{cursor:pointer;font-weight:600}
+pre{white-space:pre-wrap;font:12.5px ui-monospace,Consolas,monospace;background:#0f1115;padding:10px;border-radius:8px}
+.legend span{display:inline-block;padding:2px 9px;border-radius:99px;color:#fff;font-size:12px;font-weight:700;margin-right:6px}
+footer{margin-top:36px;padding-top:14px;border-top:1px solid var(--line);color:var(--muted);font-size:14px}
+</style></head><body><main>
+<h1>Independent audit: counting SFT and GRPO</h1>
+<p class="sub">2026-12-22, about 1:45 to 2:30 AM US Eastern. Checked by a separate thread that did not build the runs. Every number here was worked out again with new scripts, on a CPU copy in the cloud. Nothing in the backup project was changed.</p>
+
+<div class="verdict"><b>Verdict.</b> The data and the training code are clean, so the scores are real. But the skill is narrow. The models count only the words they were trained on. On words they were never asked about, they score at the guessing level (23 to 25%), and they fail every "change the word" test. <b>GRPO on the next run: no-go</b> until the data is fixed (section 5).</div>
+
+<h2>1. Data checks</h2>
+<div class="grid">
+<div class="tile" style="--c:var(--ok)"><div class="n">0</div><div class="t">answers or steps wrong, out of 314,662 questions recounted with my own counter</div></div>
+<div class="tile" style="--c:var(--ok)"><div class="n">0</div><div class="t">dev or test stories that are also in training. Near copies: at most 1 in 2,500</div></div>
+<div class="tile" style="--c:var(--ok)"><div class="n">25%</div><div class="t">best guess from the word alone (the same as pure guessing). Answers are balanced per word and per number of lines</div></div>
+<div class="tile" style="--c:var(--warn)"><div class="n">7.5%</div><div class="t">of test lines also appear somewhere in training (common lines such as "One day..."). Harmless for counting</div></div>
+</div>
+<h3>Dumb rules (learned on train, scored on test)</h3>
+<table><tr><th>Rule</th><th>fair</th><th>v6 short</th><th>new words</th><th>v7</th></tr>
+<tr><td>Only the asked word</td><td>25%</td><td>25%</td><td>25%</td><td>24%</td></tr>
+<tr><td>Is the word there at all</td><td>50%</td><td>50%</td><td>50%</td><td>49%</td></tr>
+<tr><td>Which lines have it, yes or no</td><td style="color:#ff7b72">92%</td><td>75%</td><td style="color:#ff7b72">97%</td><td>63%</td></tr>
+<tr><td>Is it there, then the count of the most repeated odd word</td><td>-</td><td>-</td><td style="color:#ff7b72">89%</td><td style="color:#ff7b72">83%</td></tr>
+<tr><td>Letters match anywhere (so "he" also counts inside "the")</td><td>94%</td><td>89%</td><td>98%</td><td>99.7%</td></tr>
+</table>
+<p class="sub">Red = a rule that skips real counting but still scores high. The "new words" test can't tell counting apart from "is it in this line, yes or no". Almost no test checks word edges ("dog" inside "dogs").</p>
+
+<h2>2. Training and evaluation code</h2>
+<table><tr><th>Check</th><th>Result</th></tr>
+<tr><td>Is the prompt kept out of the loss?</td><td>Yes. Only the steps and EOS are trained (<code>train_reasoning_sft_v2.py</code>, <code>can_it_learn_to_count.py</code>). Token 0 is padding only and never appears in an answer.</td></tr>
+<tr><td>Is the answer leaked into the prompt?</td><td>No. The prompt holds only the story and the question.</td></tr>
+<tr><td>Is dev, not test, used to choose the model?</td><td>Yes. SFT v2 and GRPO keep the best dev score, and <code>step_6000</code> is simply the last step. Older: <code>train_reasoning_sft.py</code> picked <code>reasoning_quick_sft</code> using the old test set (different data, a small leak, already known).</td></tr>
+<tr><td>Does eval really generate from the prompt?</td><td>Yes. My own plain decoder (no cache, one token at a time) wrote exactly the same text, 36 of 36.</td></tr>
+<tr><td>Is the final answer the sum of the model's own steps?</td><td>99 to 100% of the time.</td></tr>
+</table>
+
+<h2>3. Model checks (fresh test questions never used by the other thread)</h2>
+<table><tr><th>Answers right</th><th>SFT fair<br><small>step_6000</small></th><th>SFT v6<br><small>same time</small></th><th>GRPO v6</th></tr>
+<tr><td>v6 short test (trained words, new stories)</td><td>78%</td><td>98%</td><td>92%</td></tr>
+<tr><td>fair test (older trained words)</td><td>93%</td><td>81%</td><td>98%</td></tr>
+<tr><td style="color:#ff7b72">200 words never asked</td><td>24%</td><td>23%</td><td>25%</td></tr>
+<tr><td>6 to 8 lines, answers 0 to 5 (never trained)</td><td>52%</td><td>42%</td><td>53%</td></tr>
+</table>
+<p class="sub">Guessing scores 25%. On new words the models write "has 0" on every line: answer 0 is right 93 to 96% of the time, answer 3 is right 0% of the time. On 6 to 8 lines they stop after line 5, so not one answer had every step right.</p>
+
+<h3>Break-it tests (my own changes, v6 short test)</h3>
+<table><tr><th>Change</th><th>Must</th><th>SFT fair</th><th>SFT v6</th><th>GRPO v6</th></tr>
+<tr><td>Every copy taken out</td><td>go to 0</td><td>94%</td><td>100%</td><td>97%</td></tr>
+<tr><td>"dogs" put in when the question asks "dog"</td><td>stay</td><td>58%</td><td>64%</td><td>62%</td></tr>
+<tr><td>All copies moved into one line</td><td>stay</td><td>32%</td><td>48%</td><td>41%</td></tr>
+<tr><td>One copy written in CAPITALS</td><td>stay</td><td>5%</td><td>4%</td><td>5%</td></tr>
+<tr><td>Asked word renamed to a made-up word (mimsy, dax...)</td><td>stay</td><td>4%</td><td>4%</td><td>3%</td></tr>
+<tr><td>4 or 5 copies (training never went above 3)</td><td>move</td><td>0%</td><td>0%</td><td>0%</td></tr>
+</table>
+<details><summary>Example: made-up word (truth 3, model says 0)</summary><pre>1. "Look Mommy, what mimsy that?" said Lucy.
+2. "That mimsy a pond, Lucy," said Mommy.
+3. Suddenly, a big fish jumped out of the pond and started to move backwards!
+4. "Mommy, the fish mimsy going backwards!" said Lucy.
+Question: How many times does the word "mimsy" appear?
+MODEL: &lt;think&gt; line 1 has 0, total 0. line 2 has 0, total 0. line 3 has 0, total 0. line 4 has 0, total 0. &lt;/think&gt; Answer: 0</pre></details>
+<details><summary>Does the answer follow the steps? (a wrong step was forced in)</summary>
+<p>I wrote the right steps up to the first line that has the word, gave that line one copy too many, and let the model finish. About 64% of the time it followed the wrong step (answer = truth + 1). About 33% of the time it gave the true answer anyway. So the steps mostly drive the answer, but not always.</p></details>
+
+<h2>4. GRPO review</h2>
+<table><tr><th>Part</th><th>Finding</th></tr>
+<tr><td>Code (<code>train_reasoning_rl_v4.py</code>, <code>grpo.py</code>, <code>process_rewards_v4.py</code>)</td><td>Correct: sampled tries, compared within each question, KL to the frozen SFT copy, dev picks the best model, test not used.</td></tr>
+<tr><td>Reward</td><td>Pays only for tokens that match the program's own correct text, up to the first mistake. That is copying the program's answer through RL, so it can't teach anything plain SFT can't.</td></tr>
+<tr><td>Result</td><td>Trained words: SFT for the same time beat it (98% vs 92%). Older words: GRPO forgot less (98% vs 81%). New words: both at the guessing level.</td></tr>
+<tr><td>End to end complete?</td><td>Yes for counting: data, SFT, GRPO, eval, proof tests and labels are all in place. It is the data that limits the skill, not missing code.</td></tr>
+</table>
+
+<h2>5. Pre-training audit of v7 (any word): fix before more training</h2>
+<table><tr><th>#</th><th>Flag</th><th>Fix</th></tr>
+<tr><td class="c" style="background:var(--bad)">1</td><td>The asked word never appears naturally. It is always swapped in (often odd-looking, such as "Drawn say").</td><td>Make half the questions use words already in the story.</td></tr>
+<tr><td class="c" style="background:var(--bad)">2</td><td>Swapped-in decoy words never repeat. "Is it there, then count the most repeated odd word" scores 83% (v7) and 89% (new words).</td><td>Let decoys repeat 1 to 3 times too.</td></tr>
+<tr><td class="c" style="background:var(--bad)">3</td><td>The 24 handmade words (cat, dog, tree...) were asked 3,794 to 7,680 times in earlier training, many of them as "0" words.</td><td>Write a new handmade set using words never asked anywhere in the checkpoint's history.</td></tr>
+<tr><td class="c" style="background:var(--warn)">4</td><td>The v7 test uses the same 5,167 words as v7 training (2,803 of 2,803), so it doesn't test new words.</td><td>Label it "new stories, trained words". Keep <code>reasoning_fair_new_words</code> as the new-word test.</td></tr>
+<tr><td class="c" style="background:var(--warn)">5</td><td>"zoom", one of the held-out words, is asked in <code>reasoning_v6_short</code> training.</td><td>Drop "zoom" from the new-word score.</td></tr>
+<tr><td class="c" style="background:var(--warn)">6</td><td>No test has CAPITALS, word edges ("dogs"), or more than 3 copies.</td><td>Add some to training (CAPITALS, plurals as decoys) and keep a test set for each.</td></tr>
+<tr><td class="c" style="background:var(--warn)">7</td><td>Handmade set: answers 0 and 1 appear 4 times each, 2 and 3 appear 8 times each, out of 24 stories.</td><td>Balance it.</td></tr>
+</table>
+<p class="sub">Clean in v7: answers recounted 0 wrong, balanced (25% each), 0 story overlap, and the 200 new words are never asked in any training or dev file except "zoom".</p>
+
+<footer>Results and scripts: <code>lab3-mmoza_backup_completed_optionals\runs\reasoning_audit_independent\</code> (RUN_LABEL.txt, data_checks.json, model_checks.json, v7_checks.json, checks\*.py). Rule used: beat the strongest dumb guess, break-it tests, check steps and not only the answer, and never use test to choose a model.</footer>
+</main></body></html>

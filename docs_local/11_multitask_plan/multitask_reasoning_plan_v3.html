@@ -1,0 +1,181 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Plan v3: multi-task reasoning + multiplication for the 12.6M model</title>
+<style>
+:root{color-scheme:dark;--bg:#16181c;--fg:#e6e6e3;--muted:#a0a4ab;--line:#2f333a;--card:#1d2026;--acc:#58a6ff;--ok:#1a7f37;--bad:#cf222e;--warn:#b07800}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15.5px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1040px;margin:0 auto;padding:34px 22px 80px}h1{font-size:27px;margin:0 0 4px}h2{font-size:20px;margin:34px 0 10px}
+.sub{color:var(--muted);margin:0 0 18px}code{font:13px ui-monospace,Consolas,monospace}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(235px,1fr));gap:10px}
+.tile{background:var(--card);border:1px solid var(--line);border-top:5px solid var(--c);border-radius:10px;padding:10px 14px}
+.tile h3{margin:0 0 4px;font-size:16px}.tile p{margin:4px 0;font-size:14px;color:var(--muted)}
+table{border-collapse:collapse;width:100%;background:var(--card);font-size:14.5px}
+th,td{border-bottom:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}th{color:var(--muted);font-weight:600}
+pre{white-space:pre-wrap;font:12.5px ui-monospace,Consolas,monospace;background:#0f1115;padding:10px;border-radius:8px;margin:6px 0}
+details{background:var(--card);border:1px solid var(--line);border-radius:10px;margin:8px 0;padding:8px 14px}summary{cursor:pointer;font-weight:600}
+.bar{display:flex;height:30px;border-radius:8px;overflow:hidden;font-size:12px;font-weight:700;color:#fff}.bar div{display:flex;align-items:center;justify-content:center}
+.steps{counter-reset:s}.step{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--c);border-radius:10px;padding:8px 14px;margin:8px 0}
+.step b{color:var(--c)}
+footer{margin-top:36px;padding-top:14px;border-top:1px solid var(--line);color:var(--muted);font-size:14px}
+</style></head><body><main>
+<h1>Plan v3: multi-task reasoning + multiplication for the 12.6M model</h1>
+<p class="sub">Version 3 (2026-12-22): multiplication at every size from 1×1 to 3×3, with training on only a small share of the number pairs. Versions 1 and 2 are kept as they were. This is a plan only: no data made, no training started. Everything continues from the current counting model; nothing old is deleted. The model has 12,608,672 parameters (384 wide, 6 layers, 6 heads, 2 key/value heads), reads at most 512 tokens and has 8,192 tokens in its vocabulary.</p>
+
+<h2>1. Four tasks, each checked by a program</h2>
+<div class="grid">
+<div class="tile" style="--c:#58a6ff"><h3>A. Count (keep)</h3><p>"How many times does the word X appear?" Answers 0 to 5. Fix it first: see the audit page.</p></div>
+<div class="tile" style="--c:#3fb950"><h3>B. Where is it</h3><p>2 objects, 3 places, 3 to 5 moves, and some moves of the other object as decoys. "Where is the ball?"</p></div>
+<div class="tile" style="--c:#d29922"><h3>C. Who is first</h3><p>3 or 4 people, 2 or 3 clues ("Ann is taller than Ben"). "Who is the tallest?" or "...the shortest?"</p></div>
+<div class="tile" style="--c:#db61a2"><h3>D. Word math</h3><p>2 or 3 steps of + and −, numbers 0 to 9, results 0 to 15. "How many apples does Sam have?"</p></div>
+</div>
+
+<details open><summary>Step format of each task (the program writes the correct steps)</summary>
+<pre>A  1. Tom saw a dog. 2. The dog ran. ...  Q: How many times does the word "dog" appear?
+   line 1 has 1, total 1. line 2 has 1, total 2. ...                          -> 2
+B  1. Mia puts the ball in the box. 2. Tom puts the cup in the bag. 3. Mia moves the ball to the bag.
+   Q: Where is the ball?
+   line 1: ball box. line 2: ball box. line 3: ball bag.                       -> bag
+C  1. Ann is taller than Ben. 2. Cal is taller than Ann.  Q: Who is the tallest?
+   Ben &lt; Ann. Ann &lt; Cal. order: Ben &lt; Ann &lt; Cal.                             -> Cal
+D  1. Sam has 3 apples. 2. He finds 2 more. 3. He gives 1 to Mia.  Q: How many apples does Sam have?
+   3. 3 + 2 = 5. 5 - 1 = 4.                                                     -> 4</pre></details>
+
+<h2>1b. E. Multiply: every size from 1 to 3 digits, every digit step written</h2>
+<p class="sub">Version 3: all 9 sizes (1×1, 1×2, 1×3, 2×1, 2×2, 2×3, 3×1, 3×2, 3×3) use one step format. Training sees only a small share of the possible number pairs. Token counts below were measured with the real tokenizer on 300 random questions per size. Version 2 guessed about 185 tokens for 3×3; the real figure is 325.</p>
+<details open><summary>The step format, 2 × 2 (one training line, made by the program)</summary>
+<pre>{"prompt": "Question: 47 x 86 = ?\n",
+ "completion": "&lt;think&gt; row 6: 7x6=42 w2 c4. 4x6=24+4=28 w8 c2. row 282.
+row 8: 7x8=56 w6 c5. 4x8=32+5=37 w7 c3. row 376 then 0 -&gt; 3760.
+add: 282 + 3760. col 1: 2+0=2 w2 c0. col 2: 8+6=14 w4 c1. col 3: 2+7+1=10 w0 c1. col 4: 0+3+1=4 w4 c0. = 4042. &lt;/think&gt; Answer: 4042",
+ "answer": 4042}</pre>
+<p class="sub">w = write this digit, c = carry. There is one "row" per digit of the second number, going right to left. Each row is moved left by adding zeros, then the rows are added column by column. A 1-digit second number has a single row and no add step.</p></details>
+<details><summary>3 × 3 example (347 × 286)</summary><pre>&lt;think&gt; row 6: 7x6=42 w2 c4. 4x6=24+4=28 w8 c2. 3x6=18+2=20 w0 c2. row 2082.
+row 8: 7x8=56 w6 c5. 4x8=32+5=37 w7 c3. 3x8=24+3=27 w7 c2. row 2776 then 0 -&gt; 27760.
+row 2: 7x2=14 w4 c1. 4x2=8+1=9 w9 c0. 3x2=6 w6 c0. row 694 then 00 -&gt; 69400.
+add: 2082 + 27760 + 69400. col 1: 2+0+0=2 w2 c0. col 2: 8+6+0=14 w4 c1. col 3: 0+7+4+1=12 w2 c1. col 4: 2+7+9+1=19 w9 c1. col 5: 0+2+6+1=9 w9 c0. = 99242. &lt;/think&gt; Answer: 99242</pre></details>
+
+<table><tr><th>Size</th><th>All possible pairs</th><th>Pairs used in training</th><th>Share of all pairs</th><th>Steps + answer, tokens (average / max)</th><th>Fits with</th></tr>
+<tr><td>1×1</td><td>81</td><td>81 (the times table itself)</td><td>100%</td><td>35 / 38</td><td>anything</td></tr>
+<tr><td>2×1, 1×2</td><td>810 each</td><td>400 each</td><td>49%</td><td>52 / 57, 121 / 136</td><td>anything</td></tr>
+<tr><td>3×1, 1×3</td><td>8,100 each</td><td>2,000 each</td><td>25%</td><td>69 / 76, 181 / 204</td><td>1 or 2 short tasks</td></tr>
+<tr><td>2×2</td><td>8,100</td><td>2,000</td><td>25%</td><td>174 / 195</td><td>1 or 2 short tasks</td></tr>
+<tr><td>3×2, 2×3</td><td>81,000 each</td><td>15,000 each</td><td>19%</td><td>225 / 254, 255 / 285</td><td>1 short task</td></tr>
+<tr><td>3×3</td><td>810,000</td><td>40,000</td><td>5%</td><td>325 / 366</td><td>alone</td></tr>
+</table>
+<p class="sub">Each training pair can be shown many times (more questions than pairs). The model sees the 81 times-table facts in every row anyway, so 1×1 can't be held out. Every bigger size leaves most pairs unseen.</p>
+
+<table><tr><th>Multiply</th><th>Check</th></tr>
+<tr><td>No test pair in training (script check, it must say 0)</td><td>The data maker picks the test and dev pairs first, then builds training only from the rest. A check script then counts how many test or dev pairs appear in training, in <b>either</b> order (47×86 or 86×47). It must print 0, or the data is thrown away. The same check also runs against every earlier training file.</td></tr>
+<tr><td>Held-out number ranges (test only)</td><td>Never in training as either number: 70 to 79, 900 to 999, and any 3-digit number containing "55". Test scores are reported apart for random unseen pairs and for these ranges.</td></tr>
+<tr><td>Memorizing</td><td>Report training-pair accuracy next to unseen-pair accuracy. A big gap means memorizing.</td></tr>
+<tr><td>Dumb rules (must score near 0% on exact answers)</td><td>first digits only times 100 or 10,000; most common product in training; copy the longer number. Also scored digit by digit against "most common digit in that place".</td></tr>
+<tr><td>Break-it tests</td><td>swap the two numbers (the answer stays); add 1 to one digit (the answer moves by the other number times that digit's place value, e.g. 1, 10 or 100); add a 0 at the end (the answer is 10 times bigger).</td></tr>
+<tr><td>Steps checked</td><td>every times-table fact, carry, row and column. "Right answer with a wrong step" is reported apart.</td></tr>
+<tr><td>Order of training</td><td>1×1 → 2×1, 1×2 → 2×2 → 3×1, 1×3 → 3×2, 2×3 → 3×3. Earlier sizes stay in the mix. Move on when dev is above 95% with every step right.</td></tr>
+<tr><td>Time (estimate)</td><td>Up to 2×2: about 5,000 SFT steps, 25 to 40 min. 3×2, 2×3 and 3×3 (long answers, about 1.5 steps/s): 20,000 to 30,000 steps, 4 to 5 h. Making the data takes under a minute on the CPU.</td></tr>
+<tr><td>Risk for 12.6M</td><td>2×2 and anything × 1: fits well. 3×2 and 3×3: likely, not certain. Answers up to 366 tokens leave little room, and one slip ruins the answer. If 3×3 stalls, try a shorter step format before giving up.</td></tr>
+</table>
+
+<h2>1c. What the multiplication data looks like (real lines, one per size)</h2>
+<p class="sub">Made by the format code and each checked against Python's own a × b: 9 of 9 match. Saved as multiplication_samples.json.</p>
+<details open><summary>1×1: Question: 2 x 1 = ? &nbsp; → 2</summary><pre>{
+ &quot;prompt&quot;: &quot;Question: 2 x 1 = ?\n&quot;,
+ &quot;completion&quot;: &quot;&lt;think&gt; row 1: 2x1=2 w2 c0. row 2. &lt;/think&gt; Answer: 2&quot;,
+ &quot;answer&quot;: 2
+}</pre></details>
+<details><summary>2×1: Question: 45 x 4 = ? &nbsp; → 180</summary><pre>{
+ &quot;prompt&quot;: &quot;Question: 45 x 4 = ?\n&quot;,
+ &quot;completion&quot;: &quot;&lt;think&gt; row 4: 5x4=20 w0 c2. 4x4=16+2=18 w8 c1. row 180. &lt;/think&gt; Answer: 180&quot;,
+ &quot;answer&quot;: 180
+}</pre></details>
+<details><summary>1×2: Question: 4 x 27 = ? &nbsp; → 108</summary><pre>{
+ &quot;prompt&quot;: &quot;Question: 4 x 27 = ?\n&quot;,
+ &quot;completion&quot;: &quot;&lt;think&gt; row 7: 4x7=28 w8 c2. row 28.\nrow 2: 4x2=8 w8 c0. row 8 then 0 -&gt; 80.\nadd: 28 + 80. col 1: 8+0=8 w8 c0. col 2: 2+8=10 w0 c1. = 108. &lt;/think&gt; Answer: 108&quot;,
+ &quot;answer&quot;: 108
+}</pre></details>
+<details open><summary>2×2: Question: 23 x 96 = ? &nbsp; → 2208</summary><pre>{
+ &quot;prompt&quot;: &quot;Question: 23 x 96 = ?\n&quot;,
+ &quot;completion&quot;: &quot;&lt;think&gt; row 6: 3x6=18 w8 c1. 2x6=12+1=13 w3 c1. row 138.\nrow 9: 3x9=27 w7 c2. 2x9=18+2=20 w0 c2. row 207 then 0 -&gt; 2070.\nadd: 138 + 2070. col 1: 8+0=8 w8 c0. col 2: 3+7=10 w0 c1. col 3: 1+0+1=2 w2 c0. col 4: 0+2=2 w2 c0. = 2208. &lt;/think&gt; Answer: 2208&quot;,
+ &quot;answer&quot;: 2208
+}</pre></details>
+<details><summary>3×1: Question: 858 x 9 = ? &nbsp; → 7722</summary><pre>{
+ &quot;prompt&quot;: &quot;Question: 858 x 9 = ?\n&quot;,
+ &quot;completion&quot;: &quot;&lt;think&gt; row 9: 8x9=72 w2 c7. 5x9=45+7=52 w2 c5. 8x9=72+5=77 w7 c7. row 7722. &lt;/think&gt; Answer: 7722&quot;,
+ &quot;answer&quot;: 7722
+}</pre></details>
+<details><summary>1×3: Question: 2 x 704 = ? &nbsp; → 1408</summary><pre>{
+ &quot;prompt&quot;: &quot;Question: 2 x 704 = ?\n&quot;,
+ &quot;completion&quot;: &quot;&lt;think&gt; row 4: 2x4=8 w8 c0. row 8.\nrow 0: 2x0=0 w0 c0. row 0 then 0 -&gt; 0.\nrow 7: 2x7=14 w4 c1. row 14 then 00 -&gt; 1400.\nadd: 8 + 0 + 1400. col 1: 8+0+0=8 w8 c0. col 2: 0+0+0=0 w0 c0. col 3: 0+0+4=4 w4 c0. col 4: 0+0+1=1 w1 c0. = 1408. &lt;/think&gt; Answer: 1408&quot;,
+ &quot;answer&quot;: 1408
+}</pre></details>
+<details><summary>3×2: Question: 532 x 14 = ? &nbsp; → 7448</summary><pre>{
+ &quot;prompt&quot;: &quot;Question: 532 x 14 = ?\n&quot;,
+ &quot;completion&quot;: &quot;&lt;think&gt; row 4: 2x4=8 w8 c0. 3x4=12 w2 c1. 5x4=20+1=21 w1 c2. row 2128.\nrow 1: 2x1=2 w2 c0. 3x1=3 w3 c0. 5x1=5 w5 c0. row 532 then 0 -&gt; 5320.\nadd: 2128 + 5320. col 1: 8+0=8 w8 c0. col 2: 2+2=4 w4 c0. col 3: 1+3=4 w4 c0. col 4: 2+5=7 w7 c0. = 7448. &lt;/think&gt; Answer: 7448&quot;,
+ &quot;answer&quot;: 7448
+}</pre></details>
+<details><summary>2×3: Question: 13 x 195 = ? &nbsp; → 2535</summary><pre>{
+ &quot;prompt&quot;: &quot;Question: 13 x 195 = ?\n&quot;,
+ &quot;completion&quot;: &quot;&lt;think&gt; row 5: 3x5=15 w5 c1. 1x5=5+1=6 w6 c0. row 65.\nrow 9: 3x9=27 w7 c2. 1x9=9+2=11 w1 c1. row 117 then 0 -&gt; 1170.\nrow 1: 3x1=3 w3 c0. 1x1=1 w1 c0. row 13 then 00 -&gt; 1300.\nadd: 65 + 1170 + 1300. col 1: 5+0+0=5 w5 c0. col 2: 6+7+0=13 w3 c1. col 3: 0+1+3+1=5 w5 c0. col 4: 0+1+1=2 w2 c0. = 2535. &lt;/think&gt; Answer: 2535&quot;,
+ &quot;answer&quot;: 2535
+}</pre></details>
+<details><summary>3×3: Question: 323 x 338 = ? &nbsp; → 109174</summary><pre>{
+ &quot;prompt&quot;: &quot;Question: 323 x 338 = ?\n&quot;,
+ &quot;completion&quot;: &quot;&lt;think&gt; row 8: 3x8=24 w4 c2. 2x8=16+2=18 w8 c1. 3x8=24+1=25 w5 c2. row 2584.\nrow 3: 3x3=9 w9 c0. 2x3=6 w6 c0. 3x3=9 w9 c0. row 969 then 0 -&gt; 9690.\nrow 3: 3x3=9 w9 c0. 2x3=6 w6 c0. 3x3=9 w9 c0. row 969 then 00 -&gt; 96900.\nadd: 2584 + 9690 + 96900. col 1: 4+0+0=4 w4 c0. col 2: 8+9+0=17 w7 c1. col 3: 5+6+9+1=21 w1 c2. col 4: 2+9+6+2=19 w9 c1. col 5: 0+0+9+1=10 w0 c1. = 109174. &lt;/think&gt; Answer: 109174&quot;,
+ &quot;answer&quot;: 109174
+}</pre></details>
+
+<h2>2. One prompt can hold one, two or three tasks, in any mix</h2>
+<pre>[1] story ... Q: Where is the ball?
+[2] story ... Q: How many times does the word "red" appear?
+&lt;think&gt; [1] line 1: ball box. ... [2] line 1 has 0, total 0. ... &lt;/think&gt; Answer: [1] bag [2] 3</pre>
+<p>Each task gets its own numbered block with its own short story. Each answer is scored on its own, plus "all answers right".</p>
+<div class="bar"><div style="width:40%;background:#30363d">1 task: 40%</div><div style="width:35%;background:#1f6feb">2 tasks: 35%</div><div style="width:25%;background:#8957e5">3 tasks: 25%</div></div>
+<p class="sub">The order of tasks is shuffled. The same task can appear twice ("count" and "count"). Every task and every count of tasks is balanced in training.</p>
+
+<h2>3. Size limits that fit 512 tokens</h2>
+<table><tr><th></th><th>Story</th><th>Question</th><th>Steps + answer</th></tr>
+<tr><td>One task block (most)</td><td>3 to 5 lines, about 80 tokens (max 125)</td><td>about 15</td><td>about 60 (max 80)</td></tr>
+<tr><td>Three tasks (worst case)</td><td colspan="2">Full size: 3 × (125 + 15) = 420, plus 3 × 80 for steps = 660. Too long. So with 3 tasks, stories are capped at 4 lines: about 3 × 110 = 330</td><td>3 × 55 = 165, so about 495 in total. Fits.</td></tr>
+</table>
+<p class="sub">Multiply: see the "Fits with" column in 1b. 3 × 3 is always asked alone. Rule for the data maker: throw away any question longer than 500 tokens, and record how many were thrown away.</p>
+
+<h2>4. Shortcut checks, written into the data maker</h2>
+<table><tr><th>Task</th><th>Dumb rules that must stay near guessing (within 10 points)</th><th>Break-it tests saved with the data</th></tr>
+<tr><td>A</td><td>word alone; lines yes/no; most repeated odd word; letters-only match</td><td>made-up word, CAPITALS, "dogs" vs "dog", copies moved, 4 to 5 copies</td></tr>
+<tr><td>B</td><td>last place said; most-said place; the place of the last move of ANY object; first place</td><td>swap the order of two moves; add a decoy move; rename the object</td></tr>
+<tr><td>C</td><td>first name said; last name said; most-said name; "tallest = the name in the last clue"</td><td>shuffle the clues (answer stays); flip one clue (answer moves); ask "shortest" instead</td></tr>
+<tr><td>D</td><td>last number; sum of all numbers; first number; the biggest number</td><td>change one number (answer moves by that much); swap "gives" and "finds"</td></tr>
+<tr><td>Mix</td><td>answer to task 2 guessed from task 1's answer; copying the same answer to every block</td><td>swap the block order (each answer must follow its block)</td></tr>
+</table>
+
+<h2>5. Held-out splits (test only, never in training or dev)</h2>
+<div class="grid">
+<div class="tile" style="--c:#58a6ff"><h3>New words / names</h3><p>200 count words, 20 names, 10 objects, 10 places: never asked and never in any story of training.</p></div>
+<div class="tile" style="--c:#8957e5"><h3>New mixes</h3><p>Hold out 1 pair (for example B+D) and 1 triple (for example A+C+D). Train all the other mixes.</p></div>
+<div class="tile" style="--c:#d29922"><h3>A bit longer</h3><p>One step more than training (6 moves, 4 clues, 4 math steps). Reported apart, as "stretch". Not a pass or fail.</p></div>
+<div class="tile" style="--c:#3fb950"><h3>Handmade</h3><p>40 stories written by hand, answers balanced, new words only.</p></div>
+</div>
+
+<h2>6. Order of work and time</h2>
+<div class="steps">
+<div class="step" style="--c:#58a6ff"><b>0. Fix counting data</b> (audit flags 1 to 7), then SFT from <code>reasoning_sft_v6_same_time</code>. About 6,000 steps, about 25 min. Audit: new words must beat 25% by a lot.</div>
+<div class="step" style="--c:#3fb950"><b>1. Make B, C, D data</b> (CPU, a few minutes each). Audit each data set before training: dumb rules, balance, overlap, held-out names.</div>
+<div class="step" style="--c:#d29922"><b>2. SFT on single tasks</b>, mixed with 30% counting so it isn't forgotten. About 10,000 steps, 45 to 60 min.</div>
+<div class="step" style="--c:#db61a2"><b>3. SFT on mixes of 1, 2 and 3 tasks.</b> Longer prompts, so about 1.5 steps/s. 10,000 steps ≈ 2 h. Dev picks the model.</div>
+<div class="step" style="--c:#3fb950"><b>3b. Multiply curriculum</b> (task E, section 1b), first alone, then in mixes. Audit after 2 × 2, before 3-digit sizes start.</div>
+<div class="step" style="--c:#8b949e"><b>4. Audit</b> (a separate thread, before anything else): held-out words and mixes, break-it tests, steps checked.</div>
+<div class="step" style="--c:#cf222e"><b>5. GRPO only if it earns it.</b> Reward = answers right (not "matches the program's text"). Always run plain SFT for the same time next to it. Keep GRPO only if it beats that SFT on dev.</div>
+</div>
+<p class="sub">Every run before step 4 starts only after the audit thread says go.</p>
+
+<h2>7. Too hard for 12.6M (don't try yet)</h2>
+<table><tr><th>Too hard</th><th>Why</th></tr>
+<tr><td>Real word problems (GSM8K)</td><td>Need wide vocabulary and world knowledge. This model is trained on TinyStories only.</td></tr>
+<tr><td>More than 4 people, objects or steps per task</td><td>Steps get long and errors add up. The audit showed it fails at once past what training saw (0% at 4 to 5 copies).</td></tr>
+<tr><td>Word math with two-digit numbers (task D)</td><td>Keep D small (0 to 9). Big numbers belong in task E, where every digit step is written out.</td></tr>
+<tr><td>4 × 4 digits or more, or multiplying with no steps</td><td>Over 500 tokens with steps, which doesn't fit. One slip ruins the answer, and it won't fit beside another task. Without steps, small models only memorize.</td></tr>
+<tr><td>Answers with no written steps</td><td>Small models need the steps written out. Without them it falls back to guessing.</td></tr>
+<tr><td>More than 3 tasks or stories longer than 5 lines</td><td>Doesn't fit in 512 tokens.</td></tr>
+</table>
+<footer>Based on the audit: lab3-mmoza\docs_local\10_reasoning_audit\reasoning_audit.html. Time estimates come from the measured 4 SFT steps/s at batch 32 on the RTX 3050 with about 140-token questions. Longer mixed prompts will be slower; the numbers above are estimates.</footer>
+</main></body></html>

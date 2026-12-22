@@ -1,0 +1,95 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Plan: multi-task reasoning for the 12.6M model</title>
+<style>
+:root{color-scheme:dark;--bg:#16181c;--fg:#e6e6e3;--muted:#a0a4ab;--line:#2f333a;--card:#1d2026;--acc:#58a6ff;--ok:#1a7f37;--bad:#cf222e;--warn:#b07800}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15.5px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1040px;margin:0 auto;padding:34px 22px 80px}h1{font-size:27px;margin:0 0 4px}h2{font-size:20px;margin:34px 0 10px}
+.sub{color:var(--muted);margin:0 0 18px}code{font:13px ui-monospace,Consolas,monospace}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(235px,1fr));gap:10px}
+.tile{background:var(--card);border:1px solid var(--line);border-top:5px solid var(--c);border-radius:10px;padding:10px 14px}
+.tile h3{margin:0 0 4px;font-size:16px}.tile p{margin:4px 0;font-size:14px;color:var(--muted)}
+table{border-collapse:collapse;width:100%;background:var(--card);font-size:14.5px}
+th,td{border-bottom:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}th{color:var(--muted);font-weight:600}
+pre{white-space:pre-wrap;font:12.5px ui-monospace,Consolas,monospace;background:#0f1115;padding:10px;border-radius:8px;margin:6px 0}
+details{background:var(--card);border:1px solid var(--line);border-radius:10px;margin:8px 0;padding:8px 14px}summary{cursor:pointer;font-weight:600}
+.bar{display:flex;height:30px;border-radius:8px;overflow:hidden;font-size:12px;font-weight:700;color:#fff}.bar div{display:flex;align-items:center;justify-content:center}
+.steps{counter-reset:s}.step{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--c);border-radius:10px;padding:8px 14px;margin:8px 0}
+.step b{color:var(--c)}
+footer{margin-top:36px;padding-top:14px;border-top:1px solid var(--line);color:var(--muted);font-size:14px}
+</style></head><body><main>
+<h1>Plan: multi-task reasoning for the 12.6M model</h1>
+<p class="sub">This is a plan only: no data made, no training started. 2026-12-22. The model has 12,608,672 parameters (384 wide, 6 layers, 6 heads, 2 key/value heads), reads at most 512 tokens and has 8,192 tokens in its vocabulary.</p>
+
+<h2>1. Four tasks, each checked by a program</h2>
+<div class="grid">
+<div class="tile" style="--c:#58a6ff"><h3>A. Count (keep)</h3><p>"How many times does the word X appear?" Answers 0 to 5. Fix it first: see the audit page.</p></div>
+<div class="tile" style="--c:#3fb950"><h3>B. Where is it</h3><p>2 objects, 3 places, 3 to 5 moves, and some moves of the other object as decoys. "Where is the ball?"</p></div>
+<div class="tile" style="--c:#d29922"><h3>C. Who is first</h3><p>3 or 4 people, 2 or 3 clues ("Ann is taller than Ben"). "Who is the tallest?" or "...the shortest?"</p></div>
+<div class="tile" style="--c:#db61a2"><h3>D. Word math</h3><p>2 or 3 steps of + and −, numbers 0 to 9, results 0 to 15. "How many apples does Sam have?"</p></div>
+</div>
+
+<details open><summary>Step format of each task (the program writes the correct steps)</summary>
+<pre>A  1. Tom saw a dog. 2. The dog ran. ...  Q: How many times does the word "dog" appear?
+   line 1 has 1, total 1. line 2 has 1, total 2. ...                          -> 2
+B  1. Mia puts the ball in the box. 2. Tom puts the cup in the bag. 3. Mia moves the ball to the bag.
+   Q: Where is the ball?
+   line 1: ball box. line 2: ball box. line 3: ball bag.                       -> bag
+C  1. Ann is taller than Ben. 2. Cal is taller than Ann.  Q: Who is the tallest?
+   Ben &lt; Ann. Ann &lt; Cal. order: Ben &lt; Ann &lt; Cal.                             -> Cal
+D  1. Sam has 3 apples. 2. He finds 2 more. 3. He gives 1 to Mia.  Q: How many apples does Sam have?
+   3. 3 + 2 = 5. 5 - 1 = 4.                                                     -> 4</pre></details>
+
+<h2>2. One prompt can hold one, two or three tasks, in any mix</h2>
+<pre>[1] story ... Q: Where is the ball?
+[2] story ... Q: How many times does the word "red" appear?
+&lt;think&gt; [1] line 1: ball box. ... [2] line 1 has 0, total 0. ... &lt;/think&gt; Answer: [1] bag [2] 3</pre>
+<p>Each task gets its own numbered block with its own short story. Each answer is scored on its own, plus "all answers right".</p>
+<div class="bar"><div style="width:40%;background:#30363d">1 task: 40%</div><div style="width:35%;background:#1f6feb">2 tasks: 35%</div><div style="width:25%;background:#8957e5">3 tasks: 25%</div></div>
+<p class="sub">The order of tasks is shuffled. The same task can appear twice ("count" and "count"). Every task and every count of tasks is balanced in training.</p>
+
+<h2>3. Size limits that fit 512 tokens</h2>
+<table><tr><th></th><th>Story</th><th>Question</th><th>Steps + answer</th></tr>
+<tr><td>One task block (most)</td><td>3 to 5 lines, about 80 tokens (max 125)</td><td>about 15</td><td>about 60 (max 80)</td></tr>
+<tr><td>Three tasks (worst case)</td><td colspan="2">Full size: 3 × (125 + 15) = 420, plus 3 × 80 for steps = 660. Too long. So with 3 tasks, stories are capped at 4 lines: about 3 × 110 = 330</td><td>3 × 55 = 165, so about 495 in total. Fits.</td></tr>
+</table>
+<p class="sub">Rule for the data maker: throw away any question longer than 500 tokens, and record how many were thrown away.</p>
+
+<h2>4. Shortcut checks, written into the data maker</h2>
+<table><tr><th>Task</th><th>Dumb rules that must stay near guessing (within 10 points)</th><th>Break-it tests saved with the data</th></tr>
+<tr><td>A</td><td>word alone; lines yes/no; most repeated odd word; letters-only match</td><td>made-up word, CAPITALS, "dogs" vs "dog", copies moved, 4 to 5 copies</td></tr>
+<tr><td>B</td><td>last place said; most-said place; the place of the last move of ANY object; first place</td><td>swap the order of two moves; add a decoy move; rename the object</td></tr>
+<tr><td>C</td><td>first name said; last name said; most-said name; "tallest = the name in the last clue"</td><td>shuffle the clues (answer stays); flip one clue (answer moves); ask "shortest" instead</td></tr>
+<tr><td>D</td><td>last number; sum of all numbers; first number; the biggest number</td><td>change one number (answer moves by that much); swap "gives" and "finds"</td></tr>
+<tr><td>Mix</td><td>answer to task 2 guessed from task 1's answer; copying the same answer to every block</td><td>swap the block order (each answer must follow its block)</td></tr>
+</table>
+
+<h2>5. Held-out splits (test only, never in training or dev)</h2>
+<div class="grid">
+<div class="tile" style="--c:#58a6ff"><h3>New words / names</h3><p>200 count words, 20 names, 10 objects, 10 places: never asked and never in any story of training.</p></div>
+<div class="tile" style="--c:#8957e5"><h3>New mixes</h3><p>Hold out 1 pair (for example B+D) and 1 triple (for example A+C+D). Train all the other mixes.</p></div>
+<div class="tile" style="--c:#d29922"><h3>A bit longer</h3><p>One step more than training (6 moves, 4 clues, 4 math steps). Reported apart, as "stretch". Not a pass or fail.</p></div>
+<div class="tile" style="--c:#3fb950"><h3>Handmade</h3><p>40 stories written by hand, answers balanced, new words only.</p></div>
+</div>
+
+<h2>6. Order of work and time</h2>
+<div class="steps">
+<div class="step" style="--c:#58a6ff"><b>0. Fix counting data</b> (audit flags 1 to 7), then SFT from <code>reasoning_sft_v6_same_time</code>. About 6,000 steps, about 25 min. Audit: new words must beat 25% by a lot.</div>
+<div class="step" style="--c:#3fb950"><b>1. Make B, C, D data</b> (CPU, a few minutes each). Audit each data set before training: dumb rules, balance, overlap, held-out names.</div>
+<div class="step" style="--c:#d29922"><b>2. SFT on single tasks</b>, mixed with 30% counting so it isn't forgotten. About 10,000 steps, 45 to 60 min.</div>
+<div class="step" style="--c:#db61a2"><b>3. SFT on mixes of 1, 2 and 3 tasks.</b> Longer prompts, so about 1.5 steps/s. 10,000 steps ≈ 2 h. Dev picks the model.</div>
+<div class="step" style="--c:#8b949e"><b>4. Audit</b> (a separate thread, before anything else): held-out words and mixes, break-it tests, steps checked.</div>
+<div class="step" style="--c:#cf222e"><b>5. GRPO only if it earns it.</b> Reward = answers right (not "matches the program's text"). Always run plain SFT for the same time next to it. Keep GRPO only if it beats that SFT on dev.</div>
+</div>
+<p class="sub">Every run before step 4 starts only after the audit thread says go.</p>
+
+<h2>7. Too hard for 12.6M (don't try yet)</h2>
+<table><tr><th>Too hard</th><th>Why</th></tr>
+<tr><td>Real word problems (GSM8K)</td><td>Need wide vocabulary and world knowledge. This model is trained on TinyStories only.</td></tr>
+<tr><td>More than 4 people, objects or steps per task</td><td>Steps get long and errors add up. The audit showed it fails at once past what training saw (0% at 4 to 5 copies).</td></tr>
+<tr><td>Two-digit math or results above 20</td><td>Numbers split into several tokens, so each needs its own skill.</td></tr>
+<tr><td>Answers with no written steps</td><td>Small models need the steps written out. Without them it falls back to guessing.</td></tr>
+<tr><td>More than 3 tasks or stories longer than 5 lines</td><td>Doesn't fit in 512 tokens.</td></tr>
+</table>
+<footer>Based on the audit: lab3-mmoza\docs_local\10_reasoning_audit\reasoning_audit.html. Time estimates come from the measured 4 SFT steps/s at batch 32 on the RTX 3050 with about 140-token questions. Longer mixed prompts will be slower; the numbers above are estimates.</footer>
+</main></body></html>

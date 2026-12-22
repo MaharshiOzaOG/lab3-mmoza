@@ -1,0 +1,337 @@
+{
+ "fair/train": {
+  "n": 95520,
+  "answer_differs_from_my_count": 0,
+  "steps_differ": 0,
+  "prompt_contains_answer_markers": 1,
+  "examples": []
+ },
+ "fair/dev": {
+  "n": 2388,
+  "answer_differs_from_my_count": 0,
+  "steps_differ": 0,
+  "prompt_contains_answer_markers": 0,
+  "examples": []
+ },
+ "fair/test": {
+  "n": 4776,
+  "answer_differs_from_my_count": 0,
+  "steps_differ": 0,
+  "prompt_contains_answer_markers": 0,
+  "examples": []
+ },
+ "v6_short/train": {
+  "n": 45280,
+  "answer_differs_from_my_count": 0,
+  "steps_differ": 0,
+  "prompt_contains_answer_markers": 0,
+  "examples": []
+ },
+ "v6_short/dev": {
+  "n": 2264,
+  "answer_differs_from_my_count": 0,
+  "steps_differ": 0,
+  "prompt_contains_answer_markers": 0,
+  "examples": []
+ },
+ "v6_short/test": {
+  "n": 4528,
+  "answer_differs_from_my_count": 0,
+  "steps_differ": 0,
+  "prompt_contains_answer_markers": 0,
+  "examples": []
+ },
+ "fair_long/train": {
+  "n": 42840,
+  "answer_differs_from_my_count": 0,
+  "steps_differ": 0,
+  "prompt_contains_answer_markers": 0,
+  "examples": []
+ },
+ "fair_long/dev": {
+  "n": 2142,
+  "answer_differs_from_my_count": 0,
+  "steps_differ": 0,
+  "prompt_contains_answer_markers": 0,
+  "examples": []
+ },
+ "fair_long/test": {
+  "n": 4284,
+  "answer_differs_from_my_count": 0,
+  "steps_differ": 0,
+  "prompt_contains_answer_markers": 0,
+  "examples": []
+ },
+ "fair_new_words/test": {
+  "n": 4640,
+  "answer_differs_from_my_count": 0,
+  "steps_differ": 0,
+  "prompt_contains_answer_markers": 0,
+  "examples": []
+ }
+}
+{
+ "fair/train": {
+  "answers": {
+   "0": 23880,
+   "1": 23880,
+   "2": 23880,
+   "3": 23880
+  },
+  "words": 199,
+  "words_not_perfectly_balanced": 0,
+  "answers_by_number_of_lines": {
+   "3": {
+    "0": 7960,
+    "1": 7960,
+    "2": 7960,
+    "3": 7960
+   },
+   "4": {
+    "0": 7960,
+    "1": 7960,
+    "2": 7960,
+    "3": 7960
+   },
+   "5": {
+    "0": 7960,
+    "1": 7960,
+    "2": 7960,
+    "3": 7960
+   }
+  }
+ },
+ "fair/dev": {
+  "answers": {
+   "0": 597,
+   "1": 597,
+   "2": 597,
+   "3": 597
+  },
+  "words": 199,
+  "words_not_perfectly_balanced": 0,
+  "answers_by_number_of_lines": {
+   "3": {
+    "0": 199,
+    "1": 199,
+    "2": 199,
+    "3": 199
+   },
+   "4": {
+    "0": 199,
+    "1": 199,
+    "2": 199,
+    "3": 199
+   },
+   "5": {
+    "0": 199,
+    "1": 199,
+    "2": 199,
+    "3": 199
+   }
+  }
+ },
+ "fair/test": {
+  "answers": {
+   "0": 1194,
+   "1": 1194,
+   "2": 1194,
+   "3": 1194
+  },
+  "words": 199,
+  "words_not_perfectly_balanced": 0,
+  "answers_by_number_of_lines": {
+   "3": {
+    "0": 398,
+    "1": 398,
+    "2": 398,
+    "3": 398
+   },
+   "4": {
+    "0": 398,
+    "1": 398,
+    "2": 398,
+    "3": 398
+   },
+   "5": {
+    "0": 398,
+    "1": 398,
+    "2": 398,
+    "3": 398
+   }
+  }
+ },
+ "v6_short/train": {
+  "answers": {
+   "0": 11320,
+   "1": 11320,
+   "2": 11320,
+   "3": 11320
+  },
+  "words": 97,
+  "words_not_perfectly_balanced": 0,
+  "answers_by_number_of_lines": {
+   "3": {
+    "0": 3640,
+    "1": 3640,
+    "2": 3640,
+    "3": 3640
+   },
+   "4": {
+    "0": 3880,
+    "1": 3880,
+    "2": 3880,
+    "3": 3880
+   },
+   "5": {
+    "0": 3800,
+    "1": 3800,
+    "2": 3800,
+    "3": 3800
+   }
+  }
+ },
+ "v6_short/dev": {
+  "answers": {
+   "0": 566,
+   "1": 566,
+   "2": 566,
+   "3": 566
+  },
+  "words": 97,
+  "words_not_perfectly_balanced": 0,
+  "answers_by_number_of_lines": {
+   "3": {
+    "0": 182,
+    "1": 182,
+    "2": 182,
+    "3": 182
+   },
+   "4": {
+    "0": 194,
+    "1": 194,
+    "2": 194,
+    "3": 194
+   },
+   "5": {
+    "0": 190,
+    "1": 190,
+    "2": 190,
+    "3": 190
+   }
+  }
+ },
+ "v6_short/test": {
+  "answers": {
+   "0": 1132,
+   "1": 1132,
+   "2": 1132,
+   "3": 1132
+  },
+  "words": 97,
+  "words_not_perfectly_balanced": 0,
+  "answers_by_number_of_lines": {
+   "3": {
+    "0": 364,
+    "1": 364,
+    "2": 364,
+    "3": 364
+   },
+   "4": {
+    "0": 388,
+    "1": 388,
+    "2": 388,
+    "3": 388
+   },
+   "5": {
+    "0": 380,
+    "1": 380,
+    "2": 380,
+    "3": 380
+   }
+  }
+ },
+ "fair_long/train": {
+  "answers": {
+   "0": 7140,
+   "1": 7140,
+   "2": 7140
+{
+ "fair: learn on fair/train, score on test": {
+  "word": 0.25,
+  "word+lines": 0.25,
+  "lines+length": 0.2944,
+  "word_there_at_all": 0.5,
+  "there+lines+length": 0.5444,
+  "which_lines_have_it(yes/no)": 0.9227,
+  "substring_count(no word edges)": 0.9531,
+  "case_sensitive_count": 0.7749,
+  "space_split_count": 0.7196,
+  "word+first_letters_of_lines": 0.2812,
+  "RULE substring count": 0.9374,
+  "RULE case-sensitive count": 0.7749,
+  "RULE space-split count": 0.7196,
+  "RULE lines-with-word (yes/no)": 0.9227,
+  "most common answer": 0.25
+ },
+ "v6_short: learn on v6_short/train, score on test": {
+  "word": 0.25,
+  "word+lines": 0.25,
+  "lines+length": 0.2867,
+  "word_there_at_all": 0.5,
+  "there+lines+length": 0.5411,
+  "which_lines_have_it(yes/no)": 0.7504,
+  "substring_count(no word edges)": 0.9154,
+  "case_sensitive_count": 0.792,
+  "space_split_count": 0.7562,
+  "word+first_letters_of_lines": 0.2597,
+  "RULE substring count": 0.89,
+  "RULE case-sensitive count": 0.792,
+  "RULE space-split count": 0.7562,
+  "RULE lines-with-word (yes/no)": 0.75,
+  "most common answer": 0.25
+ },
+ "fair_long: learn on fair_long/train, score on test": {
+  "word": 0.1667,
+  "word+lines": 0.1667,
+  "lines+length": 0.1921,
+  "word_there_at_all": 0.3333,
+  "there+lines+length": 0.3588,
+  "which_lines_have_it(yes/no)": 0.9127,
+  "substring_count(no word edges)": 0.9342,
+  "case_sensitive_count": 0.6541,
+  "space_split_count": 0.6188,
+  "word+first_letters_of_lines": 0.1685,
+  "RULE substring count": 0.9211,
+  "RULE case-sensitive count": 0.6541,
+  "RULE space-split count": 0.6188,
+  "RULE lines-with-word (yes/no)": 0.9129,
+  "most common answer": 0.1667
+ },
+ "fair_new_words: learn on fair/train, score on test": {
+  "word": 0.25,
+  "word+lines": 0.25,
+  "lines+length": 0.2987,
+  "word_there_at_all": 0.5,
+  "there+lines+length": 0.5487,
+  "which_lines_have_it(yes/no)": 0.9672,
+  "substring_count(no word edges)": 0.9838,
+  "case_sensitive_count": 0.7944,
+  "space_split_count": 0.6131,
+  "word+first_letters_of_lines": 0.25,
+  "RULE substring count": 0.9761,
+  "RULE case-sensitive count": 0.7944,
+  "RULE space-split count": 0.6131,
+  "RULE lines-with-word (yes/no)": 0.9672,
+  "most common answer": 0.25
+ }
+}
+fair/dev {'n': 2388, 'same_story_exact': 0, 'same_story_ignoring_case_punct': 0, 'same_story_and_word': 0, 'share_of_lines_seen_in_any_training_story': 0.0811, 'near_duplicate_sample': 2388, 'near_dup_jaccard>=0.8': 1, 'near_dup_jaccard>=0.5': 1, 'near_dup_examples': ['"I don\'t know," replied Dory. | "Let\'s go see!"  They swam towards the loud noise and found a big whale. | The whale was singing a loud song. | "That\'s amazing!" said Nemo. | "I know, right?" said Dory.']}
+fair/test {'n': 4776, 'same_story_exact': 1, 'same_story_ignoring_case_punct': 1, 'same_story_and_word': 0, 'share_of_lines_seen_in_any_training_story': 0.0762, 'near_duplicate_sample': 2500, 'near_dup_jaccard>=0.8': 1, 'near_dup_jaccard>=0.5': 2, 'near_dup_examples': ['But no one heard them. | No one saw them. | No one came.']}
+v6_short/dev {'n': 2264, 'same_story_exact': 0, 'same_story_ignoring_case_punct': 0, 'same_story_and_word': 0, 'share_of_lines_seen_in_any_training_story': 0.0858, 'near_duplicate_sample': 2264, 'near_dup_jaccard>=0.8': 0, 'near_dup_jaccard>=0.5': 5, 'near_dup_examples': []}
+v6_short/test {'n': 4528, 'same_story_exact': 0, 'same_story_ignoring_case_punct': 0, 'same_story_and_word': 0, 'share_of_lines_seen_in_any_training_story': 0.0852, 'near_duplicate_sample': 2500, 'near_dup_jaccard>=0.8': 1, 'near_dup_jaccard>=0.5': 6, 'near_dup_examples': ['"No, that will take too long and make a big mess," Ben said. | "Maybe we can use the rake to pull the apples down," Lila said. | "No, that will hurt the tree and make it sad," Ben said. | "Maybe we can use the bucket to catch the apples when they drop," Lila said. | "No, that will not work because we cannot reach the apples," Ben said.']}
+fair_long/dev {'n': 2142, 'same_story_exact': 0, 'same_story_ignoring_case_punct': 0, 'same_story_and_word': 0, 'share_of_lines_seen_in_any_training_story': 0.0816, 'near_duplicate_sample': 2142, 'near_dup_jaccard>=0.8': 1, 'near_dup_jaccard>=0.5': 2, 'near_dup_examples': ['They would gather some toys to play with and some food to eat. | Joe would get to pick what picnic food they would eat that day. | He liked to pick sandwiches, apples and cookies. | Joe and his mom would also gather some flowers. | Joe liked to make a bouquet of pretty flowers and show them to his mom. | She would smile and tell him how beautiful they were. | After an hour, it was time to go home.']}
+fair_long/test {'n': 4284, 'same_story_exact': 0, 'same_story_ignoring_case_punct': 0, 'same_story_and_word': 0, 'share_of_lines_seen_in_any_training_story': 0.0853, 'near_duplicate_sample': 2500, 'near_dup_jaccard>=0.8': 0, 'near_dup_jaccard>=0.5': 1, 'near_dup_examples': []}
+fair_new_words/test {'n': 4640, 'same_story_exact': 0, 'same_story_ignoring_case_punct': 0, 'same_story_and_word': 0, 'share_of_lines_seen_in_any_training_story': 0.0639, 'near_duplicate_sample': 2500, 'near_dup_jaccard>=0.8': 0, 'near_dup_jaccard>=0.5': 2, 'near_dup_examples': []}
+{'fair': 0, 'v6_short': 0, 'fair_long': 0} {'n_words': 200, 'also_asked_in_any_train_set': ['zoom'], 'count_overlap': 1}
+DONE

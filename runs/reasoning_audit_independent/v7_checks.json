@@ -1,0 +1,250 @@
+{
+ "1_train": {
+  "n": 100000,
+  "answer_wrong_by_my_count": 0,
+  "answers": {
+   "0": 24971,
+   "1": 25201,
+   "2": 24847,
+   "3": 24981
+  },
+  "different_words": 5167
+ },
+ "1_dev": {
+  "n": 2000,
+  "answer_wrong_by_my_count": 0,
+  "answers": {
+   "0": 484,
+   "1": 497,
+   "2": 525,
+   "3": 494
+  },
+  "different_words": 1657
+ },
+ "1_test": {
+  "n": 4000,
+  "answer_wrong_by_my_count": 0,
+  "answers": {
+   "0": 964,
+   "1": 996,
+   "2": 1021,
+   "3": 1019
+  },
+  "different_words": 2803
+ },
+ "2_held_out_words": {
+  "n_new_words": 200,
+  "n_handmade_words": 24,
+  "handmade_words": [
+   "apple",
+   "ball",
+   "bird",
+   "boat",
+   "book",
+   "bus",
+   "cake",
+   "car",
+   "cat",
+   "dog",
+   "door",
+   "duck",
+   "fish",
+   "frog",
+   "hat",
+   "key",
+   "milk",
+   "moon",
+   "rain",
+   "red",
+   "snow",
+   "star",
+   "tea",
+   "tree"
+  ],
+  "per_file": {
+   "output/reasoning/train.jsonl": {
+    "held_out_new_words_asked": [],
+    "handmade_words_asked": [
+     "apple",
+     "ball",
+     "bird",
+     "boat",
+     "book",
+     "cake",
+     "car",
+     "cat",
+     "dog",
+     "door",
+     "duck",
+     "fish",
+     "frog",
+     "hat",
+     "key",
+     "milk",
+     "moon",
+     "rain",
+     "red",
+     "snow",
+     "star",
+     "tea",
+     "tree"
+    ],
+    "questions_asking_them": 3794
+   },
+   "output/reasoning/rl_train.jsonl": {
+    "held_out_new_words_asked": [],
+    "handmade_words_asked": [
+     "apple",
+     "ball",
+     "bird",
+     "boat",
+     "book",
+     "bus",
+     "cake",
+     "car",
+     "cat",
+     "dog",
+     "door",
+     "duck",
+     "fish",
+     "frog",
+     "hat",
+     "key",
+     "milk",
+     "moon",
+     "rain",
+     "red",
+     "snow",
+     "star",
+     "tea",
+     "tree"
+    ],
+    "questions_asking_them": 5912
+   },
+   "output/reasoning_fair/train.jsonl": {
+    "held_out_new_words_asked": [],
+    "handmade_words_asked": [
+     "ball",
+     "bird",
+     "boat",
+     "book",
+     "cake",
+     "car",
+     "cat",
+     "dog",
+     "door",
+     "duck",
+     "fish",
+     "frog",
+     "rain",
+     "red",
+     "star",
+     "tree"
+    ],
+    "questions_asking_them": 7680
+   },
+   "output/reasoning_fair_long/train.jsonl": {
+    "held_out_new_words_asked": [],
+    "handmade_words_asked": [
+     "ball",
+     "bird",
+     "boat",
+     "cake",
+     "car",
+     "cat",
+     "dog",
+     "duck",
+     "fish",
+     "frog",
+     "tree"
+    ],
+    "questions_asking_them": 3960
+   },
+   "output/reasoning_v6_short/train.jsonl": {
+    "held_out_new_words_asked": [
+     "zoom"
+    ],
+    "handmade_words_asked": [
+     "ball",
+     "bird",
+     "car",
+     "fish",
+     "tree"
+    ],
+    "questions_asking_them": 2720
+   },
+   "output/reasoning_v7_any_word/train.jsonl": {
+    "held_out_new_words_asked": [],
+    "handmade_words_asked": [],
+    "questions_asking_them": 0
+   },
+   "output/reasoning_v7_any_word/dev.jsonl (used to choose the model)": {
+    "held_out_new_words_asked": [],
+    "handmade_words_asked": [],
+    "questions_asking_them": 0
+   }
+  },
+  "inside_v7_stories": {
+   "output/reasoning_v7_any_word/train.jsonl": {
+    "held_out_words_that_still_appear_inside_stories": 200,
+    "stories_containing_one": null
+   },
+   "output/reasoning_v7_any_word/dev.jsonl (used to choose the model)": {
+    "held_out_words_that_still_appear_inside_stories": 148,
+    "stories_containing_one": null
+   }
+  }
+ },
+ "2b_v7_test_words_also_asked_in_v7_train": "2803 of 2803",
+ "3_overlap": {
+  "fair_new_words/test": {
+   "n": 4640,
+   "same_story": 1,
+   "share_of_lines_seen_in_training": 0.0725,
+   "stories_with_3+_lines_seen": 22
+  },
+  "v7/test": {
+   "n": 4000,
+   "same_story": 0,
+   "share_of_lines_seen_in_training": 0.0487,
+   "stories_with_3+_lines_seen": 5
+  },
+  "v7/dev": {
+   "n": 2000,
+   "same_story": 0,
+   "share_of_lines_seen_in_training": 0.0456,
+   "stories_with_3+_lines_seen": 2
+  }
+ },
+ "4_shortcuts": {
+  "v7/test": {
+   "most repeated uncommon word's count (asked word not read)": 0.5933,
+   "present? then most-repeated uncommon word's count, else 0": 0.8343,
+   "present? then max(1, repeats of any uncommon word), else 0": 0.8343,
+   "number of uncommon words": 0.2525,
+   "substring count (no word edges)": 0.9968,
+   "lines with the word (yes/no)": 0.6345,
+   "LEARNED table (present, top repeat of uncommon word, # uncommon words, lines)": 0.8363
+  },
+  "fair_new_words/test (natural text)": {
+   "most repeated uncommon word's count (asked word not read)": 0.6394,
+   "present? then most-repeated uncommon word's count, else 0": 0.8856,
+   "present? then max(1, repeats of any uncommon word), else 0": 0.8856,
+   "number of uncommon words": 0.2647,
+   "substring count (no word edges)": 0.9761,
+   "lines with the word (yes/no)": 0.9672,
+   "LEARNED table from v7 (same features)": 0.8664
+  }
+ },
+ "5_asked_word_written_with_a_capital": {
+  "v7/train": 0.1336,
+  "fair/train (natural)": 0.2733,
+  "fair_new_words/test": 0.2694
+ },
+ "6_handmade_answers": {
+  "0": 4,
+  "1": 4,
+  "2": 8,
+  "3": 8
+ }
+}

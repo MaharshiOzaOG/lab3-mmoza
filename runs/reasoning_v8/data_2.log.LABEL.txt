@@ -1,0 +1,10 @@
+Run:      reasoning_v8 (count any word, stories of 3 to 10 lines)
+Verdict:  DATA - my checks pass; waiting for the independent audit, not trained on yet
+When:     2026-12-22 02:06
+What:     146,516 training questions (100,000 on renamed stories, 46,516 natural), 1,000 dev, 8,000 test in 7 kinds.
+Why:      The v7 data had a shortcut (count the odd word that repeats, 83%). Here that trick scores 44 to 49%.
+How:      One story, four words that are in it different numbers of times, all four asked.
+Code:     scripts\make_v8_questions.py; check: runs\reasoning_checks\check_v8.py
+Result:   0 wrong answers. 0 test words asked or present in training. 0 shared stories. Best trick tried: 70%
+          (only seeing in how many lines the word is, without counting inside a line).
+Files:    output\reasoning_v8\; runs\reasoning_v8\data_2.log

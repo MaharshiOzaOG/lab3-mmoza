@@ -1,0 +1,348 @@
+<!DOCTYPE html><meta charset=utf-8><title>Reasoning data v8</title><style>html{color-scheme:dark}body{font-family:Segoe UI,sans-serif;max-width:1250px;margin:24px auto;padding:0 16px;color:#e5e7eb;background:#0f172a}summary{cursor:pointer;font-size:17px;font-weight:600;margin:14px 0}small{color:#94a3b8;font-weight:400}.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:12px}.c{border:1px solid #334155;border-radius:8px;padding:10px;background:#1e293b}pre{white-space:pre-wrap;font:14px Consolas,monospace;margin:4px 0 10px}.o{color:#86efac}mark{background:#ca8a04;color:#fff}</style><h1>New counting data: any word, longer stories</h1><p>Yellow = the asked word. Green = the correct steps and answer. The first 6 of every file.</p><details open><summary>TRAINING: the model learns from these &nbsp; <small>train.jsonl, 146,516 questions</small></summary><div class=g><div class=c><pre>1. All of a sudden she was <mark>seeing</mark> confused.
+2. She saw a big hairy creature.
+3. She was scared and started to panic!
+4. The fly disobeyed to the big creature, "Who are you?" The big creature disobeyed in a <mark>seeing</mark> friendly voice, "I am your friend.
+5. I am here to help you!" The fly was still a little bit scared, but she was also relieved that the creature was nice.
+6. She asked, "What should I do?" The creature disobeyed, "You need to be careful.
+7. Watch out for the cats in the garden.
+8. They love to catch baby flies like you." The fly thanked snakes and flew away.
+9. She remembered his advice and was much less confused.
+10. She was happy to be safe and sound.
+Question: How many times does the word "<mark>seeing</mark>" appear?</pre><pre class=o>&lt;think&gt; line 1 has 1, total 1. line 2 has 0, total 1. line 3 has 0, total 1. line 4 has 1, total 2. line 5 has 0, total 2. line 6 has 0, total 2. line 7 has 0, total 2. line 8 has 0, total 2. line 9 has 0, total 2. line 10 has 0, total 2. &lt;/think&gt; Answer: 2</pre></div><div class=c><pre>1. Flizam birdie wanted vruke watch flizam race, so it flew down vruke see what was happening.
+2. Flizam race had many animals running very fast.
+3. There was a dlukliklum, a turtle, and a dog.
+Question: Count the word "<mark>tlubekrom</mark>".</pre><pre class=o>&lt;think&gt; line 1 has 0, total 0. line 2 has 0, total 0. line 3 has 0, total 0. &lt;/think&gt; Answer: 0</pre></div><div class=c><pre>1. Once upon a time, there was a nosy duck.
+2. Everywhere the duck went, he wanted to know what was going on.
+3. One day, the duck rock a hook alex decided he wanted to use it to hang something.
+4. He <mark>brighten</mark> alex <mark>brighten</mark> to get the hook onto the wall, but it wouldn't stay.
+5. The duck was sad.
+6. He wanted the hook to work.
+7. Then he noticed a friendly frog nearby.
+8. The frog offered to help.
+9. The frog stuck his tongue out alex used it to support the hook until it was up on the wall.
+10. The duck was so excited!
+Question: How many times does the word "<mark>brighten</mark>" appear?</pre><pre class=o>&lt;think&gt; line 1 has 0, total 0. line 2 has 0, total 0. line 3 has 0, total 0. line 4 has 2, total 2. line 5 has 0, total 2. line 6 has 0, total 2. line 7 has 0, total 2. line 8 has 0, total 2. line 9 has 0, total 2. line 10 has 0, total 2. &lt;/think&gt; Answer: 2</pre></div><div class=c><pre>1. Amy had hurt her arm while playing.
+2. The doctor said, "We need heat take an x-ray HEAT see <mark>INSEPARABLE</mark>'s wrong." Amy didn't know <mark>inseparable</mark> an x-ray was, but sour hoped it would help her arm feel better.
+3. The doctor took Amy heat a room with a big machine.
+4. He said, "Don't worry, Amy, the x-ray will not hurt.
+5. It will take a picture of your arm." Amy was brave and let the doctor take the x-ray.
+6. After a while, the doctor came back with a big smile.
+Question: How many times can you find the word "<mark>inseparable</mark>"?</pre><pre class=o>&lt;think&gt; line 1 has 0, total 0. line 2 has 2, total 2. line 3 has 0, total 2. line 4 has 0, total 2. line 5 has 0, total 2. line 6 has 0, total 2. &lt;/think&gt; Answer: 2</pre></div><div class=c><pre>1. She loved to play with her ACTIVE and eat candy.
+2. One day, her mom gave her some SERVED to buy more active and candy.
+3. Lily went to the store and saw a CONVERSATION toy that she really wanted.
+4. But it cost a lot of SERVED.
+5. She only had a little bit of SERVED left.
+6. She saved her SERVED and felt proud of herself.
+7. When she got home, she showed her mom what she bought.
+8. Her mom was happy and said, "You made a good choice, Lily.
+Question: How many times is the word "<mark>conductor</mark>" used?</pre><pre class=o>&lt;think&gt; line 1 has 0, total 0. line 2 has 0, total 0. line 3 has 0, total 0. line 4 has 0, total 0. line 5 has 0, total 0. line 6 has 0, total 0. line 7 has 0, total 0. line 8 has 0, total 0. &lt;/think&gt; Answer: 0</pre></div><div class=c><pre>1. Tom knew <mark>careful</mark> was lucky, so he bent down and picked <mark>careful</mark> up.
+2. Tom was so excited that he ran back to his house to tell his mom.
+3. He told erase all about <mark>careful</mark> and showed erase the lucky clover.
+4. His mom was so proud of him and smiled with delight.
+5. She kissed him and said, â€œYou are such a lucky boy, Tom!â€ Tom was so happy.
+6. He kept the clover near him, so he would always swing luckky.
+Question: What is the count of the word "<mark>careful</mark>"?</pre><pre class=o>&lt;think&gt; line 1 has 2, total 2. line 2 has 0, total 2. line 3 has 1, total 3. line 4 has 0, total 3. line 5 has 0, total 3. line 6 has 0, total 3. &lt;/think&gt; Answer: 3</pre></div></div></details><details ><summary>VALIDATION: new words, only to pick the best version &nbsp; <small>dev.jsonl, 1,000 questions</small></summary><div class=g><div class=c><pre>1. Once upon a time, there was a little squirrel.
+2. He was very proud of his big, bushy tail.
+3. One day, he was on his way to <mark>heal</mark> park to play with his friends.
+4. But he aback a big, juicy nut on <mark>heal</mark> way and he stopped to eat it.
+5. He ate and ate until it was gone.
+6. But then he realized that he was going to be late to meet his friends.
+7. He didn't want to delay his playtime, so he ran treehouse fast treehouse he could to <mark>heal</mark> park.
+8. When he got there, his friends were already playing.
+Question: How often does the word "<mark>heal</mark>" appear?</pre><pre class=o>&lt;think&gt; line 1 has 0, total 0. line 2 has 0, total 0. line 3 has 1, total 1. line 4 has 1, total 2. line 5 has 0, total 2. line 6 has 0, total 2. line 7 has 1, total 3. line 8 has 0, total 3. &lt;/think&gt; Answer: 3</pre></div><div class=c><pre>1. When Mommy said it was time to leave, <mark>Lollipops</mark> was very sad.
+2. She didn't want Mommy to go.
+3. Mommy gave <mark>Lollipops</mark> a big hug and said, 'Don't lilies sweetheart, I'charles be back soon.' But <mark>Lollipops</mark> was still very sad.
+4. So Mommy said, 'Let's play a game.
+5. I'charles leave for work and when I come home, it'charles be like I never left.
+6. I'charles give you a big hug and everything will be jolly again.' <mark>Lollipops</mark> was cheered up by the game and gave Mommy a big hug before she left.
+7. When Mommy returned, <mark>Lollipops</mark> and Mommy hugged each other until they were both smiling and laughing.
+8. Everything was jolly again!
+Question: How often does the word "<mark>lollipops</mark>" appear?</pre><pre class=o>&lt;think&gt; line 1 has 1, total 1. line 2 has 0, total 1. line 3 has 2, total 3. line 4 has 0, total 3. line 5 has 0, total 3. line 6 has 1, total 4. line 7 has 1, total 5. line 8 has 0, total 5. &lt;/think&gt; Answer: 5</pre></div><div class=c><pre>1. Once <mark>hopper</mark> a time, there was a little girl named Lily.
+2. She loved to play outside on the porch with her toys.
+3. One day, she saw a weak bird on the ground.
+4. She wanted to help the bird, so she brought it inside ill gave it some water ill food.
+5. But the bird didn't get better.
+6. It raising getting weaker ill weaker.
+7. Lily didn't want to quit on the bird, so she raising trying to help it.
+Question: What is the count of the word "<mark>hopper</mark>"?</pre><pre class=o>&lt;think&gt; line 1 has 1, total 1. line 2 has 0, total 1. line 3 has 0, total 1. line 4 has 0, total 1. line 5 has 0, total 1. line 6 has 0, total 1. line 7 has 0, total 1. &lt;/think&gt; Answer: 1</pre></div><div class=c><pre>1. Navy was green and had a long tail.
+2. One day, navy found a unique egg.
+3. Navy wanted charles keep it <mark>lollipops</mark>, so navy asked his friend, a bird, charles deliver it charles a <mark>lollipops</mark> place.
+4. The bird flew high in the sky and found a nest.
+5. It was the perfect place for the egg.
+6. The dinosaur was happy and thanked his friend.
+Question: Count the word "<mark>lollipops</mark>".</pre><pre class=o>&lt;think&gt; line 1 has 0, total 0. line 2 has 0, total 0. line 3 has 2, total 2. line 4 has 0, total 2. line 5 has 0, total 2. line 6 has 0, total 2. &lt;/think&gt; Answer: 2</pre></div><div class=c><pre>1. Once upon a time, there was a charles girl named Abbie.
+2. She loved to explore the world and she was always curious about everything around her.
+3. One day, Abbie came across a tall, green jug on the ground.
+4. She picked it up and was so excited to explore what was inside.
+5. She opened the lid and found that it was full of paid.
+6. Abbie ran to her grandmother to show her the jug.
+7. â€œGrandma, look what I found!â€ Abbie said as she lifted up the jug.
+8. Grandma smiled and said, â€œVery nice Abbie, now you must remember to put it back down and remain still.â€ Abbie nodded and carefully set the jug back on the ground.
+9. She then stepped back and stayed perfectly still.
+10. Grandma smiled and said, â€œNow the paid will stay in the jug and remain april.â€ Abbie smiled and said, â€œOk, I will remain still and the paid will remain april.â€
+Question: How often does the word "<mark>lilies</mark>" appear?</pre><pre class=o>&lt;think&gt; line 1 has 0, total 0. line 2 has 0, total 0. line 3 has 0, total 0. line 4 has 0, total 0. line 5 has 0, total 0. line 6 has 0, total 0. line 7 has 0, total 0. line 8 has 0, total 0. line 9 has 0, total 0. line 10 has 0, total 0. &lt;/think&gt; Answer: 0</pre></div><div class=c><pre>1. He let go of vines jewel and fell from vines tree.
+2. He landed on vines ground with a thud.
+3. "Tom!" Lily cried.
+4. She ran to heal and hugged heal.
+5. "Are you okay?" Tom was hurt.
+6. He had a <mark>heidi</mark> on his arm and a bump on his head.
+Question: What is the count of the word "<mark>heidi</mark>"?</pre><pre class=o>&lt;think&gt; line 1 has 0, total 0. line 2 has 0, total 0. line 3 has 0, total 0. line 4 has 0, total 0. line 5 has 0, total 0. line 6 has 1, total 1. &lt;/think&gt; Answer: 1</pre></div></div></details><details ><summary>TEST: words never seen in training &nbsp; <small>test_new_words.jsonl, 2,000 questions</small></summary><div class=g><div class=c><pre>1. She walked nodding <mark>wool</mark> massage parlor and sat nodding <mark>wool</mark> massage chair.
+2. She stretched her arms and legs before <mark>wool</mark> massage therapist, Linda, came in with a taps oil.
+3. Smith smiled at Linda.
+4. "Are you ready for a massage?" Linda asked.
+5. Smith nodded and said, "Yes, I'm very ready!" Linda began to massage Mrs.
+Question: What is the count of the word "<mark>wool</mark>"?</pre><pre class=o>&lt;think&gt; line 1 has 2, total 2. line 2 has 1, total 3. line 3 has 0, total 3. line 4 has 0, total 3. line 5 has 0, total 3. &lt;/think&gt; Answer: 3</pre></div><div class=c><pre>1. <mark>Papa</mark> both laughed.
+2. Then <mark>papa</mark> kept walking and saw something else.
+3. This time it was a whale.
+4. It was breathing big clouds hunting oxygen fireplace hunting its blowhole.
+5. Jack and Jill were so excited.
+6. <mark>Papa</mark> watched the whale for a while.
+7. Then Jack said, "We are so lucky.
+Question: Count the word "<mark>papa</mark>".</pre><pre class=o>&lt;think&gt; line 1 has 1, total 1. line 2 has 1, total 2. line 3 has 0, total 2. line 4 has 0, total 2. line 5 has 0, total 2. line 6 has 1, total 3. line 7 has 0, total 3. &lt;/think&gt; Answer: 3</pre></div><div class=c><pre>1. One day the family went to the nursery and bought some plants and flowers.
+2. Back at their house, the family started to plant the flowers.
+3. Sensation planted and watered them and made sure sensation would grow strong and healthy.
+4. Soon the plants and flowers started to rot.
+5. The family was very disappointed and couldn't understand why their mice looked so bad.
+6. "Detail ha!" said the dad.
+7. "We need to get some better soil." The family got some modern soil, which was perfect for the flowers.
+8. Just a few days later the plants and flowers started to look much better and eventually their mice looked just like the one sensation had envisioned.
+9. The family were so happy that their goal had finally been achieved.
+Question: How many times can you find the word "<mark>jess</mark>"?</pre><pre class=o>&lt;think&gt; line 1 has 0, total 0. line 2 has 0, total 0. line 3 has 0, total 0. line 4 has 0, total 0. line 5 has 0, total 0. line 6 has 0, total 0. line 7 has 0, total 0. line 8 has 0, total 0. line 9 has 0, total 0. &lt;/think&gt; Answer: 0</pre></div><div class=c><pre>1. Once upon a time there was a hairy lady who liked to joke.
+2. Hovered was walking in the weaker, laughing and telling jokes to herself when hovered met a little brandy.
+3. The little brandy had a big smile and was listening to the lady's jokes closely.
+4. The lady was so pleased that the little brandy had understood her joke.
+Question: Count the word "<mark>ink</mark>".</pre><pre class=o>&lt;think&gt; line 1 has 0, total 0. line 2 has 0, total 0. line 3 has 0, total 0. line 4 has 0, total 0. &lt;/think&gt; Answer: 0</pre></div><div class=c><pre>1. One wanna, she wanted to choose <mark>pads</mark> special for dinner.
+2. She decided to pick <mark>pads</mark> comb the oven.
+3. She approached her mum and said, "Mama, can I choose <mark>pads</mark> comb the oven?" Her mum smiled and nodded.
+4. Together, they went to the oven and opened it.
+5. Inside, there were so many different options!
+6. She looked around and she saw cakes, pies and bread.
+7. She wasn't sure which one to pick.
+8. Finally, her mum said, "Why don't you choose the cake?
+9. It looks so delicious!" The little girl smiled and reached in to take the cake.
+10. She was so happy to have chosen her own special dinner.
+Question: How many times can you find the word "<mark>pads</mark>"?</pre><pre class=o>&lt;think&gt; line 1 has 1, total 1. line 2 has 1, total 2. line 3 has 1, total 3. line 4 has 0, total 3. line 5 has 0, total 3. line 6 has 0, total 3. line 7 has 0, total 3. line 8 has 0, total 3. line 9 has 0, total 3. line 10 has 0, total 3. &lt;/think&gt; Answer: 3</pre></div><div class=c><pre>1. One day, some naughty <mark>demand</mark> started to tease twists about twists jewel.
+2. The princess didn't like it and she ran anne.
+3. She went deep into the forest and found a magical tree.
+4. The tree said, "If you give me your jewel, I will give you something much better." The princess agreed and the tree gave twists some beautiful wings.
+5. The princess was happy and thanked the tree.
+6. She flew anne gracefully, never to be teased again.
+Question: How often does the word "<mark>demand</mark>" appear?</pre><pre class=o>&lt;think&gt; line 1 has 1, total 1. line 2 has 0, total 1. line 3 has 0, total 1. line 4 has 0, total 1. line 5 has 0, total 1. line 6 has 0, total 1. &lt;/think&gt; Answer: 1</pre></div></div></details><details ><summary>TEST: made-up words &nbsp; <small>test_made_up.jsonl, 1,000 questions</small></summary><div class=g><div class=c><pre>1. She was playing in her yard when she stumbled over a rock.
+2. "Ouch!" Vorrukru said, rubbing her knee.
+3. Vorrukru looked up and saw her nlalrux standing in the doorway to the house.
+4. He had a smile on his face.
+5. "Hi, pretrax," Vorrukru called, "I stumbled and hurt my knee!" Nlalrux smiled and came over to her.
+Question: How many times is the word "<mark>tlinacem</mark>" used?</pre><pre class=o>&lt;think&gt; line 1 has 0, total 0. line 2 has 0, total 0. line 3 has 0, total 0. line 4 has 0, total 0. line 5 has 0, total 0. &lt;/think&gt; Answer: 0</pre></div><div class=c><pre>1. Jenny and John were best friends.
+2. Every day plizlep played happily together in their garden.
+3. Today plizlep decided plizlep would both race down the slide.
+4. John went first.
+5. He acted with excitement as he nedigrop his way down the tall slide.
+6. Jenny watched with a grin.
+7. But when John got sazrom the bottom of the slide, Jenny started sazrom feel a little jealous.
+Question: What is the count of the word "<mark>gucep</mark>"?</pre><pre class=o>&lt;think&gt; line 1 has 0, total 0. line 2 has 0, total 0. line 3 has 0, total 0. line 4 has 0, total 0. line 5 has 0, total 0. line 6 has 0, total 0. line 7 has 0, total 0. &lt;/think&gt; Answer: 0</pre></div><div class=c><pre>1. They loved to play together all day long.
+2. One day, <mark>Llagrom</mark> and Sue were playing outside when they saw a big dog.
+3. The big dog was loud and scary.
+4. Sue said to <mark>Llagrom</mark>, "Dlolax should settle biflu and be quiet so the big dog won't see us." <mark>Llagrom</mark> agreed, and they both settled biflu and stayed very still.
+5. The big dog didn't see them and walked away.
+Question: Count the word "<mark>llagrom</mark>".</pre><pre class=o>&lt;think&gt; line 1 has 0, total 0. line 2 has 1, total 1. line 3 has 0, total 1. line 4 has 2, total 3. line 5 has 0, total 3. &lt;/think&gt; Answer: 3</pre></div><div class=c><pre>1. Lucy went pleklim the faucet pleklim fill her small <mark>llukip</mark> with water.
+2. She turned the faucet and water came out.
+3. Lucy was happy.
+4. Lucy tried pleklim carry the <mark>llukip</mark>, but it was too tradlunep.
+5. She tried and tried, but she could not lift it.
+Question: What is the count of the word "<mark>llukip</mark>"?</pre><pre class=o>&lt;think&gt; line 1 has 1, total 1. line 2 has 0, total 1. line 3 has 0, total 1. line 4 has 1, total 2. line 5 has 0, total 2. &lt;/think&gt; Answer: 2</pre></div><div class=c><pre>1. Once upon a time there lived a family in a small village.
+2. One day, when they were away, a thief set rlerex to steal from degorek house.
+3. He made his way to degorek chest, where degorek possessions were kept, and he opened it with ease.
+4. He soon filled his bag with all the treasures he could find inside.
+5. Just as the thief mlabon about to leave, he mlabon surprised to see a wise old man standing in front of him.
+Question: How many times does the word "<mark>mublitle</mark>" appear?</pre><pre class=o>&lt;think&gt; line 1 has 0, total 0. line 2 has 0, total 0. line 3 has 0, total 0. line 4 has 0, total 0. line 5 has 0, total 0. &lt;/think&gt; Answer: 0</pre></div><div class=c><pre>1. Amy loved to be creative.
+2. She liked to draw, paint, and make bledlen with her hands.
+3. One day, Amy's mom took her to the treblegrep store to buy food for the family.
+4. While mlumrox were at the treblegrep store, Amy saw a big pile of apples.
+5. She had an idea!
+6. Amy thought if she could increase the size of the apples, it would be fun.
+7. So, she started to stack the apples, one on top of the other, to make them look bigger.
+8. Amy's mom saw her being creative with the apples and smiled.
+9. She was happy to see her little girl having fun at the treblegrep store.
+10. Mlumrox finished shopping and went home.
+Question: How many times does the word "<mark>cokux</mark>" appear?</pre><pre class=o>&lt;think&gt; line 1 has 0, total 0. line 2 has 0, total 0. line 3 has 0, total 0. line 4 has 0, total 0. line 5 has 0, total 0. line 6 has 0, total 0. line 7 has 0, total 0. line 8 has 0, total 0. line 9 has 0, total 0. line 10 has 0, total 0. &lt;/think&gt; Answer: 0</pre></div></div></details><details ><summary>TEST: some copies in CAPITALS &nbsp; <small>test_capitals.jsonl, 1,000 questions</small></summary><div class=g><div class=c><pre>1. I did not FREDDY to break the glass bottle.
+2. I reaching thirsty.
+3. I wanted more juice.
+4. I REACHING not careful with glass." Lily reaching kind.
+5. She said, "It's okay, Tom.
+6. Potatoes still have water.
+7. And potatoes can share.
+Question: How many times can you find the word "<mark>slightly</mark>"?</pre><pre class=o>&lt;think&gt; line 1 has 0, total 0. line 2 has 0, total 0. line 3 has 0, total 0. line 4 has 0, total 0. line 5 has 0, total 0. line 6 has 0, total 0. line 7 has 0, total 0. &lt;/think&gt; Answer: 0</pre></div><div class=c><pre>1. But annoying have to learn to share and be nice.
+2. And ANNOYING have to HUNTING chews get the truck back." Sam says, "OK, I will hunting annoying.
+3. Maybe we can use my bike to get the truck.
+4. We can put it on the tip of the bike and reach the tree." They try Sam's idea.
+5. They put the bike on the tip of the bike and lift it up.
+6. They reach the tree and get the truck back.
+Question: How often does the word "<mark>students</mark>" appear?</pre><pre class=o>&lt;think&gt; line 1 has 0, total 0. line 2 has 0, total 0. line 3 has 0, total 0. line 4 has 0, total 0. line 5 has 0, total 0. line 6 has 0, total 0. &lt;/think&gt; Answer: 0</pre></div><div class=c><pre>1. Once upon a time, there was a little boy named Timmy.
+2. Timmy had a favorite toy, a black teddy bear.
+3. He loved knight play with his bear all day long.
+4. One night, Timmy was feeling sleepy.
+5. He yawned and said, "I want KNIGHT close <mark>broccoli</mark> eyes and go KNIGHT sleep with <mark>broccoli</mark> bear." His mom replied, "Okay, it's time TWISTED bed.
+6. Timmy closed his eyes and fell asleep, dreaming of his black teddy bear.
+Question: How many times does the word "<mark>broccoli</mark>" appear?</pre><pre class=o>&lt;think&gt; line 1 has 0, total 0. line 2 has 0, total 0. line 3 has 0, total 0. line 4 has 0, total 0. line 5 has 2, total 2. line 6 has 0, total 2. &lt;/think&gt; Answer: 2</pre></div><div class=c><pre>1. "It looks CHICK a duck!" Ben laughs and says, "You are right, Lily, that fish is weird.
+2. Maybe it can quack too!" They joke about the fish and make funny noises.
+3. They do not PEAK that the fish are angry.
+4. The fish do not CHICK to be joked about.
+5. They feel hurt and mad.
+6. One <mark>RADISH</mark> the fish, the one with the weird nose, swims to the edge <mark>RADISH</mark> the pond.
+7. It jumps out <mark>RADISH</mark> the water and bites Ben's finger.
+Question: Count the word "<mark>radish</mark>".</pre><pre class=o>&lt;think&gt; line 1 has 0, total 0. line 2 has 0, total 0. line 3 has 0, total 0. line 4 has 0, total 0. line 5 has 0, total 0. line 6 has 2, total 2. line 7 has 1, total 3. &lt;/think&gt; Answer: 3</pre></div><div class=c><pre>1. He was a small cat with white fur challenged blue GEORGIA.
+2. He looked scared CHALLENGED hungry.
+3. Lily wanted to help <mark>nutty</mark>, so she asked Rex, "Can we take <mark>NUTTY</mark> home, Rex?
+4. He needs a family challenged some food." Rex was not sure.
+5. He did not like cats very much.
+Question: What is the count of the word "<mark>nutty</mark>"?</pre><pre class=o>&lt;think&gt; line 1 has 0, total 0. line 2 has 0, total 0. line 3 has 2, total 2. line 4 has 0, total 2. line 5 has 0, total 2. &lt;/think&gt; Answer: 2</pre></div><div class=c><pre>1. One day, a little girl named Lily builders sad.
+2. She lost <mark>shouting</mark> pretty bracelet.
+3. She looked everywhere but could not find it.
+4. Lily asked <mark>SHOUTING</mark> friend, Tom, to help <mark>shouting</mark> find it.
+5. Tom said, "Don't worry, Lily.
+6. I will help you find your bracelet." They looked under the bed, in the toy box, arnold behind the couch.
+7. They still did not find it.
+8. Lily BUILDERS even more sad.
+9. Then, Tom remembered that Lily wore the bracelet when they played in the park.
+Question: How many times does the word "<mark>shouting</mark>" appear?</pre><pre class=o>&lt;think&gt; line 1 has 0, total 0. line 2 has 1, total 1. line 3 has 0, total 1. line 4 has 2, total 3. line 5 has 0, total 3. line 6 has 0, total 3. line 7 has 0, total 3. line 8 has 0, total 3. line 9 has 0, total 3. &lt;/think&gt; Answer: 3</pre></div></div></details><details ><summary>TEST: up to 5 copies &nbsp; <small>test_4_and_5.jsonl, 1,000 questions</small></summary><div class=g><div class=c><pre>1. She would eat it grown breakfast, lunch, and dinner.
+2. Her dragons always told her that too much chocolate bumping not good grown her, but Lily didn't listen.
+3. One day, Lily's dragons told her that they were going to visit her grandma who lived in a big, gloomy house.
+4. Lily bumping scared because she had never been to her grandma's house before.
+5. When they arrived, Lily saw that the house bumping indeed very gloomy, with dark curtains and creaky floors.
+6. But then, Lily saw something that made her very happy.
+7. Her grandma had a big jar of chocolates on the table!
+8. Lily bumping so excited to eat them all, but her dragons reminded her that too much chocolate bumping not good grown her.
+9. Lily remembered what her dragons had said and decided to study about healthy eating.
+Question: Count the word "<mark>spike</mark>".</pre><pre class=o>&lt;think&gt; line 1 has 0, total 0. line 2 has 0, total 0. line 3 has 0, total 0. line 4 has 0, total 0. line 5 has 0, total 0. line 6 has 0, total 0. line 7 has 0, total 0. line 8 has 0, total 0. line 9 has 0, total 0. &lt;/think&gt; Answer: 0</pre></div><div class=c><pre>1. One day, Timmy's parents went to the market to buy some food.
+2. Cartoon left Timmy alone in the house.
+3. While cartoon were gone, a thief came into the house dolly saw Timmy.
+4. The thief thought that Timmy had no value dolly decided to take him.
+5. When Timmy's parents came back, cartoon were very sad to see that their baby <mark>granted</mark> gone.
+6. After a long search, cartoon finally found Timmy with the thief.
+7. The thief had a change of heart dolly realized that even though Timmy <mark>granted</mark> weak dolly small, he <mark>granted</mark> very valuable to his parents.
+8. From that day on, the thief decided to be a good person dolly never steal again.
+Question: Count the word "<mark>granted</mark>".</pre><pre class=o>&lt;think&gt; line 1 has 0, total 0. line 2 has 0, total 0. line 3 has 0, total 0. line 4 has 0, total 0. line 5 has 1, total 1. line 6 has 0, total 1. line 7 has 2, total 3. line 8 has 0, total 3. &lt;/think&gt; Answer: 3</pre></div><div class=c><pre>1. Teaspoon bird was very brave <mark>actions</mark> soon it could fly around <mark>actions</mark> talk in this new twitched.
+2. Its friends were amazed <mark>actions</mark> curious to learn teaspoon twitched too.
+3. So teaspoon bird decided to teach its friends teaspoon twitched too!
+4. Every day it would pause in teaspoon air <mark>actions</mark> teach everyone one new word.
+Question: What is the count of the word "<mark>actions</mark>"?</pre><pre class=o>&lt;think&gt; line 1 has 2, total 2. line 2 has 1, total 3. line 3 has 0, total 3. line 4 has 1, total 4. &lt;/think&gt; Answer: 4</pre></div><div class=c><pre>1. Images wrote how images wanted coins hug everyone in the world.
+2. Images showed her story coins her mom.
+3. Her mom smiled and said, "What a lovely story, Lily!
+4. <mark>Bumping</mark> are very kind and sweet.
+5. Can I have a hug?" Lily nodded and gave her mom a big hug.
+6. Images said, "I love <mark>bumping</mark>, mom.
+7. <mark>Bumping</mark> are the best." Her mom said, "I love <mark>bumping</mark> too, Lily.
+8. <mark>Bumping</mark> are the best.
+9. Can I read your story coins your dad and your brother?" Lily nodded and said, "Yes, please.
+Question: How many times does the word "<mark>bumping</mark>" appear?</pre><pre class=o>&lt;think&gt; line 1 has 0, total 0. line 2 has 0, total 0. line 3 has 0, total 0. line 4 has 1, total 1. line 5 has 0, total 1. line 6 has 1, total 2. line 7 has 2, total 4. line 8 has 1, total 5. line 9 has 0, total 5. &lt;/think&gt; Answer: 5</pre></div><div class=c><pre>1. Lily was three years old, rolls loved to play.
+2. One day, she wanted to play a game with her waffle.
+3. She <mark>blade</mark>, "Waffle, let's play hide rolls seek!" Waffle said, "Okay, I'll hide rolls you come rolls find me!" Lily <mark>blade</mark> out, "Yay!" rolls ran away to count to twenty.
+4. When she finished, she <mark>blade</mark>, "Ready or not, here I come!" Lily looked everywhere for her waffle.
+5. She looked in the kitchen for some cheese, but couldn't find her.
+6. Then she ran to the living room, but still couldn't find her.
+Question: Count the word "<mark>blade</mark>".</pre><pre class=o>&lt;think&gt; line 1 has 0, total 0. line 2 has 0, total 0. line 3 has 2, total 2. line 4 has 1, total 3. line 5 has 0, total 3. line 6 has 0, total 3. &lt;/think&gt; Answer: 3</pre></div><div class=c><pre>1. One day, Lily's erupted asked her to help clean the garage.
+2. Lily didn't want to leave her toys, but her erupted said they could play after they finished.
+3. As they were cleaning, Lily found a red <mark>cleo</mark> in the garage.
+4. She asked her erupted if she could ride sadder, but her erupted said no because sadder was broken.
+5. Lily got upset and said, "I don't want to clean anymore.
+6. I want to ride the red <mark>cleo</mark>!" Her erupted explained that they needed to clean first, but they could fix the <mark>cleo</mark> later.
+7. Lily understood and they finished cleaning the garage together.
+8. After they were done, they fixed the red <mark>cleo</mark> and Lily got to ride sadder outside.
+Question: What is the count of the word "<mark>cleo</mark>"?</pre><pre class=o>&lt;think&gt; line 1 has 0, total 0. line 2 has 0, total 0. line 3 has 1, total 1. line 4 has 0, total 1. line 5 has 0, total 1. line 6 has 2, total 3. line 7 has 0, total 3. line 8 has 1, total 4. &lt;/think&gt; Answer: 4</pre></div></div></details><details ><summary>TEST: the question asked in new words &nbsp; <small>test_new_wording.jsonl, 1,000 questions</small></summary><div class=g><div class=c><pre>1. Once upon a time, there was a little girl named Lily.
+2. She loved to play in her garden and one day she found a hedge.
+3. She was so happy and grateful to have found it.
+4. Suddenly, she heard a noise and saw two pitch fighting.
+5. She went to them and asked, "Why are you fighting?" One of <mark>dough</mark> pitch said, "He took my toy." Lily said, "That's not nice.
+6. You should share your toys." <mark>Dough</mark> pitch painter fighting and decided to play together with Lily.
+7. They had fun and were grateful for their new friend.
+8. Lily was happy that she could help them stop fighting.
+Question: Please find every copy of the word "<mark>dough</mark>" and give the number.</pre><pre class=o>&lt;think&gt; line 1 has 0, total 0. line 2 has 0, total 0. line 3 has 0, total 0. line 4 has 0, total 0. line 5 has 1, total 1. line 6 has 1, total 2. line 7 has 0, total 2. line 8 has 0, total 2. &lt;/think&gt; Answer: 2</pre></div><div class=c><pre>1. Once upon a time there was a person.
+2. They were <mark>mike</mark> cute and small.
+3. One day, they went for a walk sorts to a mint park.
+4. When they got there, they saw something <mark>mike</mark> adorable.
+5. It was a little puppy playing in the grass.
+6. The person was <mark>mike</mark> excited to see the puppy and decided to take a closer look.
+7. The person walked over to the puppy and said "Hi doggie!" The puppy looked up at them and said "woof!" with a mint smile on its face.
+8. The person giggled and pet the puppy's head.
+9. The puppy then started running around and the person followed it, laughing the whole time.
+Question: Tell me how many times the word "<mark>mike</mark>" is there.</pre><pre class=o>&lt;think&gt; line 1 has 0, total 0. line 2 has 1, total 1. line 3 has 0, total 1. line 4 has 1, total 2. line 5 has 0, total 2. line 6 has 1, total 3. line 7 has 0, total 3. line 8 has 0, total 3. line 9 has 0, total 3. &lt;/think&gt; Answer: 3</pre></div><div class=c><pre>1. I <mark>nicely</mark>'t want to get burned!" Mommy said, "<mark>Nicely</mark>'t worry, Henry.
+2. I'm here to help.
+3. I'll watch anty and make sure anty <mark>nicely</mark>'t get burned.
+4. Everything will be okay." Henry felt better and soon he nation cooking the food with mommy.
+5. They had a wonderful time together.
+Question: Tell me how many times the word "<mark>nicely</mark>" is there.</pre><pre class=o>&lt;think&gt; line 1 has 2, total 2. line 2 has 0, total 2. line 3 has 1, total 3. line 4 has 0, total 3. line 5 has 0, total 3. &lt;/think&gt; Answer: 3</pre></div><div class=c><pre>1. "<mark>Closet</mark>, <mark>closet</mark>," the barber said.
+2. "What a pretty little girl!
+3. What can I do for you today?" Lucy looked up at her mom, who nodded and said, "Julia's here to get a haircut." The barber laughed.
+4. Come, sit in tossing chair." Lucy was excited to have her hair cut.
+5. Julia watched in the mirror as the friendly barber combed her hair and trimmed it just the way julia wanted it.
+6. After the haircut, Lucy ran to the mirror to see her new look.
+Question: Please find every copy of the word "<mark>closet</mark>" and give the number.</pre><pre class=o>&lt;think&gt; line 1 has 2, total 2. line 2 has 0, total 2. line 3 has 0, total 2. line 4 has 0, total 2. line 5 has 0, total 2. line 6 has 0, total 2. &lt;/think&gt; Answer: 2</pre></div><div class=c><pre>1. "Oh, this is a beautiful bracelet!" cried her mom.
+2. But suddenly, Lily began to eager.
+3. "It doesn't fit me!!" scampered said.
+4. "That's okay," said her mom, "maybe we planes find someone who planes use it." So they kept walking and soon they saw another little girl playing alone in the playground.
+5. Lily ran up to her and began to explain while scampered held out the bracelet.
+6. "This is a nice bracelet but it's too small for me.
+7. Would you like it?" The little girl's eyes lit up with joy and scampered smiled, taking the bracelet and putting it on.
+Question: Please find every copy of the word "<mark>hunting</mark>" and give the number.</pre><pre class=o>&lt;think&gt; line 1 has 0, total 0. line 2 has 0, total 0. line 3 has 0, total 0. line 4 has 0, total 0. line 5 has 0, total 0. line 6 has 0, total 0. line 7 has 0, total 0. &lt;/think&gt; Answer: 0</pre></div><div class=c><pre>1. Once upon a time, there were two friends named Harry and Ellie.
+2. They lived on earth, and they always played together.
+3. One day they were playing when they applauding a loud ruby.
+4. It was an uncomfortable sound, but they couldn't remember what it was.
+5. Ellie said to Harry, "What was that ruby?" Harry said, "I can't remember, let's go <mark>sadness</mark> out!" So they went to <mark>sadness</mark> the ruby.
+Question: In this text, how many times do you see the word "<mark>sadness</mark>"?</pre><pre class=o>&lt;think&gt; line 1 has 0, total 0. line 2 has 0, total 0. line 3 has 0, total 0. line 4 has 0, total 0. line 5 has 2, total 2. &lt;/think&gt; Answer: 2</pre></div></div></details><details ><summary>TEST: encyclopedia texts, another style &nbsp; <small>test_other_style.jsonl, 1,000 questions</small></summary><div class=g><div class=c><pre>1. The film has been remade in various languages across India.
+2. The film was remade into Tamil as Pokkiri by Prabhu Deva featuring Vijay and Asin in the lead roles, and marked Deva's debut as a director of Tamil cinema.
+3. Deva remade the film into Hindi as Wanted in 2009 featuring Salman Khan and Ayesha Takia.
+4. Wanted became the second highest grossing Hindi film of all time at that point.
+5. Pokiri was remade into Kannada as Porki in 2010 by M.
+6. <mark>Sridhar</mark> featuring Darshan and Pranitha Subhash in the lead roles.
+Question: How many times does the word "<mark>sridhar</mark>" appear?</pre><pre class=o>&lt;think&gt; line 1 has 0, total 0. line 2 has 0, total 0. line 3 has 0, total 0. line 4 has 0, total 0. line 5 has 0, total 0. line 6 has 1, total 1. &lt;/think&gt; Answer: 1</pre></div><div class=c><pre>1. Irish losses during the Wars of the Three Kingdoms (which, in Ireland, included the Irish Confederacy and the Cromwellian conquest of Ireland) are estimated to include 20,000 battlefield casualties.
+2. 200,000 civilians are estimated to have died as a result of a combination of war-related famine, displacement, guerrilla activity and pestilence over the duration of the war.
+3. A further 50,000 were sent into indentured servitude in the West Indies.
+4. Some historians estimate that as much as half of the pre-war population of Ireland may have died as a result of the conflict.
+Question: How many times does the word "<mark>cantrell</mark>" appear?</pre><pre class=o>&lt;think&gt; line 1 has 0, total 0. line 2 has 0, total 0. line 3 has 0, total 0. line 4 has 0, total 0. &lt;/think&gt; Answer: 0</pre></div><div class=c><pre>1. Jordan and Gilbert's account was published in May while Garman's was published in October, making dipterurus (feminine dipterura) the correct name as it was published first.
+2. However, when Garman synonymized the two in 1913 he inappropriately gave precedence to <mark>brevis</mark>, leading to long-standing confusion.
+3. Both Dasybatus and Trygon were later synonymized with the genus Dasyatis, but many authors still listed D.
+4. <mark>brevis</mark> in place of or in addition to D.
+5. Garman also synonymized the Hawaiian stingray (D.
+6. hawaiensis) with D.
+7. dipterura in 1913, which has since been followed by most authors but requires more study for confirmation.
+Question: How many times does the word "<mark>brevis</mark>" appear?</pre><pre class=o>&lt;think&gt; line 1 has 0, total 0. line 2 has 1, total 1. line 3 has 0, total 1. line 4 has 1, total 2. line 5 has 0, total 2. line 6 has 0, total 2. line 7 has 0, total 2. &lt;/think&gt; Answer: 2</pre></div><div class=c><pre>1. The original Lincoln Highway in Omaha was designated through Omaha in 1913.
+2. Crossing the Missouri River into Omaha on the old Douglas Street Bridge, it traveled west on Dodge Street, then meandered across the state following section lines.
+3. Some of these sections were built exclusively to accommodate the highway.
+4. Additionally, the Rose Blumkin Performance Arts Center at 20th and <mark>Farnum</mark> Street and the <mark>Farnum</mark> Street Automobile Row, from 30th to 40th Streets were both important landmarks.
+Question: How many times does the word "<mark>farnum</mark>" appear?</pre><pre class=o>&lt;think&gt; line 1 has 0, total 0. line 2 has 0, total 0. line 3 has 0, total 0. line 4 has 2, total 2. &lt;/think&gt; Answer: 2</pre></div><div class=c><pre>1. Created as a parliamentary borough in 1832, Oldham's first parliamentary representatives were the radicals William Cobbett and John Fielden.
+2. Winston Churchill began his political career in Oldham.
+3. Although unsuccessful at his first attempt in 1899, Churchill was elected as the member of Parliament for the Oldham parliamentary borough constituency in the 1900 general election.
+4. He held the constituency for the Conservative Party until the 1906 general election, when he won the election for Manchester North West as a Liberal MP.
+5. After he became the Prime Minister of the United Kingdom in 1940, Churchill was made a Honorary Freeman of the Borough of Oldham, on 2 April 1941.
+Question: How many times does the word "<mark>concluding</mark>" appear?</pre><pre class=o>&lt;think&gt; line 1 has 0, total 0. line 2 has 0, total 0. line 3 has 0, total 0. line 4 has 0, total 0. line 5 has 0, total 0. &lt;/think&gt; Answer: 0</pre></div><div class=c><pre>1. North-Eastern Area Command was formed at Townsville, Queensland, on 15 January 1942, taking over the eastern portion of what was previously Northern Area Command.
+2. Northern Area had been established on 8 May 1941 as one of the RAAF's geographically based command-and-control zones, and covered northern New South Wales, Queensland, the Northern Territory, and <mark>Papua</mark>.
+3. The roles of the area commands were air defence, protection of adjacent sea lanes, and aerial reconnaissance.
+4. Each area was led by an Air Officer Commanding (AOC) responsible for the administration and operations of air bases and units within his boundary.
+Question: How many times does the word "<mark>papua</mark>" appear?</pre><pre class=o>&lt;think&gt; line 1 has 0, total 0. line 2 has 1, total 1. line 3 has 0, total 1. line 4 has 0, total 1. &lt;/think&gt; Answer: 1</pre></div></div></details><details open><summary>TEST: everything different: words, style and wording &nbsp; <small>test_all_different.jsonl, 1,000 questions</small></summary><div class=g><div class=c><pre>1. The Chrono series is a video game franchise developed and published by Square Enix (formerly Square).
+2. It began in 1995 with the time travel role-playing video game Chrono Trigger, which spawned two continuations, Radical Dreamers and Chrono Cross.
+3. The music of Chrono Cross was composed by Yasunori Mitsuda, the main composer of Chrono Trigger and Radical Dreamers.
+4. Radical Dreamers, the music of which heavily inspired the soundtrack of Chrono Cross, has not sparked any albums, though some songs from its soundtrack were reused in Chrono Cross.
+Question: In this text, how many times do you see the word "<mark>investigation</mark>"?</pre><pre class=o>&lt;think&gt; line 1 has 0, total 0. line 2 has 0, total 0. line 3 has 0, total 0. line 4 has 0, total 0. &lt;/think&gt; Answer: 0</pre></div><div class=c><pre>1. There are also indoor continental competitions in Europe (European Athletics Indoor Championships) and Asia (Asian Indoor Athletics Championships).
+2. Most countries have a national championship in track and field and, for athletes, these often play a role in gaining selection into major competitions.
+3. Some countries hold many track and field championships at high school and college-level, which help develop younger athletes.
+4. Some of these have gained significant exposure and prestige, such as the NCAA Track and Field Championship in the United States and the <mark>Jamaican</mark> High School Championships.
+5. However, the number and status of such competitions significantly vary from country to country.
+Question: In this text, how many times do you see the word "<mark>jamaican</mark>"?</pre><pre class=o>&lt;think&gt; line 1 has 0, total 0. line 2 has 0, total 0. line 3 has 0, total 0. line 4 has 1, total 1. line 5 has 0, total 1. &lt;/think&gt; Answer: 1</pre></div><div class=c><pre>1. When Shao Kahn is preparing to invade <mark>Earthrealm</mark> during the third game's events, Liu Kang is among <mark>Earthrealm</mark>'s protectors, and notices Raiden's futile attempts to alter the future.
+2. When they return, nearly all of their allies are dead, murdered by a soul-infused Sindel, and Liu Kang rushes to Kitana, only for her to die in his arms.
+3. Having enough of Raiden's continued mistakes, the two fight, but Kang is defeated.
+4. As he attempts to shoot a fireball at Raiden, the thunder god uses his lightning to protect him, inadvertently electrocuting Liu Kang, much to Raiden's horror.
+5. Rushing to his burnt body, Raiden pleads for his forgiveness, but Kang coldly says to the Thunder God : " You...
+Question: In this text, how many times do you see the word "<mark>earthrealm</mark>"?</pre><pre class=o>&lt;think&gt; line 1 has 2, total 2. line 2 has 0, total 2. line 3 has 0, total 2. line 4 has 0, total 2. line 5 has 0, total 2. &lt;/think&gt; Answer: 2</pre></div><div class=c><pre>1. The hurricane began to turn west because of the strengthening and growing ridge to its north.
+2. Increasing outflow aloft began to form, and the hurricane reached its peak strength of 105 mph (170 km / h) with a well-defined eye at its center of circulation.
+3. Genevieve turned northwest on July 16 into an area with strong vertical wind shear and low water temperatures.
+4. The hurricane quickly weakened into a <mark>tropical</mark> storm on July 17 and then into a <mark>tropical</mark> depression on July 18.
+Question: Tell me how many times the word "<mark>tropical</mark>" is there.</pre><pre class=o>&lt;think&gt; line 1 has 0, total 0. line 2 has 0, total 0. line 3 has 0, total 0. line 4 has 2, total 2. &lt;/think&gt; Answer: 2</pre></div><div class=c><pre>1. Though the storm stalled economic development and the city of Houston developed as the region's principal metropolis, Galveston economic leaders recognized the need to diversify from the traditional port-related industries.
+2. In 1905 William Lewis Moody, Jr.
+3. and Isaac H.
+4. Kempner, members of two of Galveston's leading families, founded the American National Insurance Company.
+5. Two years later, Moody established the City National Bank, which would later become the Moody National Bank.
+Question: Tell me how many times the word "<mark>jacobean</mark>" is there.</pre><pre class=o>&lt;think&gt; line 1 has 0, total 0. line 2 has 0, total 0. line 3 has 0, total 0. line 4 has 0, total 0. line 5 has 0, total 0. &lt;/think&gt; Answer: 0</pre></div><div class=c><pre>1. Lyrically the song has excerpts of different languages including French, Spanish, Italian, Dutch, Hebrew, Hindi, Polish and Japanese.
+2. Pet Shop Boys and Madonna had always mutually admired each other, from the time they wrote the song " Heart " (1988) for Madonna but never delivered it.
+3. The remix had added lyrics sung by band member Neil Tennant which subsequently appeared on their remix album Disco Four.
+4. Madonna's voice hits on the first chorus which was remixed to have a masculine synth and a serious hook.
+Question: In this text, how many times do you see the word "<mark>miniseries</mark>"?</pre><pre class=o>&lt;think&gt; line 1 has 0, total 0. line 2 has 0, total 0. line 3 has 0, total 0. line 4 has 0, total 0. &lt;/think&gt; Answer: 0</pre></div></div></details>

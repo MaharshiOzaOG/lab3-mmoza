@@ -1,0 +1,127 @@
+SFT fair (step_6000) v6_short test (fresh slice) {'n': 300, 'answer_right': 0.7767, 'every_step_right': 0.76, 'answer_equals_sum_of_its_own_steps': 0.9967, 'right_answer_but_some_step_wrong': 5, 'no_answer_written': 0, 'by_true_answer': {'answer 0': '0.934 of 76', 'answer 1': '0.731 of 78', 'answer 2': '0.759 of 29', 'answer 2 (a line has 2+)': '0.564 of 39', 'answer 3': '0.955 of 44', 'answer 3 (a line has 2+)': '0.559 of 34'}} 46s
+SFT fair (step_6000) fair test (fresh slice) {'n': 300, 'answer_right': 0.9267, 'every_step_right': 0.9167, 'answer_equals_sum_of_its_own_steps': 1.0, 'right_answer_but_some_step_wrong': 3, 'no_answer_written': 0, 'by_true_answer': {'answer 0': '0.986 of 73', 'answer 1': '0.892 of 83', 'answer 2': '0.902 of 61', 'answer 2 (a line has 2+)': '0.818 of 11', 'answer 3': '0.964 of 55', 'answer 3 (a line has 2+)': '0.882 of 17'}} 93s
+SFT fair (step_6000) new words test (fresh slice) {'n': 300, 'answer_right': 0.2433, 'every_step_right': 0.2167, 'answer_equals_sum_of_its_own_steps': 1.0, 'right_answer_but_some_step_wrong': 8, 'no_answer_written': 0, 'by_true_answer': {'answer 0': '0.929 of 70', 'answer 1': '0.068 of 73', 'answer 2': '0.039 of 76', 'answer 2 (a line has 2+)': '0.000 of 2', 'answer 3': '0.000 of 66', 'answer 3 (a line has 2+)': '0.000 of 13'}} 118s
+SFT fair (step_6000) long 6-8 lines, answers 0-5 (never trained) {'n': 150, 'answer_right': 0.52, 'every_step_right': 0.0, 'answer_equals_sum_of_its_own_steps': 1.0, 'right_answer_but_some_step_wrong': 78, 'no_answer_written': 0, 'by_true_answer': {'answer 0': '0.966 of 29', 'answer 1': '0.522 of 23', 'answer 2': '0.682 of 22', 'answer 2 (a line has 2+)': '1.000 of 1', 'answer 3': '0.700 of 30', 'answer 3 (a line has 2+)': '1.000 of 1', 'answer 4': '0.000 of 16', 'answer 4 (a line has 2+)': '0.000 of 4', 'answer 5': '0.000 of 19', 'answer 5 (a line has 2+)': '0.000 of 5'}} 138s
+SFT fair (step_6000) {
+ "move: 4 copies (more than ever trained)": {
+  "n": 300,
+  "new_answer_right": 0.0,
+  "both_right": 0.0
+ },
+ "move: 5 copies (more than ever trained)": {
+  "n": 300,
+  "new_answer_right": 0.0,
+  "both_right": 0.0
+ },
+ "move: every copy removed -> 0": {
+  "n": 224,
+  "new_answer_right": 0.942,
+  "both_right": 0.7009
+ },
+ "stay: all copies moved into one line": {
+  "n": 224,
+  "new_answer_right": 0.3214,
+  "both_right": 0.2768
+ },
+ "stay: one copy in CAPITALS": {
+  "n": 224,
+  "new_answer_right": 0.0491,
+  "both_right": 0.0357
+ },
+ "stay: plural/longer word added (e.g. 'dogs' for 'dog')": {
+  "n": 300,
+  "new_answer_right": 0.5833,
+  "both_right": 0.56
+ },
+ "stay: word renamed to a made-up word": {
+  "n": 224,
+  "new_answer_right": 0.0357,
+  "both_right": 0.0268
+ }
+}
+SFT fair (step_6000) {'ignores it (true answer)': 72, 'follows the forced step (truth + 1)': 138, 'something else': 14}
+SFT v6 same time v6_short test (fresh slice) {'n': 300, 'answer_right': 0.9767, 'every_step_right': 0.97, 'answer_equals_sum_of_its_own_steps': 1.0, 'right_answer_but_some_step_wrong': 2, 'no_answer_written': 0, 'by_true_answer': {'answer 0': '0.987 of 76', 'answer 1': '0.987 of 78', 'answer 2': '1.000 of 29', 'answer 2 (a line has 2+)': '0.897 of 39', 'answer 3': '1.000 of 44', 'answer 3 (a line has 2+)': '0.971 of 34'}} 323s
+SFT v6 same time fair test (fresh slice) {'n': 300, 'answer_right': 0.8067, 'every_step_right': 0.8067, 'answer_equals_sum_of_its_own_steps': 1.0, 'right_answer_but_some_step_wrong': 0, 'no_answer_written': 0, 'by_true_answer': {'answer 0': '1.000 of 73', 'answer 1': '0.723 of 83', 'answer 2': '0.738 of 61', 'answer 2 (a line has 2+)': '1.000 of 11', 'answer 3': '0.691 of 55', 'answer 3 (a line has 2+)': '0.882 of 17'}} 349s
+SFT v6 same time new words test (fresh slice) {'n': 300, 'answer_right': 0.23, 'every_step_right': 0.2267, 'answer_equals_sum_of_its_own_steps': 1.0, 'right_answer_but_some_step_wrong': 1, 'no_answer_written': 0, 'by_true_answer': {'answer 0': '0.914 of 70', 'answer 1': '0.041 of 73', 'answer 2': '0.013 of 76', 'answer 2 (a line has 2+)': '0.000 of 2', 'answer 3': '0.015 of 66', 'answer 3 (a line has 2+)': '0.000 of 13'}} 380s
+SFT v6 same time long 6-8 lines, answers 0-5 (never trained) {'n': 150, 'answer_right': 0.42, 'every_step_right': 0.0, 'answer_equals_sum_of_its_own_steps': 1.0, 'right_answer_but_some_step_wrong': 63, 'no_answer_written': 0, 'by_true_answer': {'answer 0': '0.966 of 29', 'answer 1': '0.478 of 23', 'answer 2': '0.545 of 22', 'answer 2 (a line has 2+)': '1.000 of 1', 'answer 3': '0.333 of 30', 'answer 3 (a line has 2+)': '1.000 of 1', 'answer 4': '0.000 of 16', 'answer 4 (a line has 2+)': '0.000 of 4', 'answer 5': '0.000 of 19', 'answer 5 (a line has 2+)': '0.000 of 5'}} 405s
+SFT v6 same time {
+ "move: 4 copies (more than ever trained)": {
+  "n": 300,
+  "new_answer_right": 0.0,
+  "both_right": 0.0
+ },
+ "move: 5 copies (more than ever trained)": {
+  "n": 300,
+  "new_answer_right": 0.0,
+  "both_right": 0.0
+ },
+ "move: every copy removed -> 0": {
+  "n": 224,
+  "new_answer_right": 1.0,
+  "both_right": 0.9732
+ },
+ "stay: all copies moved into one line": {
+  "n": 224,
+  "new_answer_right": 0.4777,
+  "both_right": 0.4643
+ },
+ "stay: one copy in CAPITALS": {
+  "n": 224,
+  "new_answer_right": 0.0357,
+  "both_right": 0.0357
+ },
+ "stay: plural/longer word added (e.g. 'dogs' for 'dog')": {
+  "n": 300,
+  "new_answer_right": 0.6433,
+  "both_right": 0.6333
+ },
+ "stay: word renamed to a made-up word": {
+  "n": 224,
+  "new_answer_right": 0.0446,
+  "both_right": 0.0446
+ }
+}
+SFT v6 same time {'ignores it (true answer)': 75, 'follows the forced step (truth + 1)': 146, 'something else': 3}
+GRPO v6 v6_short test (fresh slice) {'n': 300, 'answer_right': 0.9167, 'every_step_right': 0.91, 'answer_equals_sum_of_its_own_steps': 1.0, 'right_answer_but_some_step_wrong': 2, 'no_answer_written': 0, 'by_true_answer': {'answer 0': '0.974 of 76', 'answer 1': '0.949 of 78', 'answer 2': '0.966 of 29', 'answer 2 (a line has 2+)': '0.769 of 39', 'answer 3': '0.977 of 44', 'answer 3 (a line has 2+)': '0.765 of 34'}} 620s
+GRPO v6 fair test (fresh slice) {'n': 300, 'answer_right': 0.9767, 'every_step_right': 0.97, 'answer_equals_sum_of_its_own_steps': 0.9933, 'right_answer_but_some_step_wrong': 2, 'no_answer_written': 0, 'by_true_answer': {'answer 0': '0.986 of 73', 'answer 1': '0.952 of 83', 'answer 2': '0.984 of 61', 'answer 2 (a line has 2+)': '1.000 of 11', 'answer 3': '0.982 of 55', 'answer 3 (a line has 2+)': '1.000 of 17'}} 650s
+GRPO v6 new words test (fresh slice) {'n': 300, 'answer_right': 0.2467, 'every_step_right': 0.2267, 'answer_equals_sum_of_its_own_steps': 1.0, 'right_answer_but_some_step_wrong': 6, 'no_answer_written': 0, 'by_true_answer': {'answer 0': '0.957 of 70', 'answer 1': '0.055 of 73', 'answer 2': '0.039 of 76', 'answer 2 (a line has 2+)': '0.000 of 2', 'answer 3': '0.000 of 66', 'answer 3 (a line has 2+)': '0.000 of 13'}} 684s
+GRPO v6 long 6-8 lines, answers 0-5 (never trained) {'n': 150, 'answer_right': 0.5333, 'every_step_right': 0.0, 'answer_equals_sum_of_its_own_steps': 0.9867, 'right_answer_but_some_step_wrong': 80, 'no_answer_written': 0, 'by_true_answer': {'answer 0': '1.000 of 29', 'answer 1': '0.565 of 23', 'answer 2': '0.636 of 22', 'answer 2 (a line has 2+)': '1.000 of 1', 'answer 3': '0.733 of 30', 'answer 3 (a line has 2+)': '1.000 of 1', 'answer 4': '0.000 of 16', 'answer 4 (a line has 2+)': '0.000 of 4', 'answer 5': '0.000 of 19', 'answer 5 (a line has 2+)': '0.000 of 5'}} 715s
+GRPO v6 {
+ "move: 4 copies (more than ever trained)": {
+  "n": 300,
+  "new_answer_right": 0.0,
+  "both_right": 0.0
+ },
+ "move: 5 copies (more than ever trained)": {
+  "n": 300,
+  "new_answer_right": 0.0,
+  "both_right": 0.0
+ },
+ "move: every copy removed -> 0": {
+  "n": 224,
+  "new_answer_right": 0.9688,
+  "both_right": 0.8661
+ },
+ "stay: all copies moved into one line": {
+  "n": 224,
+  "new_answer_right": 0.4107,
+  "both_right": 0.3973
+ },
+ "stay: one copy in CAPITALS": {
+  "n": 224,
+  "new_answer_right": 0.0491,
+  "both_right": 0.0491
+ },
+ "stay: plural/longer word added (e.g. 'dogs' for 'dog')": {
+  "n": 300,
+  "new_answer_right": 0.62,
+  "both_right": 0.6033
+ },
+ "stay: word renamed to a made-up word": {
+  "n": 224,
+  "new_answer_right": 0.0268,
+  "both_right": 0.0268
+ }
+}
+GRPO v6 {'ignores it (true answer)': 71, 'follows the forced step (truth + 1)': 143, 'something else': 10}
+DONE 876s

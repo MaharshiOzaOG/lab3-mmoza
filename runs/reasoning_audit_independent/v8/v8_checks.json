@@ -1,0 +1,1099 @@
+{
+ "1_recount_sizes": {
+  "dev": {
+   "n": 1000,
+   "answer_wrong": 0,
+   "steps_wrong": 0,
+   "tokens_avg": 228,
+   "tokens_max_with_BOS_EOS": 394,
+   "over_512": 0,
+   "answers": {
+    "0": 250,
+    "1": 226,
+    "2": 209,
+    "3": 204,
+    "4": 63,
+    "5": 48
+   },
+   "answers_by_lines": {
+    "3": {
+     "0": 21,
+     "1": 21,
+     "2": 21,
+     "3": 19,
+     "5": 2
+    },
+    "4": {
+     "0": 36,
+     "1": 35,
+     "2": 33,
+     "3": 36,
+     "4": 4
+    },
+    "5": {
+     "0": 32,
+     "1": 28,
+     "2": 28,
+     "3": 25,
+     "4": 8,
+     "5": 7
+    },
+    "6": {
+     "0": 30,
+     "1": 27,
+     "2": 25,
+     "3": 24,
+     "4": 8,
+     "5": 6
+    },
+    "7": {
+     "0": 45,
+     "1": 39,
+     "2": 37,
+     "3": 39,
+     "4": 13,
+     "5": 7
+    },
+    "8": {
+     "0": 26,
+     "1": 24,
+     "2": 18,
+     "3": 20,
+     "4": 7,
+     "5": 9
+    },
+    "9": {
+     "0": 39,
+     "1": 33,
+     "2": 31,
+     "3": 26,
+     "4": 16,
+     "5": 11
+    },
+    "10": {
+     "0": 21,
+     "1": 19,
+     "2": 16,
+     "3": 15,
+     "4": 7,
+     "5": 6
+    }
+   },
+   "wordings": {
+    "Question: How many times can you find the word \"X\"?": 180,
+    "Question: How often does the word \"X\" appear?": 172,
+    "Question: How many times does the word \"X\" appear?": 171,
+    "Question: What is the count of the word \"X\"?": 170,
+    "Question: How many times is the word \"X\" used?": 164,
+    "Question: Count the word \"X\".": 143
+   }
+  },
+  "test_4_and_5": {
+   "n": 1000,
+   "answer_wrong": 0,
+   "steps_wrong": 0,
+   "tokens_avg": 267,
+   "tokens_max_with_BOS_EOS": 395,
+   "over_512": 0,
+   "answers": {
+    "0": 250,
+    "3": 250,
+    "4": 250,
+    "5": 250
+   },
+   "answers_by_lines": {
+    "3": {
+     "0": 5,
+     "3": 5,
+     "4": 5,
+     "5": 5
+    },
+    "4": {
+     "0": 14,
+     "3": 14,
+     "4": 14,
+     "5": 14
+    },
+    "5": {
+     "0": 21,
+     "3": 21,
+     "4": 21,
+     "5": 21
+    },
+    "6": {
+     "0": 32,
+     "3": 32,
+     "4": 32,
+     "5": 32
+    },
+    "7": {
+     "0": 41,
+     "3": 41,
+     "4": 41,
+     "5": 41
+    },
+    "8": {
+     "0": 42,
+     "3": 42,
+     "4": 42,
+     "5": 42
+    },
+    "9": {
+     "0": 50,
+     "3": 50,
+     "4": 50,
+     "5": 50
+    },
+    "10": {
+     "0": 45,
+     "3": 45,
+     "4": 45,
+     "5": 45
+    }
+   },
+   "wordings": {
+    "Question: What is the count of the word \"X\"?": 184,
+    "Question: Count the word \"X\".": 178,
+    "Question: How many times can you find the word \"X\"?": 168,
+    "Question: How many times does the word \"X\" appear?": 160,
+    "Question: How often does the word \"X\" appear?": 157,
+    "Question: How many times is the word \"X\" used?": 153
+   }
+  },
+  "test_all_different": {
+   "n": 1000,
+   "answer_wrong": 0,
+   "steps_wrong": 0,
+   "tokens_avg": 271,
+   "tokens_max_with_BOS_EOS": 402,
+   "over_512": 0,
+   "answers": {
+    "0": 250,
+    "1": 250,
+    "2": 250,
+    "3": 250
+   },
+   "answers_by_lines": {
+    "3": {
+     "0": 83,
+     "1": 83,
+     "2": 83,
+     "3": 83
+    },
+    "4": {
+     "0": 73,
+     "1": 73,
+     "2": 73,
+     "3": 73
+    },
+    "5": {
+     "0": 51,
+     "1": 51,
+     "2": 51,
+     "3": 51
+    },
+    "6": {
+     "0": 32,
+     "1": 32,
+     "2": 32,
+     "3": 32
+    },
+    "7": {
+     "0": 11,
+     "1": 11,
+     "2": 11,
+     "3": 11
+    }
+   },
+   "wordings": {
+    "Question: Please find every copy of the word \"X\" and give the number.": 343,
+    "Question: In this text, how many times do you see the word \"X\"?": 335,
+    "Question: Tell me how many times the word \"X\" is there.": 322
+   }
+  },
+  "test_capitals": {
+   "n": 1000,
+   "answer_wrong": 0,
+   "steps_wrong": 0,
+   "tokens_avg": 234,
+   "tokens_max_with_BOS_EOS": 370,
+   "over_512": 0,
+   "answers": {
+    "0": 250,
+    "1": 250,
+    "2": 250,
+    "3": 250
+   },
+   "answers_by_lines": {
+    "3": {
+     "0": 17,
+     "1": 17,
+     "2": 17,
+     "3": 17
+    },
+    "4": {
+     "0": 26,
+     "1": 26,
+     "2": 26,
+     "3": 26
+    },
+    "5": {
+     "0": 37,
+     "1": 37,
+     "2": 37,
+     "3": 37
+    },
+    "6": {
+     "0": 34,
+     "1": 34,
+     "2": 34,
+     "3": 34
+    },
+    "7": {
+     "0": 42,
+     "1": 42,
+     "2": 42,
+     "3": 42
+    },
+    "8": {
+     "0": 29,
+     "1": 29,
+     "2": 29,
+     "3": 29
+    },
+    "9": {
+     "0": 34,
+     "1": 34,
+     "2": 34,
+     "3": 34
+    },
+    "10": {
+     "0": 31,
+     "1": 31,
+     "2": 31,
+     "3": 31
+    }
+   },
+   "wordings": {
+    "Question: How often does the word \"X\" appear?": 181,
+    "Question: How many times does the word \"X\" appear?": 166,
+    "Question: What is the count of the word \"X\"?": 166,
+    "Question: How many times is the word \"X\" used?": 164,
+    "Question: Count the word \"X\".": 162,
+    "Question: How many times can you find the word \"X\"?": 160,
+    "Question: WXt is the count of the word \"X\"?": 1
+   }
+  },
+  "test_made_up": {
+   "n": 1000,
+   "answer_wrong": 0,
+   "steps_wrong": 0,
+   "tokens_avg": 247,
+   "tokens_max_with_BOS_EOS": 396,
+   "over_512": 0,
+   "answers": {
+    "0": 250,
+    "1": 250,
+    "2": 250,
+    "3": 250
+   },
+   "answers_by_lines": {
+    "3": {
+     "0": 26,
+     "1": 26,
+     "2": 26,
+     "3": 26
+    },
+    "4": {
+     "0": 23,
+     "1": 23,
+     "2": 23,
+     "3": 23
+    },
+    "5": {
+     "0": 36,
+     "1": 36,
+     "2": 36,
+     "3": 36
+    },
+    "6": {
+     "0": 36,
+     "1": 36,
+     "2": 36,
+     "3": 36
+    },
+    "7": {
+     "0": 37,
+     "1": 37,
+     "2": 37,
+     "3": 37
+    },
+    "8": {
+     "0": 32,
+     "1": 32,
+     "2": 32,
+     "3": 32
+    },
+    "9": {
+     "0": 31,
+     "1": 31,
+     "2": 31,
+     "3": 31
+    },
+    "10": {
+     "0": 29,
+     "1": 29,
+     "2": 29,
+     "3": 29
+    }
+   },
+   "wordings": {
+    "Question: How often does the word \"X\" appear?": 188,
+    "Question: How many times can you find the word \"X\"?": 168,
+    "Question: What is the count of the word \"X\"?": 165,
+    "Question: How many times does the word \"X\" appear?": 162,
+    "Question: How many times is the word \"X\" used?": 160,
+    "Question: Count the word \"X\".": 157
+   }
+  },
+  "test_new_wording": {
+   "n": 1000,
+   "answer_wrong": 0,
+   "steps_wrong": 0,
+   "tokens_avg": 238,
+   "tokens_max_with_BOS_EOS": 384,
+   "over_512": 0,
+   "answers": {
+    "0": 250,
+    "1": 250,
+    "2": 250,
+    "3": 250
+   },
+   "answers_by_lines": {
+    "3": {
+     "0": 18,
+     "1": 18,
+     "2": 18,
+     "3": 18
+    },
+    "4": {
+     "0": 28,
+     "1": 28,
+     "2": 28,
+     "3": 28
+    },
+    "5": {
+     "0": 35,
+     "1": 35,
+     "2": 35,
+     "3": 35
+    },
+    "6": {
+     "0": 42,
+     "1": 42,
+     "2": 42,
+     "3": 42
+    },
+    "7": {
+     "0": 37,
+     "1": 37,
+     "2": 37,
+     "3": 37
+    },
+    "8": {
+     "0": 33,
+     "1": 33,
+     "2": 33,
+     "3": 33
+    },
+    "9": {
+     "0": 34,
+     "1": 34,
+     "2": 34,
+     "3": 34
+    },
+    "10": {
+     "0": 23,
+     "1": 23,
+     "2": 23,
+     "3": 23
+    }
+   },
+   "wordings": {
+    "Question: Tell me how many times the word \"X\" is there.": 342,
+    "Question: In this text, how many times do you see the word \"X\"?": 332,
+    "Question: Please find every copy of the word \"X\" and give the number.": 326
+   }
+  },
+  "test_new_words": {
+   "n": 2000,
+   "answer_wrong": 0,
+   "steps_wrong": 0,
+   "tokens_avg": 229,
+   "tokens_max_with_BOS_EOS": 399,
+   "over_512": 0,
+   "answers": {
+    "0": 500,
+    "1": 500,
+    "2": 500,
+    "3": 500
+   },
+   "answers_by_lines": {
+    "3": {
+     "0": 50,
+     "1": 50,
+     "2": 50,
+     "3": 50
+    },
+    "4": {
+     "0": 70,
+     "1": 70,
+     "2": 70,
+     "3": 70
+    },
+    "5": {
+     "0": 63,
+     "1": 63,
+     "2": 63,
+     "3": 63
+    },
+    "6": {
+     "0": 69,
+     "1": 69,
+     "2": 69,
+     "3": 69
+    },
+    "7": {
+     "0": 73,
+     "1": 73,
+     "2": 73,
+     "3": 73
+    },
+    "8": {
+     "0": 58,
+     "1": 58,
+     "2": 58,
+     "3": 58
+    },
+    "9": {
+     "0": 64,
+     "1": 64,
+     "2": 64,
+     "3": 64
+    },
+    "10": {
+     "0": 53,
+     "1": 53,
+     "2": 53,
+     "3": 53
+    }
+   },
+   "wordings": {
+    "Question: How many times can you find the word \"X\"?": 340,
+    "Question: How often does the word \"X\" appear?": 339,
+    "Question: What is the count of the word \"X\"?": 338,
+    "Question: How many times does the word \"X\" appear?": 336,
+    "Question: How many times is the word \"X\" used?": 328,
+    "Question: Count the word \"X\".": 319
+   }
+  },
+  "test_other_style": {
+   "n": 1000,
+   "answer_wrong": 0,
+   "steps_wrong": 0,
+   "tokens_avg": 270,
+   "tokens_max_with_BOS_EOS": 400,
+   "over_512": 0,
+   "answers": {
+    "0": 250,
+    "1": 250,
+    "2": 250,
+    "3": 250
+   },
+   "answers_by_lines": {
+    "3": {
+     "0": 80,
+     "1": 80,
+     "2": 80,
+     "3": 80
+    },
+    "4": {
+     "0": 81,
+     "1": 81,
+     "2": 81,
+     "3": 81
+    },
+    "5": {
+     "0": 45,
+     "1": 45,
+     "2": 45,
+     "3": 45
+    },
+    "6": {
+     "0": 23,
+     "1": 23,
+     "2": 23,
+     "3": 23
+    },
+    "7": {
+     "0": 17,
+     "1": 17,
+     "2": 17,
+     "3": 17
+    },
+    "8": {
+     "0": 4,
+     "1": 4,
+     "2": 4,
+     "3": 4
+    }
+   },
+   "wordings": {
+    "Question: How many times does the word \"X\" appear?": 1000
+   }
+  },
+  "train": {
+   "n": 146516,
+   "answer_wrong": 2,
+   "steps_wrong": 2,
+   "tokens_avg": 202,
+   "tokens_max_with_BOS_EOS": 399,
+   "over_512": 0,
+   "answers": {
+    "0": 36629,
+    "1": 34311,
+    "2": 33179,
+    "3": 33004,
+    "4": 5077,
+    "5": 4316
+   },
+   "answers_by_lines": {
+    "3": {
+     "0": 6347,
+     "1": 6249,
+     "2": 6209,
+     "3": 6187,
+     "4": 277,
+     "5": 119
+    },
+    "4": {
+     "0": 7051,
+     "1": 6863,
+     "2": 6796,
+     "3": 6730,
+     "4": 463,
+     "5": 301
+    },
+    "5": {
+     "0": 7191,
+     "1": 6897,
+     "2": 6772,
+     "3": 6748,
+     "4": 669,
+     "5": 487
+    },
+    "6": {
+     "0": 3479,
+     "1": 3166,
+     "2": 2985,
+     "3": 2982,
+     "4": 698,
+     "5": 606
+    },
+    "7": {
+     "0": 3344,
+     "1": 3019,
+     "2": 2780,
+     "3": 2761,
+     "4": 780,
+     "5": 692
+    },
+    "8": {
+     "0": 3429,
+     "1": 3025,
+     "2": 2862,
+     "3": 2860,
+     "4": 777,
+     "5": 763
+    },
+    "9": {
+     "0": 3072,
+     "1": 2707,
+     "2": 2526,
+     "3": 2511,
+     "4": 747,
+     "5": 725
+    },
+    "10": {
+     "0": 2716,
+     "1": 2385,
+     "2": 2249,
+     "3": 2225,
+     "4": 666,
+     "5": 623
+    }
+   },
+   "wordings": {
+    "Question: Count the word \"X\".": 24219,
+    "Question: How many times can you find the word \"X\"?": 24098,
+    "Question: How many times is the word \"X\" used?": 24069,
+    "Question: How often does the word \"X\" appear?": 24046,
+    "Question: How many times does the word \"X\" appear?": 23965,
+    "Question: What is the count of the word \"X\"?": 23939,
+    "Question: How Xy times is the word \"X\" used?": 82,
+    "QuestiX: How often does the word \"X\" appear?": 77,
+    "QuestiX: How many times does the word \"X\" appear?": 74,
+    "Question: How many times can you find tX word \"X\"?": 74
+   }
+  }
+ },
+ "2_held_out_vs_chain": {
+  "reasoning/train": {
+   "test_4_and_5": {
+    "asked_in_that_file": 0,
+    "inside_its_stories": 253,
+    "of": 438
+   },
+   "test_all_different": {
+    "asked_in_that_file": 0,
+    "inside_its_stories": 23,
+    "of": 900
+   },
+   "test_capitals": {
+    "asked_in_that_file": 0,
+    "inside_its_stories": 255,
+    "of": 434
+   },
+   "test_made_up": {
+    "asked_in_that_file": 0,
+    "inside_its_stories": 0,
+    "of": 273
+   },
+   "test_new_wording": {
+    "asked_in_that_file": 0,
+    "inside_its_stories": 250,
+    "of": 431
+   },
+   "test_new_words": {
+    "asked_in_that_file": 0,
+    "inside_its_stories": 285,
+    "of": 491
+   },
+   "test_other_style": {
+    "asked_in_that_file": 0,
+    "inside_its_stories": 15,
+    "of": 894
+   },
+   "dev": {
+    "asked_in_that_file": 0,
+    "inside_its_stories": 44,
+    "of": 100
+   }
+  },
+  "reasoning/rl_train": {
+   "test_4_and_5": {
+    "asked_in_that_file": 0,
+    "inside_its_stories": 258,
+    "of": 438
+   },
+   "test_all_different": {
+    "asked_in_that_file": 0,
+    "inside_its_stories": 27,
+    "of": 900
+   },
+   "test_capitals": {
+    "asked_in_that_file": 0,
+    "inside_its_stories": 261,
+    "of": 434
+   },
+   "test_made_up": {
+    "asked_in_that_file": 0,
+    "inside_its_stories": 0,
+    "of": 273
+   },
+   "test_new_wording": {
+    "asked_in_that_file": 0,
+    "inside_its_stories": 253,
+    "of": 431
+   },
+   "test_new_words": {
+    "asked_in_that_file": 0,
+    "inside_its_stories": 290,
+    "of": 491
+   },
+   "test_other_style": {
+    "asked_in_that_file": 0,
+    "inside_its_stories": 17,
+    "of": 894
+   },
+   "dev": {
+    "asked_in_that_file": 0,
+    "inside_its_stories": 49,
+    "of": 100
+   }
+  },
+  "reasoning_fair/train": {
+   "test_4_and_5": {
+    "asked_in_that_file": 0,
+    "inside_its_stories": 420,
+    "of": 438
+   },
+   "test_all_different": {
+    "asked_in_that_file": 0,
+    "inside_its_stories": 123,
+    "of": 900
+   },
+   "test_capitals": {
+    "asked_in_that_file": 0,
+    "inside_its_stories": 416,
+    "of": 434
+   },
+   "test_made_up": {
+    "asked_in_that_file": 0,
+    "inside_its_stories": 0,
+    "of": 273
+   },
+   "test_new_wording": {
+    "asked_in_that_file": 0,
+    "inside_its_stories": 413,
+    "of": 431
+   },
+   "test_new_words": {
+    "asked_in_that_file": 0,
+    "inside_its_stories": 471,
+    "of": 491
+   },
+   "test_other_style": {
+    "asked_in_that_file": 0,
+    "inside_its_stories": 111,
+    "of": 894
+   },
+   "dev": {
+    "asked_in_that_file": 0,
+    "inside_its_stories": 94,
+    "of": 100
+   }
+  },
+  "reasoning_v6_short/train": {
+   "test_4_and_5": {
+    "asked_in_that_file": 0,
+    "inside_its_stories": 406,
+    "of": 438
+   },
+   "test_all_different": {
+    "asked_in_that_file": 0,
+    "inside_its_stories": 78,
+    "of": 900
+   },
+   "test_capitals": {
+    "asked_in_that_file": 0,
+    "inside_its_stories": 402,
+    "of": 434
+   },
+   "test_made_up": {
+    "asked_in_that_file": 0,
+    "inside_its_stories": 0,
+    "of": 273
+   },
+   "test_new_wording": {
+    "asked_in_that_file": 0,
+    "inside_its_stories": 398,
+    "of": 431
+   },
+   "test_new_words": {
+    "asked_in_that_file": 0,
+    "inside_its_stories": 456,
+    "of": 491
+   },
+   "test_other_style": {
+    "asked_in_that_file": 0,
+    "inside_its_stories": 72,
+    "of": 894
+   },
+   "dev": {
+    "asked_in_that_file": 0,
+    "inside_its_stories": 88,
+    "of": 100
+   }
+  },
+  "reasoning_fair_long/train": {
+   "test_4_and_5": {
+    "asked_in_that_file": 0,
+    "inside_its_stories": 403,
+    "of": 438
+   },
+   "test_all_different": {
+    "asked_in_that_file": 0,
+    "inside_its_stories": 94,
+    "of": 900
+   },
+   "test_capitals": {
+    "asked_in_that_file": 0,
+    "inside_its_stories": 399,
+    "of": 434
+   },
+   "test_made_up": {
+    "asked_in_that_file": 0,
+    "inside_its_stories": 0,
+    "of": 273
+   },
+   "test_new_wording": {
+    "asked_in_that_file": 0,
+    "inside_its_stories": 398,
+    "of": 431
+   },
+   "test_new_words": {
+    "asked_in_that_file": 0,
+    "inside_its_stories": 453,
+    "of": 491
+   },
+   "test_other_style": {
+    "asked_in_that_file": 0,
+    "inside_its_stories": 77,
+    "of": 894
+   },
+   "dev": {
+    "asked_in_that_file": 0,
+    "inside_its_stories": 85,
+    "of": 100
+   }
+  },
+  "reasoning_v7_any_word/train (not in chain)": {
+   "test_4_and_5": {
+    "asked_in_that_file": 162,
+    "inside_its_stories": 426,
+    "of": 438
+   },
+   "test_all_different": {
+    "asked_in_that_file": 0,
+    "inside_its_stories": 148,
+    "of": 900
+   },
+   "test_capitals": {
+    "asked_in_that_file": 157,
+    "inside_its_stories": 421,
+    "of": 434
+   },
+   "test_made_up": {
+    "asked_in_that_file": 0,
+    "inside_its_stories": 0,
+    "of": 273
+   },
+   "test_new_wording": {
+    "asked_in_that_file": 161,
+    "inside_its_stories": 418,
+    "of": 431
+   },
+   "test_new_words": {
+    "asked_in_that_file": 184,
+    "inside_its_stories": 477,
+    "of": 491
+   },
+   "test_other_style": {
+    "asked_in_that_file": 1,
+    "inside_its_stories": 138,
+    "of": 894
+   },
+   "dev": {
+    "asked_in_that_file": 66,
+    "inside_its_stories": 97,
+    "of": 100
+   }
+  },
+  "reasoning_v8/train": {
+   "test_4_and_5": {
+    "asked_in_that_file": 0,
+    "inside_its_stories": 5,
+    "of": 438
+   },
+   "test_all_different": {
+    "asked_in_that_file": 0,
+    "inside_its_stories": 0,
+    "of": 900
+   },
+   "test_capitals": {
+    "asked_in_that_file": 0,
+    "inside_its_stories": 7,
+    "of": 434
+   },
+   "test_made_up": {
+    "asked_in_that_file": 0,
+    "inside_its_stories": 0,
+    "of": 273
+   },
+   "test_new_wording": {
+    "asked_in_that_file": 0,
+    "inside_its_stories": 6,
+    "of": 431
+   },
+   "test_new_words": {
+    "asked_in_that_file": 0,
+    "inside_its_stories": 7,
+    "of": 491
+   },
+   "test_other_style": {
+    "asked_in_that_file": 0,
+    "inside_its_stories": 0,
+    "of": 894
+   },
+   "dev": {
+    "asked_in_that_file": 0,
+    "inside_its_stories": 1,
+    "of": 100
+   }
+  }
+ },
+ "3_near_duplicate_vs_train": {
+  "test_4_and_5": {
+   "stories": 250,
+   "shared_5word_runs_jaccard>=0.5": 0,
+   ">=0.3": 0,
+   "examples": []
+  },
+  "test_all_different": {
+   "stories": 250,
+   "shared_5word_runs_jaccard>=0.5": 0,
+   ">=0.3": 0,
+   "examples": []
+  },
+  "test_capitals": {
+   "stories": 250,
+   "shared_5word_runs_jaccard>=0.5": 1,
+   ">=0.3": 1,
+   "examples": [
+    [
+     "One day, a big cat and a small dog were playing a game.",
+     "The game was to see who could jump the highest.",
+     "The cat was very good at jumping, but the dog wanted to SWEATERS.",
+     "The dog bumps, \"I will increase my jumps to get victory!\" The cat laughed and BUMPS, \"You are ignorant, little dog.",
+     "You cannot jump as high as me.\" But the dog did not listen.",
+     "He tried very hard to jump nights and nights.",
+     "The cat watched and started to feel worried.",
+     "In the end, the small dog jumped so high that he won the game.",
+     "The cat was sad but learned not to be ignorant.",
+     "The dog was happy and BUMPS, \"We can both be good at jumping if we try hard!\" The cat agreed, and they played more games together."
+    ]
+   ]
+  },
+  "test_made_up": {
+   "stories": 250,
+   "shared_5word_runs_jaccard>=0.5": 0,
+   ">=0.3": 0,
+   "examples": []
+  },
+  "test_new_wording": {
+   "stories": 250,
+   "shared_5word_runs_jaccard>=0.5": 0,
+   ">=0.3": 0,
+   "examples": []
+  },
+  "test_new_words": {
+   "stories": 500,
+   "shared_5word_runs_jaccard>=0.5": 0,
+   ">=0.3": 0,
+   "examples": []
+  },
+  "test_other_style": {
+   "stories": 250,
+   "shared_5word_runs_jaccard>=0.5": 0,
+   ">=0.3": 0,
+   "examples": []
+  },
+  "dev": {
+   "stories": 250,
+   "shared_5word_runs_jaccard>=0.5": 0,
+   ">=0.3": 0,
+   "examples": []
+  }
+ },
+ "4_dumb_rules": {
+  "test_4_and_5": {
+   "word there at all + number of lines": 0.25,
+   "lines with the word + number of lines (learned)": 0.645,
+   "word there + its first line's count only": 0.258,
+   "word there + how many words appear exactly 1/2/3/4/5 times": 0.315,
+   "word is made-up-looking + there": 0.28,
+   "word there + capitalised somewhere": 0.31,
+   "lines with the word (yes/no rule, no learning)": 0.434,
+   "letters match anywhere (no word edges, rule)": 0.996,
+   "share of answers>=2 with 2+ copies in one line": 0.755
+  },
+  "test_all_different": {
+   "word there at all + number of lines": 0.5,
+   "lines with the word + number of lines (learned)": 0.627,
+   "word there + its first line's count only": 0.695,
+   "word there + how many words appear exactly 1/2/3/4/5 times": 0.499,
+   "word is made-up-looking + there": 0.499,
+   "word there + capitalised somewhere": 0.584,
+   "lines with the word (yes/no rule, no learning)": 0.612,
+   "letters match anywhere (no word edges, rule)": 0.967,
+   "share of answers>=2 with 2+ copies in one line": 0.776
+  },
+  "test_capitals": {
+   "word there at all + number of lines": 0.5,
+   "lines with the word + number of lines (learned)": 0.723,
+   "word there + its first line's count only": 0.641,
+   "word there + how many words appear exactly 1/2/3/4/5 times": 0.494,
+   "word is made-up-looking + there": 0.5,
+   "word there + capitalised somewhere": 0.584,
+   "lines with the word (yes/no rule, no learning)": 0.703,
+   "letters match anywhere (no word edges, rule)": 0.995,
+   "share of answers>=2 with 2+ copies in one line": 0.594
+  },
+  "test_made_up": {
+   "word there at all + number of lines": 0.5,
+   "lines with the word + number of lines (learned)": 0.707,
+   "word there + its first line's count only": 0.658,
+   "word there + how many words appear exactly 1/2/3/4/5 times": 0.496,
+   "word is made-up-looking + there": 0.503,
+   "word there + capitalised somewhere": 0.555,
+   "lines with the word (yes/no rule, no learning)": 0.677,
+   "letters match anywhere (no word edges, rule)": 1.0,
+   "share of answers>=2 with 2+ copies in one line": 0.646
+  },
+  "test_new_wording": {
+   "word there at all + number of lines": 0.5,
+   "lines with the word + number of lines (learned)": 0.717,
+   "word there + its first line's count only": 0.653,
+   "word there + how many words appear exactly 1/2/3/4/5 times": 0.497,
+   "word is made-up-looking + there": 0.505,
+   "word there + capitalised somewhere": 0.522,
+   "lines with the word (yes/no rule, no learning)": 0.681,
+   "letters match anywhere (no word edges, rule)": 0.998,
+   "share of answers>=2 with 2+ copies in one line": 0.638
+  },
+  "test_new_words": {
+   "word there at all + number of lines": 0.5,
+   "lines with the word + number of lines (learned)": 0.7195,
+   "word there + its first line's count only": 0.6465,
+   "word there + how many words appear exactly 1/2/3/4/5 times": 0.4965,
+   "word is made-up-looking + there": 0.501,
+   "word there + capitalised somewhere": 0.5445,
+   "lines with the word (yes/no rule, no learning)": 0.695,
+   "letters match anywhere (no word edges, rule)": 0.9955,
+   "share of answers>=2 with 2+ copies in one line": 0.61
+  },
+  "test_other_style": {
+   "word there at all + number of lines": 0.5,
+   "lines with the word + number of lines (learned)": 0.645,
+   "word there + its first line's count only": 0.675,
+   "word there + how many words appear exactly 1/2/3/4/5 times": 0.499,
+   "word is made-up-looking + there": 0.49,
+   "word there + capitalised somewhere": 0.565,
+   "lines with the word (yes/no rule, no learning)": 0.634,
+   "letters match anywhere (no word edges, rule)": 0.961,
+   "share of answers>=2 with 2+ copies in one line": 0.732
+  },
+  "dev": {
+   "word there at all + number of lines": 0.476,
+   "lines with the word + number of lines (learned)": 0.69,
+   "word there + its first line's count only": 0.617,
+   "word there + how many words appear exactly 1/2/3/4/5 times": 0.462,
+   "word is made-up-looking + there": 0.47,
+   "word there + capitalised somewhere": 0.515,
+   "lines with the word (yes/no rule, no learning)": 0.655,
+   "letters match anywhere (no word edges, rule)": 0.996,
+   "share of answers>=2 with 2+ copies in one line": 0.658
+  }
+ }
+}
