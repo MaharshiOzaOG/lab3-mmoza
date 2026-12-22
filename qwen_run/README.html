@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Qwen runner</title>
+<style>
+body{background:#0d1117;color:#e6edf3;font:16px/1.55 system-ui,Segoe UI,sans-serif;max-width:860px;margin:32px auto;padding:0 20px}
+h1{font-size:26px;margin-bottom:4px}h2{font-size:19px;margin-top:30px;border-bottom:1px solid #30363d;padding-bottom:4px}
+code,pre{background:#161b22;border:1px solid #30363d;border-radius:6px;font:14px Consolas,monospace}
+code{padding:1px 5px}pre{padding:10px 14px;overflow-x:auto}
+.step{display:grid;grid-template-columns:44px 1fr;gap:10px;margin:14px 0}
+.n{background:#1f6feb;border-radius:50%;width:34px;height:34px;display:flex;align-items:center;justify-content:center;font-weight:700}
+table{border-collapse:collapse;width:100%}td,th{border:1px solid #30363d;padding:6px 10px;text-align:left;vertical-align:top}
+th{background:#161b22}.muted{color:#8b949e}details{background:#161b22;border:1px solid #30363d;border-radius:6px;padding:8px 12px;margin:10px 0}
+</style></head><body>
+<h1>Qwen runner</h1>
+<p class="muted">Qwen3-1.7B running on MY transformer code (source folder <code>src</code>), 4-bit on the graphics card. Thinking on and off.</p>
+
+<h2>Two commands</h2>
+<div class="step"><div class="n">1</div><div><b>Setup, once.</b> Double-click <code>SETUP.cmd</code>, or run:
+<pre>M:\College\Study\qwen_run\SETUP.cmd</pre>
+It makes <code>.venv</code>, installs <code>requirements.txt</code>, downloads the Qwen weights if they're missing (3.8 GB), and checks the GPU.
+It takes about 15 to 25 min on a new machine. It ends with <code>SETUP OK</code>.</div></div>
+<div class="step"><div class="n">2</div><div><b>Chat in the browser.</b> Double-click <code>RUN_CHAT.cmd</code>, or run:
+<pre>M:\College\Study\qwen_run\RUN_CHAT.cmd</pre>
+The browser opens at <code>http://localhost:8766</code>. The model takes about 3 min to load onto the card.
+Under prompt type, pick <b>Qwen3 chat, thinking on</b> or <b>thinking off</b>.</div></div>
+
+<h2>Standalone script (no browser)</h2>
+<table>
+<tr><th>Thinking on</th><td><pre>M:\College\Study\qwen_run\RUN_THINKING.cmd "What is 17 * 23?"</pre></td></tr>
+<tr><th>Thinking off</th><td><pre>M:\College\Study\qwen_run\RUN_NO_THINKING.cmd "What is 17 * 23?"</pre></td></tr>
+</table>
+<p>Each answer is saved in <code>runs\qwen_generate_&lt;time&gt;_mine4bit\answer.txt</code> with a <code>RUN_LABEL.txt</code>.</p>
+
+<h2>What's in this folder</h2>
+<table>
+<tr><th>src\</th><td>My transformer code plus <code>qwen.py</code>, which holds the weight loader, the Qwen tokenizer and chat format, and the 4-bit loading</td></tr>
+<tr><th>scripts\qwen_generate.py</th><td>The standalone script. Use <code>--backend mine4bit</code> (my code on the GPU), <code>mine</code> (my code on the CPU, slow) or <code>hf4bit</code> (Hugging Face, for comparison). Add <code>--no-think</code> to turn thinking off.</td></tr>
+<tr><th>tools\chat_ui\</th><td>The chat page (server.py, modes.py, index.html)</td></tr>
+<tr><th>models\Qwen3-1.7B\</th><td>The weights. They're not in Git, and SETUP downloads them.</td></tr>
+<tr><th>requirements.txt</th><td>Pinned versions. torch 2.14.1 comes from the CUDA 13.0 index. Python 3.12.</td></tr>
+</table>
+
+<details><summary>Limits</summary>
+<p>Prompt, thinking and answer together are capped at 4096 tokens (<code>src\qwen.py</code> MAX_LEN). On the 4 GB card the peak is about 2.3 GB, which leaves about 1 GB free.
+It needs an NVIDIA card. Without one, use <code>--backend mine</code> on the CPU, which gives about 1 to 3 tokens a second.</p></details>
+</body></html>

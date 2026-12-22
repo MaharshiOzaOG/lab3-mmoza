@@ -1,0 +1,6 @@
+.venv/
+models/
+runs/
+tools/chat_ui/chats/
+__pycache__/
+*.pt

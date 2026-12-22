@@ -1,0 +1,4 @@
+What: saved my 4-bit (NF4) Qwen3-1.7B to models\Qwen3-1.7B-4bit-mine and reloaded it.
+Why: a 1.3 GB copy to keep on Hugging Face, so SETUP need not download the 3.8 GB full weights.
+Result: file 1.35 GB. Max logit difference saved vs made-at-load-time, 2 prompts: [0.0, 0.0]. Same next token: [True, True]. Took 181 s.
+Verdict: PASS - saved copy is identical.

@@ -1,0 +1,16 @@
+# Qwen runner: everything needed to run Qwen3-1.7B with MY code (thinking on and off).
+# Python 3.12. Installed by SETUP.cmd into this folder's .venv.
+# torch comes from the PyTorch CUDA 13.0 index (the GPU build).
+--extra-index-url https://download.pytorch.org/whl/cu130
+torch==2.14.1+cu130
+transformers==5.27.1
+accelerate==1.16.0
+bitsandbytes==0.51.0
+safetensors==0.8.0
+tokenizers==0.23.3
+huggingface_hub==2.8.0
+hf-xet==1.8.2
+numpy==2.5.5
+PyYAML==6.0.5
+tqdm==4.70.2
+matplotlib==3.11.2
