@@ -16,11 +16,11 @@ th{background:#161b22}.muted{color:#8b949e}details{background:#161b22;border:1px
 <h2>Two commands</h2>
 <div class="step"><div class="n">1</div><div><b>Setup, once.</b> Double-click <code>SETUP.cmd</code>, or run:
 <pre>M:\College\Study\qwen_run\SETUP.cmd</pre>
-It makes <code>.venv</code>, installs <code>requirements.txt</code>, downloads the Qwen weights if they're missing (3.8 GB), and checks the GPU.
+It makes <code>.venv</code>, installs <code>requirements.txt</code>, downloads the weights if they're missing, and checks the GPU. For the weights it tries my 4-bit copy first (1.35 GB, private, so <code>hf auth login</code> once), then the full Qwen weights (3.8 GB, public).
 It takes about 15 to 25 min on a new machine. It ends with <code>SETUP OK</code>.</div></div>
 <div class="step"><div class="n">2</div><div><b>Chat in the browser.</b> Double-click <code>RUN_CHAT.cmd</code>, or run:
 <pre>M:\College\Study\qwen_run\RUN_CHAT.cmd</pre>
-The browser opens at <code>http://localhost:8766</code>. The model takes about 3 min to load onto the card.
+The browser opens at <code>http://localhost:8770</code>. The model loads onto the card in about 1 to 3 min.
 Under prompt type, pick <b>Qwen3 chat, thinking on</b> or <b>thinking off</b>.</div></div>
 
 <h2>Standalone script (no browser)</h2>
@@ -35,7 +35,8 @@ Under prompt type, pick <b>Qwen3 chat, thinking on</b> or <b>thinking off</b>.</
 <tr><th>src\</th><td>My transformer code plus <code>qwen.py</code>, which holds the weight loader, the Qwen tokenizer and chat format, and the 4-bit loading</td></tr>
 <tr><th>scripts\qwen_generate.py</th><td>The standalone script. Use <code>--backend mine4bit</code> (my code on the GPU), <code>mine</code> (my code on the CPU, slow) or <code>hf4bit</code> (Hugging Face, for comparison). Add <code>--no-think</code> to turn thinking off.</td></tr>
 <tr><th>tools\chat_ui\</th><td>The chat page (server.py, modes.py, index.html)</td></tr>
-<tr><th>models\Qwen3-1.7B\</th><td>The weights. They're not in Git, and SETUP downloads them.</td></tr>
+<tr><th>models\Qwen3-1.7B-4bit-mine\</th><td>My saved 4-bit copy, used when it's there. It gives the same logits as quantizing at load time (<code>scripts\qwen_save_4bit.py</code>). Hugging Face: messiozark/qwen3-1.7b-4bit-mine.</td></tr>
+<tr><th>models\Qwen3-1.7B\</th><td>The full weights, needed only for <code>--backend mine</code> or <code>hf4bit</code>. They're not in Git, and SETUP downloads them.</td></tr>
 <tr><th>requirements.txt</th><td>Pinned versions. torch 2.14.1 comes from the CUDA 13.0 index. Python 3.12.</td></tr>
 </table>
 
