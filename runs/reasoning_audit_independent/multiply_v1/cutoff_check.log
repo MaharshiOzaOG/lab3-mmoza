@@ -1,0 +1,2 @@
+perfect answers cut at 170 tokens score: {'1x2': 1.0, '1x3': 0.148, '2x1': 1.0, '2x2': 0.364, '2x3': 0.0, '3x1': 1.0, '3x2': 0.0, '3x3': 0.0}
+perfect answers cut at 400 tokens score: {'1x2': 1.0, '1x3': 1.0, '2x1': 1.0, '2x2': 1.0, '2x3': 1.0, '3x1': 1.0, '3x2': 1.0, '3x3': 1.0}

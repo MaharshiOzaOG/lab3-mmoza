@@ -1,0 +1,19 @@
+step   124  loss 0.2825  DEV: answers right 0.000  every step right 0.000  (4 s so far)
+one dev question:
+Question: 49 x 7 = ?
+MODEL WRITES:
+<think> row 7: 9x7=36 w6 c3. 4x7=32+3=33 w3 c3. 4x7=36+3=36 w6 c3. row 3633. </think> An
+DONE  best dev, every step right: 0.000
+/tmp/smk/best_model.pt
+test                              right  every step    lucky   (train_sample = seen in training)
+2x1 train_sample                   0.0%        0.0%     0.0%   of 16
+2x1 test                           0.0%        0.0%     0.0%   of 16
+2x1 test_held_out_numbers          0.0%        0.0%     0.0%   of 16
+3x1 train_sample                   0.0%        0.0%     0.0%   of 16
+3x1 test                           0.0%        0.0%     0.0%   of 16
+3x1 test_held_out_numbers          0.0%        0.0%     0.0%   of 16
+change: swap                       0.0%        0.0%     0.0%   of 16
+change: zero_at_end                0.0%        0.0%     0.0%   of 16
+change: digit_plus_1               0.0%        0.0%     0.0%   of 16
+saved /tmp/t_484.json 
+DONE

@@ -1,0 +1,14 @@
+Run:      independent pre-training audit of output\multiply_v1 and the new multiplication scripts
+Verdict:  AUDIT - GO. Data clean; new scripts work. Train small to big, not all sizes at once
+When:     2026-12-22 02:40 to 02:55 (US Eastern), paused in between
+What:     Read-only, cloud CPU. Rebuilt all 82,508 texts with own code, pair/row leaks, carry choice, tokenizer,
+          stand-in models against the scoring, short CPU runs of train, resume and test scripts (thrown away).
+Result:   0 of 82,508 texts differ. 0 test/dev pairs in training (either order, or as a row). 0 held-out numbers in training.
+          Old 170-token limit: a perfect model scored 0% on 3x2, 2x3, 3x3, 36% on 2x2, 15% on 1x3. New limit: 100% on all 8 sizes.
+          Scoring catches a wrong step under a right answer, and a wrong answer after right steps.
+          In 424 of 1,350 test questions (2x2 to 3x3) at least one row was never written in training. All 3x1 test rows are new.
+          Tests leave out no-carry pairs: 24% of random 2x1, 8% of 2x2, 1% of 3x3. This makes tests a bit harder, not easier.
+          Only 10 and 100-109 are not one token per digit (2-5% of training questions above 1x1). No fix needed.
+Not shown: how well the model learns it (120 smoke steps: 0% right, as expected), or GPU memory with 3x3 at batch 32.
+Files:    multiply_checks.json/.log, cutoff_check.log, script_checks.log, train_smoke.log, resume_and_test_smoke.log, *.py
+          page: lab3-mmoza\docs_local\10_reasoning_audit\reasoning_audit_multiply.html

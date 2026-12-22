@@ -1,0 +1,10 @@
+Run:      multiply_v1 (a x b with every digit step written, 1x1 to 3x3)
+Verdict:  DATA - my checks pass; waiting for the independent audit, not trained on yet
+When:     2026-12-22
+What:     76,881 training pairs in 9 folders (one per size), plus 4,027 dev and test questions.
+Why:      A new reasoning task next to counting. Training uses a small share of the pairs, so the rest shows real skill.
+Code:     scripts\make_multiply_questions.py; check: runs\reasoning_checks\check_multiply.py
+Result:   0 wrong steps. 0 test or dev pairs in training (either order, or hidden as a row of a bigger question).
+          Rules that do not multiply get 0 to 1% right. Never in training: 70-79, 900-999, any number with 55 in it.
+Because:  1x1 has no own test: all 81 facts are the times table, which every bigger question needs.
+Files:    output\multiply_v1\; runs\multiply_v1\data.log
